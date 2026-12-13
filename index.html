@@ -196,14 +196,14 @@
 </section>
 
 <section class="page" id="scenarios">
- <div class="heading"><h1 data-tr="Scenario Exam" data-en="Scenario Exam">VALORANT Senaryo Antrenmanı</h1><p data-tr="Rastgele harita, ajan ve taktik durumlarda en doğru kararı seç." data-en="Make the best call in random maps, agent and tactical situations.">Rastgele harita, ajan ve taktik durumlarda en doğru kararı seç.</p></div>
+ <div class="heading"><h1 data-tr="Senaryo Sınavı" data-en="Scenario Exam">VALORANT Senaryo Antrenmanı</h1><p data-tr="Rastgele harita, ajan ve taktik durumlarda en doğru kararı seç." data-en="Make the best call in random maps, agent and tactical situations.">Rastgele harita, ajan ve taktik durumlarda en doğru kararı seç.</p></div>
  <div class="card scenario-controls">
   <div class="grid three">
    <div><label class="small" data-tr="Zorluk" data-en="Difficulty">Zorluk</label><select id="scenarioDifficulty"><option value="veryeasy">Çok Kolay</option><option value="easy">Kolay</option><option value="medium" selected>Orta</option><option value="hard">Zor</option><option value="veryhard">Çok Zor</option><option value="impossible">İmkânsız</option></select></div>
    <div class="stat"><span data-tr="Doğru cevap" data-en="Correct answers">Doğru cevap</span><b id="scenarioCorrect">0</b></div>
    <div class="stat"><span data-tr="Toplam soru" data-en="Total questions">Toplam soru</span><b id="scenarioTotal">0</b></div>
   </div>
-  <div class="row" style="margin-top:12px"><button class="primary" id="scenarioStart" onclick="nextScenario()" data-tr="Senaryo oluştur" data-en="Generate scenario">Senaryo oluştur</button><span class="small" id="scenarioStreak">Seri: 0</span></div>
+  <div class="row" style="margin-top:12px"><button class="primary" id="scenarioStart" onclick="nextScenario()" data-tr="Sınavı başlat" data-en="Start exam">Senaryo oluştur</button><span class="small" id="scenarioStreak">Seri: 0</span></div>
  </div>
  <div class="spacer"></div>
  <div class="card" id="scenarioCard">
@@ -218,7 +218,7 @@
    <button disabled>A</button><button disabled>B</button><button disabled>C</button><button disabled>D</button>
   </div>
   <div class="scenario-feedback" id="scenarioFeedback" aria-live="polite"></div>
-  <button id="scenarioNext" class="primary" onclick="nextScenario()" style="display:none;margin-top:12px" data-tr="Sonraki senaryo" data-en="Next scenario">Sonraki senaryo</button>
+  <button id="scenarioNext" class="primary" onclick="nextScenario()" style="display:none;margin-top:12px" data-tr="Sonraki soru" data-en="Next question">Sonraki senaryo</button>
  </div>
 </section>
 
