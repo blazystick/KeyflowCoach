@@ -163,10 +163,66 @@ function unlinkMultiAccount(id,otherId){
  accounts[otherId].multiAccounts=(accounts[otherId].multiAccounts||[]).filter(x=>x!==id);
  writeAccounts(accounts);renderAdminUsers();toast("Multi-account bağlantısı kaldırıldı.");
 }
-async function renderAdminUsers(){
- const root=$("adminUsers");root.replaceChildren();
- root.textContent="Supabase kullanıcı yönetimi için güvenli yönetici fonksiyonları sonraki adımda eklenecek.";
- $("adminUserCount").textContent="—";
+let adminUsersCache=[];
+let adminUsersEventsBound=false;
+async function adminUsersRequest(action="list",extra={}){
+ const {data:sessionData}=await supabaseClient.auth.getSession();
+ const token=sessionData.session?.access_token;
+ if(!token)throw new Error("Oturum bulunamadı. Tekrar giriş yap.");
+ const response=await fetch(SUPABASE_URL+"/functions/v1/admin-users",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token},
+  body:JSON.stringify({action,...extra})
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.error||"Admin işlemi başarısız oldu.");
+ return result;
+}
+function escapeAdminText(value){
+ return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+async function renderAdminUsers(force=false){
+ const root=$("adminUsers");
+ if(!adminUsersEventsBound){
+  adminUsersEventsBound=true;
+  root.addEventListener("click",async e=>{
+   const button=e.target.closest("[data-admin-action]");
+   if(!button)return;
+   const action=button.dataset.adminAction,id=button.dataset.userId;
+   const user=adminUsersCache.find(x=>x.id===id);
+   if(!user)return;
+   if(action==="delete"&&!confirm('"'+user.username+'" hesabını kalıcı olarak silmek istiyor musun?'))return;
+   button.disabled=true;
+   try{
+    await adminUsersRequest(action,{userId:id,duration:button.dataset.duration});
+    toast(action==="delete"?"User deleted.":action==="ban"?"User banned.":"Ban removed.");
+    await renderAdminUsers(true);
+   }catch(err){toast(err.message);button.disabled=false}
+  });
+ }
+ if(!adminUsersCache.length||force){
+  root.textContent=lang==="tr"?"Kullanıcılar yükleniyor...":"Loading users...";
+  try{
+   const result=await adminUsersRequest("list");
+   adminUsersCache=Array.isArray(result.users)?result.users:[];
+  }catch(err){
+   root.textContent=(lang==="tr"?"Kullanıcılar yüklenemedi: ":"Could not load users: ")+err.message;
+   $("adminUserCount").textContent="—";
+   return;
+  }
+ }
+ const query=($("adminUserSearch")?.value||"").trim().toLowerCase();
+ const users=adminUsersCache.filter(u=>String(u.username).toLowerCase().includes(query));
+ $("adminUserCount").textContent=adminUsersCache.length;
+ if(!users.length){
+  root.textContent=lang==="tr"?"Kullanıcı bulunamadı.":"No users found.";
+  return;
+ }
+ root.innerHTML=users.map(u=>{
+  const banned=!!u.banned_until&&new Date(u.banned_until)>new Date();
+  const created=u.created_at?new Date(u.created_at).toLocaleDateString(lang==="tr"?"tr-TR":"en-US"):"—";
+  return '<div class="stat admin-user-row" style="margin:8px 0;gap:10px"><div><b>'+escapeAdminText(u.username)+'</b><div class="small">'+escapeAdminText(u.role)+' · '+created+(banned?' · BANNED':'')+'</div></div><div class="row" style="flex-wrap:wrap"><button data-admin-action="ban" data-duration="1d" data-user-id="'+escapeAdminText(u.id)+'">1 day</button><button data-admin-action="ban" data-duration="7d" data-user-id="'+escapeAdminText(u.id)+'">7 days</button><button data-admin-action="ban" data-duration="permanent" data-user-id="'+escapeAdminText(u.id)+'">Permanent</button><button data-admin-action="unban" data-user-id="'+escapeAdminText(u.id)+'">Unban</button><button class="danger" data-admin-action="delete" data-user-id="'+escapeAdminText(u.id)+'">Delete</button></div></div>';
+ }).join("");
 }
 function sound(bad=false){
  if(!data.settings.sound)return;
