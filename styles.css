@@ -397,3 +397,12 @@ nav#nav button .nav-icon{position:relative;z-index:1}
 .tactical-board .board-spike b{position:absolute;top:25px;padding:3px 5px;border-radius:4px;background:#a91f35;color:#fff;font-size:8px;letter-spacing:.5px}
 .scenario-board-legend .legend-spike{background:#ff4655}
 @media(max-width:650px){.tactical-board .board-callout{font-size:6px;padding:1px 2px;max-width:76px}.tactical-board .board-callout-site{font-size:7px}.tactical-board .board-site-marker{font-size:7px;padding:3px 4px}}
+
+/* Tactical map overlays use the minimap's true aspect ratio and API world-to-map transform. */
+.tactical-board .scenario-map-image{width:100%;height:auto;min-height:0;max-height:none;object-fit:contain;filter:none;background:#09131f}
+.tactical-board .board-callout{position:absolute;z-index:4;transform:translate(-50%,-50%);padding:2px 4px;border-radius:4px;background:#071321dc;border:1px solid #a9c8e477;color:#f2f7ff;font-size:8px;font-weight:800;line-height:1.1;white-space:nowrap;pointer-events:none}
+.tactical-board .board-site-marker{position:absolute;z-index:5;transform:translate(-50%,-50%);padding:3px 5px;border-radius:4px;background:#ff4655;color:white;border:1px solid #ffd0d6;font-size:8px;font-weight:1000;pointer-events:none}
+.tactical-board .board-spike{position:absolute;z-index:8;transform:translate(-50%,-50%);padding:4px 6px;border-radius:50%;background:#ff4655;border:2px solid white;color:white;font-size:8px;font-weight:1000;box-shadow:0 0 0 5px #ff465566,0 0 16px #ff4655;pointer-events:none}
+.tactical-board .board-skill-marker{position:absolute;z-index:7;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;padding:3px 5px;border-radius:7px;background:#211b0dec;border:1px solid #f5c85c;color:white;font-size:8px;font-weight:800;white-space:nowrap;pointer-events:none}
+.tactical-board .board-skill-marker img{width:22px;height:22px;object-fit:contain}
+@media(max-width:650px){.tactical-board .board-callout{font-size:6px;padding:1px 2px}.tactical-board .board-site-marker{font-size:6px}}
