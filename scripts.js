@@ -306,6 +306,103 @@ const fullTranslations={
  "Profil yüklendi.":"Profile loaded.","Silmek için profil seç.":"Select a profile to delete.",
  "Bütün antrenman kayıtları silinsin mi?":"Delete all training records?","Veriler sıfırlandı":"Data reset.",
  "Supabase bağlantısı kurulamadı.":"Could not connect to Supabase."
+,
+ "ANTRENMAN":"SESSIONS",
+ "Oturumu kapat":"Log out",
+ "Antrenmanı başlat.":"Start training.",
+ "Süre":"Time",
+ "Hata":"Errors",
+ "Doğruluk":"Accuracy",
+ "0.00 sn":"0.00 sec",
+ "%100":"100%",
+ "%0":"0%",
+ "sn":"sec",
+ "harf":"letters",
+ "Başlat":"Start",
+ "Sıfırla":"Reset",
+ "Tekrar dene":"Try again",
+ "TEST TAMAMLANDI":"TEST COMPLETED",
+ "Doğru":"Correct",
+ "Hata / Kaçırma":"Errors / Misses",
+ "Ortalama tepki":"Average reaction",
+ "Toplam harf":"Total letters",
+ "Harf ekranda kalır":"Letter display time",
+ "Hazırlan!":"Get ready!",
+ "Antrenman ayarları":"Training settings",
+ "Dengeli hedefler":"Balanced targets",
+ "Hareketli hedefler":"Moving targets",
+ "Renk / Color":"Color",
+ "Boyut / Size":"Size",
+ "Nişangah Ayarları / Crosshair Settings":"Crosshair Settings",
+ "Hedef boyutu":"Target size",
+ "Fare hassasiyeti":"Mouse sensitivity",
+ "VURULAN":"HITS",
+ "ISKA":"MISSES",
+ "İSABET":"ACCURACY",
+ "SÜRE":"TIME",
+ "SKOR":"SCORE",
+ "ESC — DURAKLAT · F — TAM EKRAN":"ESC — PAUSE · F — FULLSCREEN",
+ "TAM EKRAN":"FULLSCREEN",
+ "Silahın hazır. Başlat düğmesine basarak antrenmana başla. Fare kilitlenecek.":"Your weapon is ready. Press Start to begin training. Your mouse will be locked.",
+ "Silahın hazır.":"Your weapon is ready.",
+ "OYUNA BAŞLA":"START GAME",
+ "SIFIRLA":"RESET",
+ "ANTRENMAN TAMAMLANDI":"TRAINING COMPLETED",
+ "TEKRAR OYNA":"PLAY AGAIN",
+ "Akıllı Antrenör":"Smart Coach",
+ "Genel analiz":"Overview",
+ "Tuş performansı":"Key performance",
+ "Henüz yeterli veri yok.":"Not enough data yet.",
+ "Henüz veri yok.":"No data yet.",
+ "İlk antrenmanını tamamla.":"Complete your first training session.",
+ "Henüz kayıt yok.":"No records yet.",
+ "Profil adı":"Profile name",
+ "Profil seç":"Select profile",
+ "🌐 Dil / Language":"English",
+ "Dil / Language":"Language",
+ "Temalar arayüzün renklerini, ışıklarını ve görünümünü değiştirir.":"Themes change the interface colors, lighting and appearance.",
+ "Sesleri etkinleştir / Enable sounds":"Enable sounds",
+ "Tüm verileri sıfırla / Reset all data":"Reset all data",
+ "Yönetici Paneli":"Admin Panel",
+ "Yönetici doğrulaması":"Admin verification",
+ "Yetkimi doğrula":"Verify access",
+ "Önce hesabına giriş yap.":"Please log in first.",
+ "Bu hesapta yönetici yetkisi bulunmuyor.":"This account does not have admin privileges.",
+ "Supabase yönetici araçları":"Supabase admin tools",
+ "Kullanıcı yönetimi":"User management",
+ "Supabase projesi":"Supabase project",
+ "Kayıtlı kullanıcı":"Registered users",
+ "Yönetici kilidini kapat":"Lock admin panel",
+ "Antrenöre dön":"Back to coach",
+ "Ban işlemi uygulandı.":"Ban applied.",
+ "Ban kaldırıldı.":"Ban removed.",
+ "Yeni kullanıcı adı:":"New username:",
+ "Kullanıcı adı 3-20 karakter olmalı.":"Username must be 3–20 characters.",
+ "Bu kullanıcı adı zaten kullanılıyor.":"That username is already in use.",
+ "Kullanıcı hesabı silindi.":"User account deleted.",
+ "Multi-account bağlantısı eklendi.":"Multi-account link added.",
+ "Multi-account bağlantısı kaldırıldı.":"Multi-account link removed.",
+ "Antrenmanlarını ve gelişimini takip et.":"Track your training and progress.",
+ "Son antrenmanlar":"Recent sessions",
+ "Tuş hata dağılımı":"Key error distribution",
+ "Önce bir WASD dizisi gir.":"Enter a WASD sequence first.",
+ "Çok iyi gidiyorsun.":"Excellent work.",
+ "Gelişimin iyi.":"You're improving.",
+ "Bir süre doğruluğa odaklan.":"Focus on accuracy for a while.",
+ "Şu an belirgin bir tuş sorunu yok.":"No clear key issues right now.",
+ "tuşu: ":"key: ",
+ " hata":" errors",
+ " doğruluk":" accuracy",
+ " saniye":" seconds",
+ "Antrenman sıfırlandı.":"Training reset.",
+ "Yanlış tuşa bastın.":"You pressed the wrong key.",
+ "Doğru tuş!":"Correct key!",
+ "Yanlış tuş!":"Wrong key!",
+ "Antrenörün":"Your coach",
+ "Antrenör":"Coach",
+ "Performans":"Performance",
+ "Yardım":"Help",
+ "Kullanıcı adı ara...":"Search username..."
 };
 const originalTextNodes=new WeakMap(),originalPlaceholders=new WeakMap(),originalOptions=new WeakMap();
 function translated(value){
@@ -357,8 +454,8 @@ function setLanguage(language){
  lang=language==="en"?"en":"tr";data.settings.language=lang;document.documentElement.lang=lang;
  document.querySelectorAll("[data-page]").forEach(b=>{b.textContent=tr(b.dataset.page)});
  translateWholeSite();
- $("languageSelect").value=lang;
- $("trainingCoach").textContent=tr("ready");$("reflexStatus").textContent=tr("reflexReady");
+ $("languageSelect").value=lang;$("languageHeading").textContent=lang==="en"?"English":"Türkçe";
+ $("trainingCoach").textContent=tr("ready");$("reflexStatus").textContent=tr("reflexReady");updateReflexSettings();updateAimLabels();refreshCoach();
  localStorage.setItem(STORE,JSON.stringify(data));
 }
 $("languageSelect").addEventListener("change",e=>setLanguage(e.target.value));
@@ -404,21 +501,21 @@ $("sequenceInput").addEventListener("input",e=>{let p=e.target.selectionStart;e.
 function resetTraining(){
  clearInterval(trn.timer);
  trn={active:false,seq:"",pos:0,errors:0,presses:0,start:0,timer:null,errorList:[]};
- $("sequenceDisplay").textContent="Antrenmanı başlat.";$("trainingProgress").style.width="0%";
+ $("sequenceDisplay").textContent=lang==="tr"?"Antrenmanı başlat.":"Start training.";$("trainingProgress").style.width="0%";
  $("trainTime").textContent="0.00 sn";$("trainErrors").textContent="0";$("trainAccuracy").textContent="%100";
  $("trainingCoach").textContent=tr("reset");$("trainingResult").classList.remove("show");
  $("trainingError").classList.remove("show");
  ["W","A","S","D"].forEach(k=>$("key"+k).className="kkey "+k.toLowerCase());
 }
 function startTraining(){
- let seq=clean($("sequenceInput").value);if(!seq)return toast("Önce bir WASD dizisi gir.");
+ let seq=clean($("sequenceInput").value);if(!seq)return toast(lang==="tr"?"Önce bir WASD dizisi gir.":"Enter a WASD sequence first.");
  clearInterval(trn.timer);
  trn={active:true,seq,pos:0,errors:0,presses:0,start:Date.now(),timer:null,errorList:[]};
  $("trainingResult").classList.remove("show");$("trainingError").classList.remove("show");$("errorHistory").replaceChildren();
  $("trainingCoach").textContent=tr("start");
  $("trainErrors").textContent="0";$("trainAccuracy").textContent="%100";
  renderSequence();
- trn.timer=setInterval(()=>$("trainTime").textContent=((Date.now()-trn.start)/1000).toFixed(2)+" sn",50);
+ trn.timer=setInterval(()=>$("trainTime").textContent=((Date.now()-trn.start)/1000).toFixed(2)+(lang==="tr"?" sn":" sec"),50);
 }
 function renderSequence(){
  $("sequenceDisplay").innerHTML=[...trn.seq].map((k,i)=>`<span class="${i<trn.pos?"passed":i===trn.pos?"current":""}">${k}</span>`).join("");
@@ -519,7 +616,7 @@ function finishTraining(){
 
 /* REFLEKS */
 function challenge(v){let per=v<=5?2400:v<=10?1900:v<=15?1500:v<=20?1100:v<=25?800:v<=30?550:350;return{count:v,per,total:v*per}}
-function updateReflexSettings(){let v=+$("reflexSlider").value,s=challenge(v);$("reflexDifficultyLabel").textContent=v+" "+(lang==="tr"?"harf":"letters");$("reflexCount").textContent=v;$("reflexDuration").textContent=(s.per/1000).toFixed(2)+" sn";$("reflexTotal").textContent=(lang==="tr"?"Tahmini test süresi: ":"Estimated test time: ")+(s.total/1000).toFixed(1)+" seconds."}
+function updateReflexSettings(){let v=+$("reflexSlider").value,s=challenge(v);$("reflexDifficultyLabel").textContent=v+" "+(lang==="tr"?"harf":"letters");$("reflexCount").textContent=v;$("reflexDuration").textContent=(s.per/1000).toFixed(2)+(lang==="tr"?" sn":" sec");$("reflexTotal").textContent=(lang==="tr"?"Tahmini test süresi: ":"Estimated test time: ")+(s.total/1000).toFixed(1)+" seconds."}
 $("reflexSlider").addEventListener("input",updateReflexSettings);
 let rx={active:false,ready:false,index:0,correct:0,wrong:0,seq:[],duration:0,start:0,timer:null,results:[],countdown:null};
 function resetReflex(){
@@ -597,10 +694,10 @@ function selectPreset(name){
 }
 $("presetGrid").addEventListener("click",e=>{let b=e.target.closest("[data-preset]");if(b)selectPreset(b.dataset.preset)});
 function updateAimLabels(){
- let size=+$("aimSize").value;$("aimSizeLabel").textContent=size<.22?"Çok küçük":size<.32?"Küçük":size<.45?"Normal":"Büyük";
+ let size=+$("aimSize").value;$("aimSizeLabel").textContent=lang==="tr"?(size<.22?"Çok küçük":size<.32?"Küçük":size<.45?"Normal":"Büyük"):(size<.22?"Very small":size<.32?"Small":size<.45?"Normal":"Large");
  $("sensitivityLabel").textContent=$("sensitivity").value+"x";
  $("aimCountLabel").textContent=$("aimCount").value;
- $("aimDurationLabel").textContent=$("aimDuration").value+" sn";
+ $("aimDurationLabel").textContent=$("aimDuration").value+(lang==="tr"?" sn":" sec");
 }
 ["aimSize","sensitivity","aimCount","aimDuration"].forEach(id=>$(id).addEventListener("input",()=>{updateAimLabels();if(id==="aimCount"||id==="aimDuration")preset="custom"}));
 
@@ -876,11 +973,11 @@ $("gameCanvas").addEventListener("click",()=>{
 /* İSTATİSTİK VE ANTRENÖR */
 function refreshCoach(){
  const ss=data.sessions;
- if(!ss.length){$("coachAnalysis").textContent=tr("coachEmpty");$("keyAnalysis").textContent="Henüz veri yok.";return}
+ if(!ss.length){$("coachAnalysis").textContent=tr("coachEmpty");$("keyAnalysis").textContent=lang==="tr"?"Henüz veri yok.":"No data yet.";return}
  const avg=Math.round(ss.reduce((a,s)=>a+s.accuracy,0)/ss.length);
- $("coachAnalysis").textContent=`${ss.length} WASD ${lang==="tr"?"antrenmanı yaptın. Ortalama doğruluğun":"sessions completed. Average accuracy"} %${avg}. `+(avg>=95?"Çok iyi gidiyorsun.":avg>=80?"Gelişimin iyi.":"Bir süre doğruluğa odaklan.");
+ $("coachAnalysis").textContent=`${ss.length} WASD ${lang==="tr"?"antrenmanı yaptın. Ortalama doğruluğun":"sessions completed. Average accuracy"} %${avg}. `+(avg>=95?(lang==="tr"?"Çok iyi gidiyorsun.":"Excellent work."):avg>=80?(lang==="tr"?"Gelişimin iyi.":"You are improving."):(lang==="tr"?"Bir süre doğruluğa odaklan.":"Focus on accuracy for a while."));
  const entries=Object.entries(data.keyErrors).sort((a,b)=>b[1]-a[1]);const weak=entries.filter(x=>x[1]>=2);
- $("keyAnalysis").innerHTML=weak.length?weak.map(x=>`${x[0]} tuşu: ${x[1]} hata`).join("<br>"):"Şu an belirgin bir tuş sorunu yok.";
+ $("keyAnalysis").innerHTML=weak.length?weak.map(x=>`${x[0]} ${lang==="tr"?"tuşu":"key"}: ${x[1]} ${lang==="tr"?"hata":"errors"}`).join("<br>"):(lang==="tr"?"Şu an belirgin bir tuş sorunu yok.":"No clear key issues right now.");
 }
 function renderStats(){
  const ss=data.sessions,avg=ss.length?Math.round(ss.reduce((a,s)=>a+s.accuracy,0)/ss.length):0;
