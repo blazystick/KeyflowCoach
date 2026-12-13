@@ -464,11 +464,11 @@ function buildScenarioOptions(base,mode){
 }
 function balanceScenarioOptionLengths(options){
  const tails={
-  tr:[" Takımının konumunu ve kalan süreyi de takip et."," Bilgiyi takımına aktar ve sonraki hamleye hazır kal."," Spike ile güvenli çıkış rotasını da göz önünde tut."," Rakibin cevabına göre pozisyonunu yeniden değerlendir."],
-  en:[" Keep track of teammate positions and the round timer."," Communicate the information and stay ready for the next move."," Keep the spike and a safe exit route in mind."," Reassess your position based on the enemy response."]
+  tr:[" Takımınla iletişimi koru."," Süreyi ve spike'ı izle."," Güvenli çıkışı açık tut."," Rakibin cevabını bekle."],
+  en:[" Keep team comms active."," Track the timer and spike."," Keep a safe exit open."," Watch for the enemy response."]
  };
  for(const language of ["tr","en"]){
-  const target=Math.max(...options.map(option=>(option[language]||option.en).length));
+  const target=Math.max(...options.map(option=>(option[language]||option.en).length))+24;
   options.forEach((option,index)=>{
    let value=option[language]||option.en,attempt=0;
    while(target-value.length>16&&attempt<4){
