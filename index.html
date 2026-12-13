@@ -29,6 +29,7 @@
  <button data-page="training"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M6 9h2m-1-1v2m4-1h1m3 0h1m3 0h1M7 14h10"/></svg><span class="nav-label">WASD Antrenman</span></button>
  <button data-page="reflex"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-13h-7z"/></svg><span class="nav-label">Refleks Testi</span></button>
  <button data-page="aim"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg><span class="nav-label">3D Aim Trainer</span></button>
+ <button data-page="scenarios"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5M16 16l2 2 3-4"/></svg><span class="nav-label">Scenario Trainer</span></button>
  <button data-page="coach"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 3v4m-4 5h.01M16 12h.01M9 16h6M2 12v3m20-3v3"/></svg><span class="nav-label">Antrenör</span></button>
  <button data-page="stats"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16v-7"/></svg><span class="nav-label">Performans</span></button>
  <button data-page="settings"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2z"/></svg><span class="nav-label">Ayarlar</span></button>
@@ -192,6 +193,31 @@
   <div class="result" id="aimResult"><h2>ANTRENMAN TAMAMLANDI</h2><div id="aimResultText"></div><button class="primary" onclick="beginAim()">Tekrar oyna</button></div>
  </div>
  <div class="spacer"></div><div class="card"><h3>Aim Trainer önerisi</h3><div class="coach" id="aimAdvice">Antrenmanı tamamladığında öneri hazırlanacak.</div></div>
+</section>
+
+<section class="page" id="scenarios">
+ <div class="heading"><h1 data-tr="VALORANT Senaryo Antrenmanı" data-en="VALORANT Scenario Trainer">VALORANT Senaryo Antrenmanı</h1><p data-tr="Rastgele harita, ajan ve taktik durumlarda en doğru kararı seç." data-en="Make the best call in random maps, agent and tactical situations.">Rastgele harita, ajan ve taktik durumlarda en doğru kararı seç.</p></div>
+ <div class="card scenario-controls">
+  <div class="grid three">
+   <div><label class="small" data-tr="Zorluk" data-en="Difficulty">Zorluk</label><select id="scenarioDifficulty"><option value="veryeasy">Çok Kolay</option><option value="easy">Kolay</option><option value="medium" selected>Orta</option><option value="hard">Zor</option><option value="veryhard">Çok Zor</option><option value="impossible">İmkânsız</option></select></div>
+   <div class="stat"><span data-tr="Doğru cevap" data-en="Correct answers">Doğru cevap</span><b id="scenarioCorrect">0</b></div>
+   <div class="stat"><span data-tr="Toplam soru" data-en="Total questions">Toplam soru</span><b id="scenarioTotal">0</b></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="primary" id="scenarioStart" onclick="nextScenario()" data-tr="Senaryo oluştur" data-en="Generate scenario">Senaryo oluştur</button><span class="small" id="scenarioStreak">Seri: 0</span></div>
+ </div>
+ <div class="spacer"></div>
+ <div class="card" id="scenarioCard">
+  <div class="scenario-meta"><span id="scenarioMap">MAP</span><span id="scenarioAgent">AGENT</span><span id="scenarioRound">ROUND</span></div>
+  <h3 id="scenarioTitle">Başlamak için Senaryo Oluştur'a bas.</h3>
+  <div class="scenario-visual" id="scenarioVisual"><div class="scenario-placeholder">TACTICAL MAP PREVIEW</div></div>
+  <p class="scenario-description" id="scenarioDescription">Harita, takım kompozisyonu ve pozisyonlar görselleştirilecek.</p>
+  <h3 data-tr="Ne yapmalısın?" data-en="What should you do?">Ne yapmalısın?</h3>
+  <div class="scenario-options" id="scenarioOptions">
+   <button disabled>A</button><button disabled>B</button><button disabled>C</button><button disabled>D</button>
+  </div>
+  <div class="scenario-feedback" id="scenarioFeedback" aria-live="polite"></div>
+  <button id="scenarioNext" class="primary" onclick="nextScenario()" style="display:none;margin-top:12px" data-tr="Sonraki senaryo" data-en="Next scenario">Sonraki senaryo</button>
+ </div>
 </section>
 
 <section class="page" id="coach">
