@@ -1211,3 +1211,32 @@ $("authGate").style.display="grid";
   else $("authGate").style.display="grid";
  }catch(err){$("authGate").style.display="grid";$("authMessage").textContent=err.message||"Supabase bağlantısı kurulamadı."}
 })();
+
+
+/* Floating navigation: move the glow with the hovered/focused/active icon */
+(()=>{
+ const dock=document.getElementById("nav");
+ if(!dock)return;
+ const moveGlow=(button)=>{
+  if(!button)return;
+  const x=button.offsetLeft+(button.offsetWidth-48)/2;
+  dock.style.setProperty("--dock-x",x+"px");
+ };
+ dock.addEventListener("pointerover",event=>{
+  const button=event.target.closest("button[data-page]");
+  if(button&&dock.contains(button))moveGlow(button);
+ });
+ dock.addEventListener("pointerleave",()=>{
+  moveGlow(dock.querySelector("button.active:not([style*='display: none'])")||dock.querySelector("button.active"));
+ });
+ dock.addEventListener("focusin",event=>{
+  const button=event.target.closest("button[data-page]");
+  if(button)moveGlow(button);
+ });
+ dock.addEventListener("click",event=>{
+  const button=event.target.closest("button[data-page]");
+  if(button)requestAnimationFrame(()=>moveGlow(button));
+ });
+ const active=dock.querySelector("button.active");
+ if(active)moveGlow(active);
+})();
