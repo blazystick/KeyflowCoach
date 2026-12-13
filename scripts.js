@@ -331,7 +331,7 @@ async function loadScenarioGameData(){
  scenarioGameData.ready=false;scenarioGameData.error=false;scenarioGameData.maps=[];scenarioGameData.agents=[];
  try{
   const [mapsResponse,agentsResponse]=await Promise.all([
-   fetch("https://valorant-api.com/v1/maps?language="+requestedLanguage),
+   fetch("https://valorant-api.com/v1/maps?language=en-US"),
    fetch("https://valorant-api.com/v1/agents?isPlayableCharacter=true&language="+requestedLanguage)
   ]);
   if(!mapsResponse.ok||!agentsResponse.ok)throw new Error("Game data unavailable");
@@ -351,6 +351,7 @@ const scenarioBoardLayouts={
  Corrode:{agent:[76,78],teammate:[84,68],enemy:[[26,24],[46,18]],ability:[51,42],path:[[76,78],[67,67],[59,55],[51,42]]},
  Pearl:{agent:[19,79],teammate:[28,71],enemy:[[70,25],[84,43]],ability:[54,44],path:[[19,79],[31,68],[42,56],[54,44]]}
 };
+function localizeScenarioCallout(name){if(!name||lang!=="tr")return name||"";const labels={"Attacker Side Spawn":"Saldıran Taraf Başlangıcı","Defender Side Spawn":"Savunan Taraf Başlangıcı","A Lobby":"A Lobi","B Lobby":"B Lobi","C Lobby":"C Lobi","A Site":"A Bölgesi","B Site":"B Bölgesi","C Site":"C Bölgesi","Mid":"Orta","Mid Courtyard":"Orta Avlu","Mid Top":"Orta Üst","Mid Bottom":"Orta Alt","A Main":"A Ana Giriş","B Main":"B Ana Giriş","C Main":"C Ana Giriş","A Long":"A Uzun","B Long":"B Uzun","C Long":"C Uzun","A Short":"A Kısa","B Short":"B Kısa","C Short":"C Kısa","Defender Spawn":"Savunan Başlangıcı","Attacker Spawn":"Saldıran Başlangıcı"};return labels[name]||name.replace(/Attacker Side Spawn/gi,"Saldıran Taraf Başlangıcı").replace(/Defender Side Spawn/gi,"Savunan Taraf Başlangıcı").replace(/\bMid\b/gi,"Orta").replace(/\bSite\b/gi,"Bölge").replace(/\bMain\b/gi,"Ana Giriş").replace(/\bSpawn\b/gi,"Başlangıç").replace(/\bLobby\b/gi,"Lobi");}
 function drawScenarioMap(item,mapData,callout){
  const imageUrl=scenarioMapImage(mapData);
  if(!imageUrl)return '<div class="scenario-placeholder">'+(lang==="tr"?"Harita görseli yüklenemedi":"Map preview could not be loaded")+'</div>';
@@ -401,7 +402,7 @@ async function nextScenario(languageRefresh=false){
  const siteCallouts=mapCallouts.filter(c=>(c.regionName||"").toLowerCase().startsWith(item.site.toLowerCase())||(c.superRegionName||"").toLowerCase()===item.site.toLowerCase());
  const availableCallouts=siteCallouts.length?siteCallouts:mapCallouts;
  const callout=availableCallouts.length?availableCallouts[Math.floor(Math.random()*availableCallouts.length)]:null;
- const calloutText=callout?.regionName?((lang==="tr"?"Haritadaki oyun içi bölge: ":"In-game map callout: ")+callout.regionName+". "):"";
+ const calloutText=callout?.regionName?((lang==="tr"?"Haritadaki oyun içi bölge: ":"In-game map callout: ")+localizeScenarioCallout(callout.regionName)+". "):"";
  const pressure=lang==="tr"?[
   "Ek kural: Takım arkadaşının konumunu biliyorsun; temel güvenli hamleyi seç.",
   "Ek kural: Rakipler önceki roundda aynı rotayı kullandı; tekrarını bekleyip pozisyonunu buna göre ayarla.",
