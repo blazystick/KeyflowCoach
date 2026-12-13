@@ -303,7 +303,8 @@ function nextScenario(){
  $("scenarioAgent").textContent=item.agent.toUpperCase()+" · "+item.role.toUpperCase();
  $("scenarioRound").textContent=item.round;
  $("scenarioTitle").textContent=scenarioText(item.title);
- $("scenarioDescription").textContent=scenarioText(item.desc);
+ const difficultyContext=lang==="tr"?["Temel karar: güvenli pozisyonu ve takımını düşün.","Rakibin olası konumunu ve yetenek zamanlamasını hesaba kat.","Bilgi, alan kontrolü ve takım koordinasyonunu birlikte değerlendir.","Süreyi, oyuncu sayısını ve yetenek ekonomisini aynı anda düşün.","Birden fazla tehdidi tart; takımının trade mesafesini ve round hedefini koru.","En küçük hatanın roundu kaybettirebileceği karmaşık bir durum. Öncelikleri doğru sırala."]:["Basic decision: focus on safe positioning and your team.","Consider likely enemy positions and utility timing.","Evaluate information, map control and team coordination together.","Consider time, player count and utility economy at once.","Balance multiple threats while preserving trade distance and the round objective.","A complex situation where one mistake can lose the round. Prioritize correctly."];
+ $("scenarioDescription").textContent=scenarioText(item.desc)+" "+difficultyContext[index];
  $("scenarioVisual").innerHTML=drawScenarioMap(item);
  $("scenarioOptions").innerHTML=item.opts.map((o,i)=>'<button data-scenario-answer="'+i+'"><span class="option-letter">'+String.fromCharCode(65+i)+'</span><span>'+scenarioText(o)+'</span></button>').join("");
  $("scenarioOptions").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>answerScenario(+b.dataset.scenarioAnswer)));
@@ -322,7 +323,7 @@ function answerScenario(choice){
  const chosen=s.opts[choice],correct=s.opts[s.correct],feedback=$("scenarioFeedback");
  const title=right?(lang==="tr"?"DOĞRU KARAR!":"GOOD CALL!"):(lang==="tr"?"BU SEÇİM RİSKLİ":"NOT THE BEST PLAY");
  feedback.className="scenario-feedback show "+(right?"good":"bad");
- feedback.innerHTML='<strong>'+title+'</strong><p>'+(right?(lang==="tr"?"Güzel karar. ":"Good decision. "):(lang==="tr"?"Senin seçimin: ":"Your choice: ")+scenarioText(chosen))+'</p>'+(right?"":'<p><strong>'+(lang==="tr"?"Neden yanlış? ":"Why it was wrong? ")+'</strong>'+scenarioText(chosen.why)+'</p>')+'<p><strong>'+(lang==="tr"?"En iyi hamle: ":"Best play: ")+'</strong>'+scenarioText(correct)+'</p><p><strong>'+(lang==="tr"?"Neden daha iyi? ":"Why is it better? ")+'</strong>'+scenarioText(correct.why)+'</p><p class="small">'+(lang==="tr"?"Bu senaryo taktik karar pratiğidir; gerçek maçta takım bilgisi ve rakip davranışı sonucu değiştirebilir.":"This is tactical decision practice; team info and enemy behavior can change the best play in a real match.")+'</p>';
+ feedback.innerHTML='<strong>'+title+'</strong><p>'+(right?(lang==="tr"?"Güzel karar. ":"Good decision. "):(lang==="tr"?"Senin seçimin: ":"Your choice: ")+(chosen[lang]||chosen.en))+'</p>'+(right?"":'<p><strong>'+(lang==="tr"?"Neden yanlış? ":"Why it was wrong? ")+'</strong>'+scenarioText(chosen.why)+'</p>')+'<p><strong>'+(lang==="tr"?"En iyi hamle: ":"Best play: ")+'</strong>'+scenarioText(correct)+'</p><p><strong>'+(lang==="tr"?"Neden daha iyi? ":"Why is it better? ")+'</strong>'+scenarioText(correct.why)+'</p><p class="small">'+(lang==="tr"?"Bu senaryo taktik karar pratiğidir; gerçek maçta takım bilgisi ve rakip davranışı sonucu değiştirebilir.":"This is tactical decision practice; team info and enemy behavior can change the best play in a real match.")+'</p>';
  $("scenarioNext").style.display="inline-block";save();
 }
 
@@ -663,6 +664,7 @@ const liveTranslationObserver=new MutationObserver(records=>{
 liveTranslationObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
 function setLanguage(language){
  lang=language==="en"?"en":"tr";data.settings.language=lang;document.documentElement.lang=lang;
+ if(typeof scenarioDifficultyNames!=="undefined"){const options=$("scenarioDifficulty")?.options; if(options)Array.from(options).forEach((option,i)=>option.textContent=scenarioDifficultyNames[lang][i]);}
  document.querySelectorAll("nav [data-page]").forEach(b=>{const label=b.querySelector("span");if(label)label.textContent=tr(b.dataset.page)});
  translateWholeSite();
  $("languageSelect").value=lang;$("languageHeading").textContent=lang==="en"?"English":"Türkçe";
