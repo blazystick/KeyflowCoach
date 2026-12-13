@@ -323,7 +323,7 @@ async function nextScenario(){
   await new Promise(resolve=>{const check=()=>scenarioGameData.ready||scenarioGameData.error?resolve():setTimeout(check,250);check();});
  }
  const item=scenarioBank[Math.floor(Math.random()*scenarioBank.length)];
- const mapData=scenarioGameData.maps.length?scenarioGameData.maps[Math.floor(Math.random()*scenarioGameData.maps.length)]:null;
+ const mapData=scenarioGameData.maps.find(m=>m.displayName===item.map)||(scenarioGameData.maps.length?scenarioGameData.maps[Math.floor(Math.random()*scenarioGameData.maps.length)]:null);
  scenarioState.current={...item,map:mapData?.displayName||item.map,difficulty,index};
  scenarioState.locked=false;
  $("scenarioMap").textContent=scenarioState.current.map.toUpperCase();
@@ -332,7 +332,9 @@ async function nextScenario(){
  $("scenarioTitle").textContent=scenarioText(item.title);
  const difficultyContext=lang==="tr"?["Temel karar: güvenli pozisyonu ve takımını düşün.","Rakibin olası konumunu ve yetenek zamanlamasını hesaba kat.","Bilgi, alan kontrolü ve takım koordinasyonunu birlikte değerlendir.","Süreyi, oyuncu sayısını ve yetenek ekonomisini aynı anda düşün.","Birden fazla tehdidi tart; takımının trade mesafesini ve round hedefini koru.","En küçük hatanın roundu kaybettirebileceği karmaşık bir durum. Öncelikleri doğru sırala."]:["Basic decision: focus on safe positioning and your team.","Consider likely enemy positions and utility timing.","Evaluate information, map control and team coordination together.","Consider time, player count and utility economy at once.","Balance multiple threats while preserving trade distance and the round objective.","A complex situation where one mistake can lose the round. Prioritize correctly."];
  const mapCallouts=mapData?.callouts||[];
- const callout=mapCallouts.length?mapCallouts[Math.floor(Math.random()*mapCallouts.length)]:null;
+ const siteCallouts=mapCallouts.filter(c=>(c.regionName||"").toLowerCase().startsWith(item.site.toLowerCase())||(c.superRegionName||"").toLowerCase()===item.site.toLowerCase());
+ const availableCallouts=siteCallouts.length?siteCallouts:mapCallouts;
+ const callout=availableCallouts.length?availableCallouts[Math.floor(Math.random()*availableCallouts.length)]:null;
  const calloutText=callout?.regionName?((lang==="tr"?"Haritadaki oyun içi bölge: ":"In-game map callout: ")+callout.regionName+". "):"";
  $("scenarioDescription").textContent=calloutText+scenarioText(item.desc)+" "+difficultyContext[index];
  $("scenarioVisual").innerHTML=drawScenarioMap(item,mapData,callout);
