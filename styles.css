@@ -381,3 +381,10 @@ nav#nav button .nav-icon{position:relative;z-index:1}
 .scenario-board-legend .legend-skill{background:#f5c85c}.scenario-board-legend .legend-ally{background:#50e3a4}.scenario-board-legend .legend-enemy{background:#ff526d}
 .scenario-board-hint{margin:9px 2px 14px}
 @media(max-width:650px){.tactical-board .scenario-map-image{min-height:230px}.board-agent,.board-skill{font-size:9px;padding:3px 5px}.board-agent img,.board-skill img{width:22px;height:22px}.board-teammate{font-size:9px;padding:4px}.scenario-board-legend{gap:8px}}
+
+
+/* Tactical board: named agent markers, anchored to the centered minimap */
+.board-teammate-agent,.board-enemy-agent{position:absolute;z-index:4;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;padding:4px 7px;border-radius:9px;white-space:nowrap;font-size:10px;font-weight:800;color:#fff;max-width:145px;background:#09251fee;border:1px solid #50e3a4;box-shadow:0 0 13px #50e3a455}
+.board-teammate-agent img,.board-enemy-agent img{width:25px;height:25px;object-fit:contain;flex:0 0 auto}
+.board-enemy-agent{background:#35101ced;border-color:#ff526d;box-shadow:0 0 13px #ff405f55}
+.board-enemy-agent b,.board-teammate-agent b{overflow:hidden;text-overflow:ellipsis}
