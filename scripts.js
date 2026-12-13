@@ -199,7 +199,7 @@ function setThemeMode(name){
  setTimeout(()=>document.body.classList.remove("theme-transition"),500);
 }
 
-/* DİL */
+/* LANGUAGE */
 const fullTranslations={
  "Kontrol Merkezi":"Control Center","Antrenmanlarını ve gelişimini takip et.":"Track your training and progress.",
  "Toplam antrenman":"Total sessions","Ortalama doğruluk":"Average accuracy","Toplam XP":"Total XP",
@@ -219,11 +219,100 @@ const fullTranslations={
  "Dil / Language":"Language","Tema Seçimi / Theme Selection":"Theme selection",
  "Temalar arayüzün renklerini, ışıklarını ve görünümünü değiştir.":"Themes change the interface colors, lighting and appearance.",
  "Son antrenmanlar":"Recent sessions","Tuş hata dağılımı":"Key error distribution",
- "WASD antrenman":"WASD sessions","Ortalama doğruluk":"Average accuracy","En iyi aim skoru":"Best aim score",
+ "WASD antrenman":"WASD sessions","En iyi aim skoru":"Best aim score",
  "Kapsam":"Scope","Bu tarayıcı":"This browser","Antrenöre dön":"Back to coach",
- "Kişisel Aim profilleri":"Personal Aim profiles","Aim Trainer ayarlarını kaydet, yükle veya sil. Profiller bu tarayıcıda saklanır.":"Save, load or delete Aim Trainer settings. Profiles are stored in this browser."
+ "Kişisel Aim profilleri":"Personal Aim profiles","Aim Trainer ayarlarını kaydet, yükle veya sil. Profiller bu tarayıcıda saklanır.":"Save, load or delete Aim Trainer settings. Profiles are stored in this browser.",
+ "SEVİYE":"LEVEL","Antrenman dizisi (yalnızca W, A, S, D)":"Training sequence (W, A, S, D only)",
+ "12 tuş":"12 keys","20 tuş":"20 keys","35 tuş":"35 keys","50 tuş":"50 keys",
+ "Antrenmanı başlat.":"Start the training session.","⚠ YANLIŞ TUŞ!":"⚠ WRONG KEY!",
+ "Bastığın":"Pressed","Basman gereken":"Expected","Süre":"Time","Hata":"Errors","Doğruluk":"Accuracy",
+ "Hazırsan başlayalım.":"Ready when you are.","✓ GÖREV TAMAMLANDI!":"✓ TASK COMPLETED!","Tekrar dene":"Try again",
+ "Ekranda W, A, S veya D harfi göründüğünde aynı tuşa olabildiğince hızlı bas.":"Press the matching W, A, S or D key as quickly as possible.",
+ "10 harf":"10 letters","1 · Kolay":"1 · Easy","18 · Zor":"18 · Hard","35 · Çok zor":"35 · Very hard",
+ "Harf ekranda kalır":"Letter display time","Zorluk yükseldikçe daha fazla harf çıkar ve her harfi cevaplamak için daha az zamanın olur.":"Higher difficulty means more letters and less time to react.",
+ "Hazır olduğunda testi başlat.":"Start the test when you are ready.","Testi başlat":"Start test",
+ "Doğru":"Correct","Hata / Kaçırma":"Errors / Misses","Ortalama tepki":"Average reaction",
+ "Silahınla hedefleri vur, hareket et ve atışlarını incele.":"Shoot targets, move around and review your shots.",
+ "Hazır antrenmanlar":"Training presets","Çoklu hedefler":"Multiple targets","Küçük hedefler":"Small targets",
+ "Ani nişan değişimi":"Fast flicks","Kendi ayarların":"Custom settings",
+ "Nişangahı göster / Show crosshair":"Show crosshair","Kalınlık / Thickness":"Thickness",
+ "Merkez noktası / Center dot":"Center dot","Büyük":"Large","Varsayılan":"Default",
+ "Antrenman ayarları":"Training settings","Hedef sayısı":"Target count","Hedef hareketi":"Target movement",
+ "Sabit":"Static","Yavaş":"Slow","Hızlı":"Fast","Oyun süresi":"Game duration","Hedef rengi":"Target color",
+ "Yuvarlak hedeflerin rengini seç":"Choose the color of the round targets","Hedef dayanıklılığı":"Target health",
+ "Tek vuruş":"One hit","2 vuruş":"2 hits","3 vuruş":"3 hits","İSABET":"ACCURACY","SÜRE":"TIME",
+ "Silahın hazır. Başlat düğmesine basarak antrenmana başla. Fare kilitlenecek.":"Your weapon is ready. Press Start to begin training. Your mouse will be locked.",
+ "OYUNA BAŞLA":"START GAME","WASD: Hareket · Fare: Nişan · Sol tık: Ateş · F: Tam ekran · ESC: Duraklat":"WASD: Move · Mouse: Aim · Left click: Shoot · F: Fullscreen · ESC: Pause",
+ "A: Sola · D: Sağa · W: İleri · S: Geri. Sol tık ile ateş et. Iska atışlarında duvarda kırmızı X izi kalır.":"A: Left · D: Right · W: Forward · S: Backward. Left-click to shoot. Missed shots leave a red X mark on the wall.",
+ "Aim Trainer önerisi":"Aim Trainer tips","Antrenmanı tamamladığında öneri hazırlanacak.":"Your recommendation will appear after you finish a session.",
+ "Akıllı Antrenör":"Smart Coach","WASD antrenmanlarındaki hata eğilimlerini analiz eder.":"Analyzes error patterns in your WASD training.",
+ "Genel analiz":"Overview","Henüz yeterli veri yok.":"Not enough data yet.","Tuş performansı":"Key performance","Henüz veri yok.":"No data yet.",
+ "Yönetici Paneli":"Admin Panel","Supabase yönetici araçları":"Supabase admin tools","Yönetici erişimi Supabase hesabındaki rol üzerinden doğrulanır.":"Admin access is verified through your Supabase account role.",
+ "Yetkimi doğrula":"Verify access","Kayıtlı kullanıcı":"Registered users","Supabase projesi":"Supabase project",
+ "Kullanıcı hesapları Supabase üzerinden yönetilir.":"User accounts are managed through Supabase.",
+ "Kullanıcı adı ara...":"Search username...","Yönetici kilidini kapat":"Lock admin panel",
+ "Son antrenmanlar":"Recent sessions","Tuş hata dağılımı":"Key error distribution",
+ "Aim Trainer ayarlarını kaydet, yükle veya sil. Profiller bu tarayıcıda saklanır.":"Save, load or delete Aim Trainer settings. Profiles are stored in this browser.",
+ "Türkçe":"Turkish","🇹🇷 Türkçe":"🇹🇷 Turkish","Kırmızı · Competitive":"Red · Competitive",
+ "Yeşil · Terminal":"Green · Terminal","Tüm verileri sıfırla / Reset all data":"Reset all data",
+ "Giriş ekranına dön":"Back to login","Kayıt ol":"Sign up","Yeni hesap oluştur":"Create a new account",
+ "Hesabına giriş yap":"Log in to your account","Hesabın güvenli şekilde çevrimiçi saklanır; farklı cihazlardan giriş yapabilirsin.":"Your account is securely stored online, so you can sign in from different devices.",
+ "Kullanıcı adın":"Your username","En az 10 karakter":"At least 10 characters",
+ "Yanlış tuş!":"Wrong key!","Doğru tuş!":"Correct key!","Yanlış tuşa bastın.":"You pressed the wrong key.",
+ "Şu anda":"Right now","Bir sonraki denemende":"On your next attempt","Görev tamamlandı!":"Task completed!",
+ "Başladı! Sıradaki parlak tuşa bas.":"Started! Press the next highlighted key.","Antrenman sıfırlandı.":"Training reset.",
+ "Refleks Testi":"Reflex Test","Henüz WASD verisi yok. Antrenman yapmaya başla.":"No WASD data yet. Start training.",
+ "Güzel! Doğru tuşa bastın. Sıradaki hareketi de kontrollü yap.":"Nice! Correct key. Keep your next movement controlled.",
+ "Yanlış tuşa bastın. Doğru tuşa odaklan.":"Wrong key. Focus on the expected key.",
+ "Supabase kütüphanesi yüklenemedi.":"Supabase library failed to load.",
+ "Oturum bulunamadı. Lütfen tekrar giriş yap.":"Session not found. Please log in again.",
+ "Profil yüklenemedi: ":"Could not load profile: ","Antrenman verileri yüklenemedi: ":"Could not load training data: ",
+ "Giriş alanları yüklenemedi. Sayfayı Ctrl + F5 ile yenile.":"Login fields could not be loaded. Refresh the page with Ctrl + F5.",
+ "Kullanıcı adı 3-20 karakter olmalı; harf, sayı ve _ kullan.":"Username must be 3–20 characters and can contain letters, numbers, and underscores.",
+ "Şifre en az 10 karakter olmalı.":"Password must be at least 10 characters.",
+ "Bağlanılıyor...":"Connecting...","Bu kullanıcı adı zaten alınmış.":"That username is already taken.",
+ "Kayıt tamamlanamadı. Supabase'de e-posta doğrulamasını kapatman gerekiyor.":"Sign-up failed. Email confirmation must be disabled in Supabase.",
+ "Kullanıcı adı veya şifre hatalı.":"Incorrect username or password.",
+ "Giriş işlemi başarısız oldu.":"Sign-in failed.","Oturum kapatıldı.":"You have been signed out.",
+ "Önce hesabına giriş yap.":"Please log in first.","Bu hesapta yönetici yetkisi bulunmuyor.":"This account does not have admin privileges.",
+ "Ban işlemi uygulandı.":"Ban applied.","Ban kaldırıldı.":"Ban removed.",
+ "Yeni kullanıcı adı:":"New username:","Kullanıcı adı 3-20 karakter olmalı.":"Username must be 3–20 characters.",
+ "Bu kullanıcı adı zaten kullanılıyor.":"That username is already in use.","Kullanıcı hesabı silindi.":"User account deleted.",
+ "Multi-account bağlantısı eklendi.":"Multi-account link added.","Multi-account bağlantısı kaldırıldı.":"Multi-account link removed.",
+ "Supabase kullanıcı yönetimi için güvenli yönetici fonksiyonları sonraki adımda eklenecek.":"Secure admin functions for Supabase user management will be added in a later step.",
+ "Antrenmanı başlat.":"Start training.","Önce bir WASD dizisi gir.":"Enter a WASD sequence first.",
+ "İLERİ HAREKET / POSITIONING":"FORWARD MOVEMENT / POSITIONING","GERİ ÇEKİLME / POSITIONING":"BACKWARD MOVEMENT / POSITIONING",
+ "SAĞA HAREKET / STRAFE":"RIGHT MOVEMENT / STRAFE","VALORANT MAÇ SENARYOSU":"VALORANT MATCH SCENARIO",
+ "Senin yaptığın:":"What you did:","Yapman gereken:":"What you should do:","Düzeltme:":"Correction:",
+ "diğer hata":"more errors","harf":"letters","Tahmini test süresi: ":"Estimated test time: ",
+ "Hazırlan!":"Get ready!","Çok küçük":"Very small","Küçük":"Small","Normal":"Normal","Büyük":"Large",
+ "3D YÜKLENEMEDİ":"3D FAILED TO LOAD","DURAKLATILDI":"PAUSED",
+ "Oyun duraklatıldı. Devam etmek veya skorları ve atış izlerini temizlemek için seçim yap.":"Game paused. Choose whether to resume or clear the score and shot marks.",
+ "Skor, hedefler ve bütün kırmızı atış izleri silindi.":"Score, targets, and all red shot marks have been cleared.",
+ "YENİDEN BAŞLAT":"RESTART","ANTRENMAN TAMAMLANDI":"TRAINING COMPLETED",
+ "Sonuçların kaydedildi. Yeni oyun başlatırsan atış izleri temizlenir.":"Your results have been saved. Starting a new game clears the shot marks.",
+ "TEKRAR OYNA":"PLAY AGAIN","Çok iyi isabet oranı. Daha küçük hedeflerle çalışmayı deneyebilirsin.":"Great accuracy. Try practicing with smaller targets.",
+ "Güzel gidiyorsun. Hedefi takip ederken crosshair'i sakin tut.":"Good work. Keep your crosshair steady while tracking targets.",
+ "Önce hedefe nişan al, sonra ateş et.":"Aim at the target before shooting.",
+ "Tam ekran açılamadı. F tuşunu deneyebilirsin.":"Could not enter fullscreen. Try pressing F.",
+ "TAM EKRANDAN ÇIK":"EXIT FULLSCREEN","TAM EKRAN":"FULLSCREEN",
+ "Fare kilidi açıldı. Devam etmek veya sıfırlamak için aşağıdaki düğmeleri kullan.":"Mouse lock released. Use the buttons below to resume or reset.",
+ "Yönetici paneli açıldı.":"Admin panel opened.","antrenmanı yaptın. Ortalama doğruluğun":"sessions completed. Average accuracy",
+ "Çok iyi gidiyorsun.":"Excellent work.","Gelişimin iyi.":"You're improving.","Bir süre doğruluğa odaklan.":"Focus on accuracy for a while.",
+ "tuşu: ":"key: ","hata":"errors","Şu an belirgin bir tuş sorunu yok.":"No clear key issues right now.",
+ " doğruluk":" accuracy"," saniye":" seconds"," hata":" errors","Profil adı":"Profile name",
+ "Önce profil adı yaz.":"Enter a profile name first.","Bir profil seç.":"Select a profile.",
+ "Profil yüklendi.":"Profile loaded.","Silmek için profil seç.":"Select a profile to delete.",
+ "Bütün antrenman kayıtları silinsin mi?":"Delete all training records?","Veriler sıfırlandı":"Data reset.",
+ "Supabase bağlantısı kurulamadı.":"Could not connect to Supabase."
 };
 const originalTextNodes=new WeakMap(),originalPlaceholders=new WeakMap(),originalOptions=new WeakMap();
+function translated(value){
+ const input=String(value);
+ if(lang==="en")return fullTranslations[input]||input;
+ const reverse=Object.fromEntries(Object.entries(fullTranslations).map(([tr,en])=>[en,tr]));
+ return reverse[input]||input;
+}
 function translateWholeSite(){
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),nodes=[];
  while(walker.nextNode())nodes.push(walker.currentNode);
@@ -231,16 +320,16 @@ function translateWholeSite(){
   if(!originalTextNodes.has(node))originalTextNodes.set(node,node.nodeValue);
   const original=originalTextNodes.get(node),trim=original.trim();
   if(!trim)return;
-  const translated=lang==="en"?(fullTranslations[trim]||trim):trim;
-  node.nodeValue=original.replace(trim,translated);
+  const translatedText=translated(trim);
+  node.nodeValue=original.replace(trim,translatedText);
  });
  document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{
   if(!originalPlaceholders.has(el))originalPlaceholders.set(el,el.placeholder);
-  const original=originalPlaceholders.get(el);el.placeholder=lang==="en"?(fullTranslations[original]||original):original;
+  el.placeholder=translated(originalPlaceholders.get(el));
  });
  document.querySelectorAll("option").forEach(el=>{
   if(!originalOptions.has(el))originalOptions.set(el,el.textContent);
-  const original=originalOptions.get(el).trim();el.textContent=lang==="en"?(fullTranslations[original]||original):original;
+  el.textContent=translated(originalOptions.get(el).trim());
  });
  document.querySelectorAll("[data-tr][data-en]").forEach(el=>{el.textContent=el.dataset[lang]});
 }
@@ -787,7 +876,7 @@ function renderAll(){
  $("homeSessions").textContent=ss.length;$("homeAccuracy").textContent="%"+avg;$("homeXP").textContent=data.xp;
  $("homeLast").textContent=ss.length?`%${ss[ss.length-1].accuracy} doğruluk · ${ss[ss.length-1].time.toFixed(2)} saniye`:"Henüz kayıt yok.";
  $("homeCoach").textContent=ss.length?avg>=90?"Güzel gidiyorsun. Performansını koru.":"Bir sonraki antrenmanda doğruluğa odaklan.":"İlk antrenmanını tamamla.";
- $("soundEnabled").checked=data.settings.sound;renderStats();
+ $("soundEnabled").checked=data.settings.sound;renderStats();translateWholeSite();
 }
 $("soundEnabled").addEventListener("change",()=>{data.settings.sound=$("soundEnabled").checked;save()});
 function getAimProfile(){return {count:+$("aimCount").value,size:+$("aimSize").value,movement:$("aimMovement").value,duration:+$("aimDuration").value,health:+$("aimHealth").value,sensitivity:+$("sensitivity").value,targetColor:$("aimTargetColor").value,crosshair:{enabled:$("crosshairEnabled").checked,color:$("crosshairColor").value,size:+$("crosshairSize").value,thickness:+$("crosshairThickness").value,dot:+$("crosshairDot").value}}}
