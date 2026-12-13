@@ -337,10 +337,18 @@ const scenarioMapNames=["Abyss","Ascent","Bind","Breeze","Corrode","Fracture","H
 async function loadScenarioGameData(){
  scenarioGameData.ready=false;scenarioGameData.error=false;scenarioGameData.maps=[];scenarioGameData.agents=[];
  try{
-  const [mr,ar]=await Promise.all([fetch("https://valorant-api.com/v1/maps?language=en-US",{cache:"no-store"}),fetch("https://valorant-api.com/v1/agents?isPlayableCharacter=true&language=en-US",{cache:"no-store"})]);
-  if(!mr.ok||!ar.ok)throw new Error("VALORANT API request failed");
-  const [md,ad]=await Promise.all([mr.json(),ar.json()]);
-  scenarioGameData.maps=(md.data||[]).filter(m=>m.uuid&&m.mapUrl&&Array.isArray(m.callouts)&&m.callouts.some(c=>c.location)).sort((x,y)=>x.displayName.localeCompare(y.displayName));
+  const [mr,ar,cr]=await Promise.all([fetch("https://valorant-api.com/v1/maps?language=en-US",{cache:"no-store"}),fetch("https://valorant-api.com/v1/agents?isPlayableCharacter=true&language=en-US",{cache:"no-store"}),fetch("https://raw.githubusercontent.com/Shafin-A/ValoMapper/main/valo-mapper/src/lib/consts/data/map-callouts.json",{cache:"no-store"})]);
+  if(!mr.ok||!ar.ok||!cr.ok)throw new Error("VALORANT map/agent data request failed");
+  const [md,ad,cd]=await Promise.all([mr.json(),ar.json(),cr.json()]);
+  const slug=name=>String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"");
+  scenarioGameData.maps=(md.data||[]).filter(m=>m.uuid&&m.mapUrl).map(m=>{
+   const key=slug(m.displayName),layout=cd[key]||{};
+   const callouts=(layout.callouts||m.callouts||[]).filter(c=>c.location).map(c=>{
+    const region=c.superRegionName?c.superRegionName+" "+c.regionName:c.regionName;
+    return {...c,regionName:region};
+   });
+   return {...m,...layout,callouts};
+  }).filter(m=>m.callouts.length).sort((x,y)=>x.displayName.localeCompare(y.displayName));
   scenarioGameData.agents=(ad.data||[]).filter(a=>a.isPlayableCharacter);
   if(!scenarioGameData.maps.length||!scenarioGameData.agents.length)throw new Error("Incomplete game data");
   scenarioGameData.language="en-US";scenarioGameData.ready=true;
