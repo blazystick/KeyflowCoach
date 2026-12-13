@@ -361,34 +361,121 @@ function localizeScenarioCallout(name){
  const labels={"Attacker Side Spawn":"Saldıran Taraf Başlangıcı","Defender Side Spawn":"Savunan Taraf Başlangıcı","A Lobby":"A Lobi","B Lobby":"B Lobi","C Lobby":"C Lobi","A Site":"A Bölgesi","B Site":"B Bölgesi","C Site":"C Bölgesi","Mid":"Orta","Mid Courtyard":"Orta Avlu","Mid Top":"Orta Üst","Mid Bottom":"Orta Alt","A Main":"A Ana Giriş","B Main":"B Ana Giriş","C Main":"C Ana Giriş","A Long":"A Uzun","B Long":"B Uzun","C Long":"C Uzun","A Short":"A Kısa","B Short":"B Kısa","C Short":"C Kısa","Defender Spawn":"Savunan Başlangıcı","Attacker Spawn":"Saldıran Başlangıcı"};
  return labels[name]||name.replace(/Attacker Side Spawn/gi,"Saldıran Taraf Başlangıcı").replace(/Defender Side Spawn/gi,"Savunan Taraf Başlangıcı").replace(/\\bMid\\b/gi,"Orta").replace(/\\bSite\\b/gi,"Bölge").replace(/\\bMain\\b/gi,"Ana Giriş").replace(/\\bSpawn\\b/gi,"Başlangıç").replace(/\\bLobby\\b/gi,"Lobi");
 }
-const scenarioQuestionHistoryKey="keyflow_scenario_question_history_v2";
+const scenarioQuestionHistoryKey="keyflow_scenario_question_history_v3";
 const scenarioQuestionVariants=[
- {tr:"Takımın sesli iletişim kurabiliyor. Bilgiyi kısa ve net paylaşarak karar ver.",en:"Your team can communicate. Make the call with concise, clear information."},
- {tr:"Rakibin bir sonraki hamlesini kesin bilmiyorsun; yalnızca senaryoda verilen bilgileri kullan.",en:"You do not know the enemy's next move; use only the information given."},
- {tr:"Takım arkadaşların trade mesafesinde kalmaya çalışıyor. Birlikte hareket etme fırsatını değerlendir.",en:"Your teammates are trying to stay in trade range. Look for a coordinated play."},
- {tr:"Round süresi baskı yaratıyor. Bilgi toplamakla zaman kaybetmek arasındaki dengeyi kur.",en:"The round timer is applying pressure. Balance gathering information against losing time."},
- {tr:"Rakip takım yeteneklerini kullanmış olabilir. Kullanılmış yetenekleri yeniden varmış gibi varsayma.",en:"The enemy may have spent utility. Do not assume used abilities are still available."},
- {tr:"Takımının mevcut oyuncu avantajını korumak önceliğin. Gereksiz düellolardan kaçın.",en:"Preserving your team's player advantage is a priority. Avoid unnecessary duels."},
- {tr:"Haritada kontrol ettiğiniz alanı bedavaya vermeden güvenli ilerleme yolu bul.",en:"Find a safe way forward without giving away the space your team controls."},
- {tr:"Rakibin konumu kesin değil. Tahmini bilgiyle kesin konum bilgisi arasındaki farkı gözet.",en:"Enemy positions are uncertain. Distinguish a guess from confirmed information."},
- {tr:"Yeteneklerini tek seferde tüketme; takımının giriş veya savunma zamanlamasına eşleştir.",en:"Do not spend all your utility at once; sync it with your team's timing."},
- {tr:"Bir takım arkadaşın düştüğünde planı güncelle. Eski oyuncu sayısına göre karar verme.",en:"If a teammate falls, update the plan instead of acting on the old player count."},
- {tr:"Rakibin aynı rotayı tekrar kullanması mümkün, ancak bunu kesin kabul etme.",en:"The enemy may repeat a route, but do not treat that as certain."},
- {tr:"Önceliğin yalnızca skor almak değil; spike, alan ve takım güvenliğini birlikte yönet.",en:"Your goal is not just a kill; manage the spike, map space and team safety together."}
+ {tr:"Rakiplerden biri son görüldü; diğerlerinin yeri kesin değil. Önce doğrulanmış bilgiyi kullan.",en:"One enemy was last seen; the others are not confirmed. Base your call on verified information.",mode:0},
+ {tr:"Takım arkadaşın senden kısa bir mesafede ve trade edebilir. Tek başına açılma.",en:"Your teammate is close enough to trade you. Do not take an isolated fight.",mode:1},
+ {tr:"Savunmacıların alan yeteneği hâlâ hazır. Aynı dar geçide birlikte yığılmayın.",en:"The defenders still have area utility. Do not stack together in the same choke.",mode:2},
+ {tr:"Round süresi azalıyor. Bilgi için uzun süre beklemek yerine güvenli bir karar penceresi oluştur.",en:"The round timer is low. Create a safe decision window instead of waiting too long for info.",mode:3},
+ {tr:"Bir yeteneğini önceki temasta kullandın. Kalan yetenekleri tek hamlede tüketme.",en:"You spent one ability in the last contact. Do not dump all remaining utility at once.",mode:4},
+ {tr:"Rakip rotasyon yapabilir; mevcut alanı tamamen bırakmadan ikinci rotayı kontrol et.",en:"The enemy may rotate. Check the second route without giving up all current map control.",mode:5},
+ {tr:"Takımında oyuncu sayısı dezavantajı var. Düelloları mümkün olduğunca tek tek karşıla.",en:"Your team is outnumbered. Try to isolate fights instead of taking simultaneous duels.",mode:6},
+ {tr:"Spike ve round hedefi öncelikli. Skor kovalamak için hedef alanından uzaklaşma.",en:"The spike and round objective come first. Do not leave the objective just to chase a kill.",mode:7},
+ {tr:"Rakip aynı rotayı tekrar deneyebilir ama bu kesin değil. Tek bir tahmine göre pozisyon bozma.",en:"The enemy may repeat the route, but it is not certain. Do not rotate on a single guess.",mode:8},
+ {tr:"Takım arkadaşının görüş hattını kapatma. Yetenek kullanımını onun çıkış zamanına eşleştir.",en:"Do not block your teammate's sightline. Time your utility with their swing.",mode:9},
+ {tr:"İlk temas sonrası konumun açığa çıktı. Aynı açıdan tekrar çıkmak yerine pozisyon değiştir.",en:"Your position was revealed after first contact. Reposition instead of repeating the same peek.",mode:10},
+ {tr:"Rakiplerin bir alan yeteneği daha var. İlk temasta bütün savunma araçlarını harcama.",en:"The enemy still has area utility. Do not spend every defensive tool on first contact.",mode:11}
 ];
 function readScenarioQuestionHistory(){try{return JSON.parse(localStorage.getItem(scenarioQuestionHistoryKey)||"[]")}catch{return[]}}
+function buildScenarioOptions(base,mode){
+ const trAbility=(base.abilities||[]).join(" ve ")||"hazır yeteneğini";
+ const enAbility=(base.abilities||[]).join(" and ")||"available utility";
+ const site=base.site||"A",agent=base.agent||"ajan";
+ const pool=[
+  [
+   ["Bilgi gelmeden tek başına dar açıya çık; rakiplerin tuttuğu hattı kontrol etmeye çalış.","Swing a tight angle alone before info arrives; try to clear the line the enemies are holding.","Doğrulanmamış bilgiyle yalnız çıkmak, rakibe kolay bir ilk düello verir.","Taking a solo fight without confirmed info gives the enemy an easy opening duel.",false],
+   ["Tüm yeteneklerini aynı anda kullan; rakiplerin yerini bilmeden alanı zorla.","Spend every ability at once; force the area before confirming enemy positions.","Yeteneklerin aynı anda biter ve sonraki temasta cevabın kalmaz.","Your utility is gone together, leaving no answer for the next contact.",false],
+   ["Takıma son görülen konumu bildir; bir yeteneği bilgi için kullanıp sonucu görmeden ilerleme.","Call the last known position; use one ability for info and wait for its result before moving.","Bilgiyi doğrular, takımınla trade mesafesinde kalır ve sonraki hamle için kaynak saklarsın.","You verify info, stay tradeable and preserve utility for the next move.",true],
+   ["Rakibin olduğu düşünülen alanı tamamen bırak; takımınla bağlantıyı kopar.","Abandon the suspected enemy area completely and break contact with your team.","Kontrol ettiğin alanı bedelsiz verip takımınla birlikte hareket etme fırsatını kaybedersin.","You concede space for free and lose the chance to play with your team.",false]
+  ],
+  [
+   ["Takım arkadaşın yaklaşmadan öne çık; düşersen sonradan trade etmesini bekle.","Swing before your teammate arrives and expect them to trade you afterward.","Trade mesafesi oluşmadan çıkarsan takım arkadaşın karşılık veremeden düşebilirsin.","If you swing before trade range, you may die before your teammate can respond.",false],
+   ["İki oyuncu aynı açıyı tutsun; tek bir yetenekle ikinizin de görüşü kapanabilir.","Have both players hold the same angle; one utility can block both of your views.","Aynı hatta yığılmak çapraz ateşi kaldırır ve ikinizi aynı yeteneğe açık bırakır.","Stacking one lane removes crossfire and exposes both players to the same utility.",false],
+   ["Konumunu bildir; takım arkadaşınla farklı açılardan çıkıp birbirinizi trade edebileceğiniz mesafeyi koru.","Call your position; swing from separate angles while staying close enough to trade each other.","Farklı açılar rakibin nişanını böler ve trade ihtimalini korur.","Separate angles split enemy attention while preserving the trade.",true],
+   ["Takım arkadaşından uzaklaşıp rakibi tek başına kovala; alanı kendi başına temizle.","Move away from your teammate and chase the enemy alone to clear the area yourself.","Takım desteğini kaybedersin ve rakip seni izole edebilir.","You lose team support and let the enemy isolate you.",false]
+  ],
+  [
+   ["Dar geçide arka arkaya gir; rakibin alan yeteneği ikinizi de durdurabilir.","Enter the choke one after another; enemy area utility can stop both of you.","Aynı geçide yığılmak rakibin alan yeteneğine kolay değer kazandırır.","Stacking the choke gives enemy area utility easy value.",false],
+   ["Önce alan yeteneğini tetiklet; etki bittikten sonra takımınla ikinci hamleyi yap.","Bait out the area utility first; make the next move with your team after it expires.","Rakibin güçlü alan kontrolünü boşa çıkarmadan aynı rotaya girmek risklidir.","Pushing the same route before drawing out area control is risky.",true],
+   ["Tüm yetenekleri girişten önce kullan; rakip geri çekilirse yeniden kaynak kalmaz.","Use all utility before entry; if enemies fall back, you have nothing left.","Rakip geri çekilirse alanı tutmak veya tekrar girmek için kaynağın kalmaz.","If enemies fall back, you have no utility left to hold or re-enter.",false],
+   ["Takımınla bağlantıyı kesip başka rotaya tek başına dön; baskıyı tamamen bırak.","Break from your team and rotate alone; abandon the pressure entirely.","Tek başına rotasyon takımının baskısını azaltır ve trade desteğini yok eder.","A solo rotation weakens team pressure and removes trade support.",false]
+  ],
+  [
+   ["Bilgi yeteneğini rastgele kullanıp uzun süre bekle; süreyi hesaba katma.","Use info utility randomly and wait too long; ignore the timer.","Rastgele bilgi ve gecikme, kalan süreyi tüketirken karar kalitesini artırmaz.","Random info and delay consume time without improving the decision.",false],
+   ["Güvenli bir açıdan kısa bilgi al; hemen ardından takımınla aynı zamanlamada alanı ilerlet.","Take quick info from a safe angle, then move into the area on your team's timing.","Kısa bilgi penceresi oluşturur ve süreyi kaybetmeden birlikte hareket etmeni sağlar.","A short info window lets you move together without wasting the timer.",true],
+   ["Süre az diye tek başına koş; takımın yetişemese de ilk teması zorla.","Rush alone because time is low; force contact even if your team cannot follow.","Zaman baskısı desteksiz düelloyu doğru yapmaz; takımın trade edemez.","Time pressure does not make an unsupported duel correct; your team cannot trade.",false],
+   ["Hedef alanından uzaklaş ve rakipleri aramaya başla; süreyi düelloya harca.","Leave the objective and hunt enemies; spend the remaining time looking for duels.","Round hedefinden uzaklaşmak süreyi ve kazanma koşulunu riske atar.","Leaving the objective risks both the timer and the win condition.",false]
+  ],
+  [
+   ["Kalan yeteneklerinin hepsini ilk gördüğün rakibe at; sonraki teması düşünme.","Use every remaining ability on the first enemy you see; ignore the next contact.","İlk temastan sonra kaynak kalmaz ve rakip yeniden baskı kurabilir.","You have no resources after first contact and the enemy can pressure again.",false],
+   ["Kalan yeteneklerden birini gerçek girişe sakla; diğerini takımın bilgi veya alan ihtiyacına göre kullan.","Save one remaining ability for the actual hit; use the other for your team's info or space need.","Yetenekleri farklı zamanlarda kullanmak hem bilgi hem de sonraki temas için seçenek bırakır.","Staggering utility preserves both information and an answer for the next contact.",true],
+   ["Yeteneklerini kullanmadan geri çekil; kontrol ettiğin alanı tamamen rakibe bırak.","Retreat without using utility; give the enemy all the space you control.","Hiç kaynak kullanmadan alanı bırakmak rakibe bedava ilerleme sağlar.","Giving up space without using any utility grants the enemy free progress.",false],
+   ["Takımın hazır değilken yetenekleri kullanıp tek başına öne çık; eş zamanlılığı önemseme.","Use utility and swing alone before your team is ready; ignore timing.","Takımın takip edemezse yetenek baskısı boşa gider ve trade alamazsın.","If your team cannot follow, the utility is wasted and you cannot be traded.",false]
+  ],
+  [
+   ["Mevcut alanı tamamen bırakıp rotasyon yap; ikinci rotayı kontrol etmeden varsayımda bulun.","Give up all current space and rotate; make the call without checking the second route.","Doğrulanmamış rotasyon takımın kontrolünü ve pozisyonunu kaybettirir.","An unverified rotation costs your team its control and position.",false],
+   ["Bir oyuncu mevcut hattı tutsun; sen güvenli bilgiyle rotasyonu doğrula ve sonra birlikte karar verin.","Keep one player on the current lane; verify the rotation safely, then decide together.","Mevcut alanı korurken rotasyonu kontrol eder, yanlış rotasyona düşmezsiniz.","You check the rotation without surrendering current control or over-rotating.",true],
+   ["Herkes aynı anda rotasyona çıksın; savunulan alanı boş bırakın.","Rotate everyone at once and leave the defended area empty.","Rakip fake yapıyorsa boş alanı bedelsiz alır.","If the enemy is faking, they take the empty area for free.",false],
+   ["Hiç bilgi almadan aynı pozisyonda kal; olası ikinci rotayı yok say.","Stay in the same position without gathering info; ignore the possible second route.","İkinci rotayı tamamen yok saymak takımını geç tepkiye zorlar.","Ignoring the second route entirely forces a late team response.",false]
+  ],
+  [
+   ["Rakipleri aynı anda karşılayacak açık bir açıya çık; 2v3'te hepsini tek başına durdur.","Take an open angle against all enemies at once; try to stop them alone in a 2v3.","Birden fazla açıya aynı anda maruz kalırsın ve trade şansını kaybedersin.","You expose yourself to multiple angles and lose the chance to trade.",false],
+   ["Güvenli geri çekilme hattı bırak; takım arkadaşınla çapraz ateş kurup rakipleri tek tek karşıla.","Keep an escape route; set a crossfire with your teammate and face enemies one at a time.","Sayı dezavantajını daraltır, trade ve yeniden pozisyon alma şansı sağlar.","It narrows the numbers disadvantage and preserves trades and repositioning.",true],
+   ["Takım arkadaşından ayrıl ve rakip spawn'ına ilerle; savunma alanını boşalt.","Split from your teammate and push toward enemy spawn; abandon the defensive area.","Takım arkadaşını yalnız bırakıp round hedefinden uzaklaşırsın.","You leave your teammate isolated and move away from the round objective.",false],
+   ["Tüm yetenekleri aynı anda harca ve ilk pozisyonda kal; geri çekilme planı yapma.","Spend all utility at once and stay in the first position; make no fallback plan.","Yetenekler bittikten sonra aynı pozisyonda tahmin edilebilir kalırsın.","After utility is spent, you remain predictable in the same position.",false]
+  ],
+  [
+   ["Spike'dan uzaklaş ve skor kovala; takımın hedefi tek başına tamamlasın.","Leave the spike and chase kills; let your team finish the objective alone.","Hedef alanından uzaklaşmak takımın spike kontrolünü ve zamanlamasını bozar.","Leaving the objective disrupts your team's spike control and timing.",false],
+   ["Spike rotasını ve takım konumunu koru; rakibin görüşünü bir yetenekle bölüp birlikte ilerle.","Keep the spike route and team positions; split enemy vision with one ability and move together.","Round hedefini korurken rakibin görüşünü sınırlarsın ve takımınla trade edebilirsin.","You protect the objective, limit enemy vision and stay tradeable.",true],
+   ["Spike'ı kontrolsüz bırakıp tek başına uzak rotaya git; rakiplerin yerini tahmin et.","Leave the spike unattended and take a distant solo route; guess enemy positions.","Spike kontrolünü bırakıp tahmine dayalı rota seçmek gereksiz risk yaratır.","Abandoning spike control for a guessed solo route adds unnecessary risk.",false],
+   ["Bütün yetenekleri erkenden kullan; spike çevresindeki son temasa kaynak bırakma.","Spend all utility early; keep no resources for the final fight around spike.","Son temas için kaynak bırakmadığında rakip spike çevresinde rahat oynar.","Without utility for the final contact, the enemy can play around the spike freely.",false]
+  ],
+  [
+   ["Tek bir ses duyduğun için bütün takımı rotasyona gönder; başka ihtimali değerlendirme.","Rotate the whole team based on one sound cue; ignore other possibilities.","Tek ses kesin bilgi değildir; toplu rotasyon diğer alanı boş bırakabilir.","One sound is not confirmation; a full rotation may leave the other area open.",false],
+   ["Sesi takımına aktar; bir oyuncu mevcut alanı tutarken güvenli bilgiyle rotayı doğrula.","Share the sound; keep one player holding space while you verify the route safely.","Bilgiyi kullanır ama doğrulamadan tüm takımı yerinden oynatmazsın.","You use the cue without moving the whole team before confirmation.",true],
+   ["Sesi yok say ve aynı açıya tekrar çık; rakibin rotasını kontrol etme.","Ignore the sound and repeek the same angle; do not check the enemy route.","Bilgiyi yok saymak ve aynı açıyı tekrarlamak rakibe kolay karşılık verir.","Ignoring info and repeating the same peek gives the enemy an easy response.",false],
+   ["Takım arkadaşlarından ayrılıp tek başına sesin geldiği noktaya koş.","Split from your teammates and run alone toward the sound.","Tek başına ses kaynağına gitmek rakibin kurduğu tuzağa düşürebilir.","Running alone toward the sound can walk into an enemy trap.",false]
+  ],
+  [
+   ["Takım arkadaşının önüne yetenek at; onun görüşünü kapatıp tek başına çık.","Use utility in front of your teammate, blocking their view before swinging alone.","Takımının görüşünü kapatmak eş zamanlı çıkışı ve trade'i bozar.","Blocking your teammate's view ruins the coordinated swing and trade.",false],
+   ["Yetenek yönünü ve zamanını önceden bildir; takım arkadaşın görüşü açıldığında birlikte çıkın.","Call the utility direction and timing; swing together when your teammate's view opens.","Yetenek ve çıkış aynı ana denk gelir; takımın görüşü kapanmadan baskı kurar.","Utility and swing are synchronized, creating pressure without blinding your teammate.",true],
+   ["Yetenekleri takımın hazır olmadan kullan; etki geçince tek başına ilerle.","Use utility before your team is ready; move alone after it fades.","Etki penceresi takımın girişine denk gelmez ve takip desteği kaybolur.","The utility window misses your team's entry and follow-up support is lost.",false],
+   ["Takım arkadaşının bulunduğu hattı bırak; iletişim kurmadan diğer tarafa dön.","Leave your teammate's lane and rotate elsewhere without communicating.","İletişimsiz ayrılmak takımın savunma ve trade düzenini bozar.","Leaving without a call breaks your team's defensive and trade structure.",false]
+  ],
+  [
+   ["Aynı açıdan tekrar peek at; rakibin seni beklediğini hesaba katma.","Repeek the same angle; ignore that the enemy is already waiting for you.","Rakip ilk temas sonrası açını biliyor ve tekrar çıkışını cezalandırabilir.","The enemy knows your angle after first contact and can punish the repeek.",false],
+   ["Kısa süre pozisyon değiştir; takımına bilgi verip farklı açıdan trade edilebilir şekilde dön.","Reposition briefly; update your team and return from a different tradeable angle.","Pozisyonunu tahmin edilmez kılar ve takım desteğini korursun.","You become less predictable while keeping team support.",true],
+   ["Geri çekilirken takımından tamamen kop; rakipleri tek başına kovala.","Disengage away from your team and chase the enemies alone.","Takımdan kopmak trade desteğini kaldırır ve gereksiz düello yaratır.","Leaving your team removes trade support and creates an unnecessary duel.",false],
+   ["Yeteneklerin hazır olsa da hiçbirini kullanma; aynı noktada bekle.","Keep holding the same spot without using utility, even when it is ready.","Aynı noktada kalmak rakibe konumunu ve zamanlamanı tekrar verir.","Staying still gives the enemy your position and timing again.",false]
+  ],
+  [
+   ["İlk temasta bütün savunma yeteneklerini kullan; sonraki girişe hiçbir şey bırakma.","Spend every defensive ability on first contact; save nothing for the next hit.","Rakip geri çekilip tekrar girdiğinde savunma aracın kalmaz.","If the enemy resets and hits again, you have no defensive utility left.",false],
+   ["İlk teması takımınla karşıla; bir yeteneği geciktirmeye, diğerini ikinci girişe saklamaya çalış.","Handle first contact with your team; use one tool to delay and save another for the re-hit.","Rakibin ilk baskısını yavaşlatırken ikinci hamleye de cevap bırakır.","You slow the first pressure while preserving an answer for the second hit.",true],
+   ["Alanı hemen terk et ve takım arkadaşına haber vermeden rotasyon yap.","Abandon the area immediately and rotate without telling your teammate.","Takım arkadaşını bilgisiz bırakıp rakibe alanı bedelsiz verirsin.","You leave your teammate uninformed and concede space for free.",false],
+   ["Rakibin alan yeteneği hazırken aynı dar noktada bekle; çıkış planı yapma.","Hold the same choke while enemy area utility is ready; make no exit plan.","Rakibin alan yeteneği seni tek noktada kolayca cezalandırabilir.","Enemy area utility can punish you easily while you hold one fixed choke.",false]
+  ]
+ ];
+ const rows=pool[mode%pool.length].map((x,i)=>({tr:x[0],en:x[1],why:{tr:x[2],en:x[3]},correct:x[4]}));
+ const correctIndex=rows.findIndex(x=>x.correct);
+ const rotation=(mode*3+base.map.length)%4;
+ const ordered=rows.map((x,i)=>({option:{tr:x.tr,en:x.en,why:x.why},isCorrect:x.correct})).sort((x,y)=>0);
+ const rotated=ordered.slice(rotation).concat(ordered.slice(0,rotation));
+ return {opts:rotated.map(x=>x.option),correct:rotated.findIndex(x=>x.isCorrect)};
+}
 function makeScenarioQuestion(base,variantIndex){
  const item={...base,opts:base.opts.map(o=>({...o})),variantIndex,questionId:base.map+"::"+variantIndex};
+ const twist=scenarioQuestionVariants[variantIndex%scenarioQuestionVariants.length];
  if(variantIndex>0){
-  const twist=scenarioQuestionVariants[variantIndex-1];
   item.desc={...base.desc,tr:base.desc.tr+" "+twist.tr,en:base.desc.en+" "+twist.en};
  }
+ const generated=buildScenarioOptions(base,twist.mode);
+ item.opts=generated.opts;item.correct=generated.correct;
  return item;
 }
 function nextUniqueScenario(){
  const history=readScenarioQuestionHistory();
  const candidates=[];
- for(const base of scenarioBank)for(let v=0;v<=scenarioQuestionVariants.length;v++){
+ for(const base of scenarioBank)for(let v=0;v<scenarioQuestionVariants.length;v++){
   const id=base.map+"::"+v;
   if(!history.includes(id))candidates.push({base,variantIndex:v,id});
  }
@@ -398,6 +485,7 @@ function nextUniqueScenario(){
  localStorage.setItem(scenarioQuestionHistoryKey,JSON.stringify(history.slice(-1000)));
  return makeScenarioQuestion(pick.base,pick.variantIndex);
 }
+
 function drawScenarioMap(item,mapData){
  if(!mapData?.uuid)return '<div class="scenario-placeholder">'+(lang==="tr"?"Harita yüklenemedi":"Map unavailable")+'</div>';
  const mapId=String(mapData.displayName||item.map).toLowerCase();
