@@ -309,6 +309,13 @@ nav#nav::before{
  transform:translateX(var(--dock-x,0px));
  transition:transform .38s cubic-bezier(.2,.8,.2,1),width .3s,height .3s,opacity .2s;
 }
+/* The blue dock highlight gently expands like a wave around the hovered icon. */
+nav#nav:has(button:hover)::before,
+nav#nav:has(button:focus-visible)::before{
+ transform:translateX(var(--dock-x,0px)) scale(1.2);
+ border-radius:19px;
+ box-shadow:0 0 34px rgba(56,217,255,.38),0 0 58px rgba(56,217,255,.16),inset 0 0 18px rgba(56,217,255,.12);
+}
 nav#nav button.active{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 nav#nav button:hover{background:rgba(56,217,255,.08)!important}
 nav#nav button .nav-icon{position:relative;z-index:1}
