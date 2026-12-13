@@ -523,26 +523,53 @@ function drawScenarioMap(item,mapData){
   let x=(nx-.5)*1000+500,y=(ny-.5)*1000+500;
   const rot=(Number(mapData.rotation)||0)*Math.PI/180,dx=x-500,dy=y-500;
   x=500+dx*Math.cos(rot)-dy*Math.sin(rot);y=500+dx*Math.sin(rot)+dy*Math.cos(rot);
-  return {x:Math.max(20,Math.min(980,x)),y:Math.max(20,Math.min(980,y))};
+  return {x:Math.max(25,Math.min(975,x)),y:Math.max(25,Math.min(975,y))};
  };
+ const site=String(item.site||"A").toUpperCase();
+ const siteCalls=callouts.filter(c=>String(c.regionName).toUpperCase().startsWith(site+" ")||String(c.superRegionName||"").toUpperCase()===site);
+ const pool=siteCalls.length?siteCalls:callouts;
  const findCallout=name=>callouts.find(c=>String(c.regionName).toLowerCase()===String(name||"").toLowerCase());
- let playerCallout=findCallout(item.playerCallout),enemyCallout=findCallout(item.enemyCallout);
- if(!playerCallout||!enemyCallout){
-  const source=[item.title?.en,item.desc?.en,item.round].filter(Boolean).join(" ").toLowerCase();
-  const mentioned=callouts.map(c=>({call:c,idx:source.indexOf(c.regionName.toLowerCase())})).filter(x=>x.idx>=0).sort((a,b)=>a.idx-b.idx);
-  const site=String(item.site||"A").toUpperCase();
-  const siteCallouts=callouts.filter(c=>c.regionName.toLowerCase().startsWith(site.toLowerCase()+" "));
-  playerCallout=playerCallout||mentioned[0]?.call||siteCallouts[0]||callouts[0];
-  enemyCallout=enemyCallout||mentioned.find(x=>x.call.regionName!==playerCallout?.regionName)?.call||siteCallouts.find(c=>c.regionName!==playerCallout?.regionName)||callouts.find(c=>c.regionName!==playerCallout?.regionName);
- }
- const playerPoint=playerCallout?transform(playerCallout.location):{x:300,y:700};
- const enemyPoint=enemyCallout?transform(enemyCallout.location):{x:700,y:300};
- const agent=scenarioGameData.agents.find(a=>a.displayName.toLowerCase()===String(item.agent).toLowerCase());
- const enemy=scenarioGameData.agents.find(a=>a.displayName.toLowerCase()===String(item.enemyAgent||"").toLowerCase());
- const escapeAttr=v=>String(v||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
- const marker=(p,a,team)=>'<g class="map-agent-marker '+team+'" transform="translate('+p.x+' '+p.y+')"><circle r="31" class="map-agent-ring"/><image href="'+escapeAttr(a?.displayIcon||a?.fullPortrait||"") + '" x="-27" y="-27" width="54" height="54" preserveAspectRatio="xMidYMid slice"/></g>';
- const overlay='<svg class="map-agent-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Two agents">'+marker(playerPoint,agent,"friendly")+marker(enemyPoint,enemy,"hostile")+'</svg>';
- return '<div class="scenario-map-wrap custom-map-wrap"><div class="real-map-board valoplant-board"><img class="real-map-image" src="'+imageUrl+'" alt="'+escapeAttr(mapData.displayName)+' top-down minimap" loading="eager">'+overlay+'</div></div>';
+ const used=new Set();
+ const choose=(preferred,fallbackIndex)=>{
+  let c=findCallout(preferred);
+  if(c&&!used.has(c.regionName)){used.add(c.regionName);return c}
+  c=pool.find(x=>!used.has(x.regionName))||callouts.find(x=>!used.has(x.regionName))||pool[fallbackIndex%Math.max(1,pool.length)];
+  if(c)used.add(c.regionName);
+  return c;
+ };
+ const positions=[
+  {call:choose(item.playerCallout,0),kind:"player",label:lang==="tr"?"SEN":"YOU"},
+  {call:choose(item.teammateCallout,1),kind:"ally",label:lang==="tr"?"TAKIM":"ALLY 1"},
+  {call:choose(item.secondTeammateCallout,2),kind:"ally",label:lang==="tr"?"TAKIM":"ALLY 2"},
+  {call:choose(item.enemyCallout,3),kind:"enemy",label:lang==="tr"?"RAKİP":"ENEMY 1"},
+  {call:choose(item.secondEnemyCallout,4),kind:"enemy",label:lang==="tr"?"RAKİP":"ENEMY 2"},
+  {call:choose(item.thirdEnemyCallout,5),kind:"enemy",label:lang==="tr"?"RAKİP":"ENEMY 3"}
+ ].filter(x=>x.call);
+ const agentByName=name=>scenarioGameData.agents.find(a=>a.displayName.toLowerCase()===String(name||"").toLowerCase());
+ const playerAgent=agentByName(item.agent);
+ const enemyNames=[item.enemyAgent,item.secondEnemyAgent].filter(Boolean);
+ const enemyAgents=enemyNames.map(agentByName).filter(Boolean);
+ const fallbackAgents=scenarioGameData.agents.filter(a=>a.uuid!==playerAgent?.uuid);
+ let enemyIndex=0,allyIndex=0;
+ const esc=v=>String(v||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+ const agentMarker=(entry)=>{
+  const p=transform(entry.call.location);if(!p)return "";
+  let a=entry.kind==="player"?playerAgent:entry.kind==="enemy"?(enemyAgents[enemyIndex++]||fallbackAgents[(enemyIndex+2)%Math.max(1,fallbackAgents.length)]):(scenarioGameData.agents.find(x=>x.role?.displayName==="Sentinel")||fallbackAgents[(allyIndex++)%Math.max(1,fallbackAgents.length)]);
+  const friendly=entry.kind!=="enemy",name=entry.kind==="player"?(playerAgent?.displayName||item.agent):(a?.displayName||(friendly?"Ally":"Enemy"));
+  const fill=entry.kind==="enemy"?"hostile":entry.kind==="player"?"self":"friendly";
+  return '<g class="map-agent-marker '+fill+'" transform="translate('+p.x+' '+p.y+')"><circle r="'+(entry.kind==="player"?36:29)+'" class="map-agent-ring"/><image href="'+esc(a?.displayIcon||a?.fullPortrait||"")+'" x="-25" y="-25" width="50" height="50" preserveAspectRatio="xMidYMid slice"/><text y="48" text-anchor="middle">'+esc(name)+'</text></g>';
+ };
+ const spikeCall=choose(item.spikeCallout,6)||pool[0];
+ const spikePoint=spikeCall?transform(spikeCall.location):null;
+ const ability=playerAgent?.abilities?.find(a=>(item.abilities||[]).some(n=>a.displayName.toLowerCase().includes(String(n).toLowerCase())||String(n).toLowerCase().includes(a.displayName.toLowerCase())));
+ const abilityCall=choose(item.abilityCallout,7)||positions[0]?.call;
+ const abilityPoint=abilityCall?transform(abilityCall.location):null;
+ const agentsSvg=positions.map(agentMarker).join("");
+ const spikeSvg=spikePoint?'<g class="map-spike-marker" transform="translate('+spikePoint.x+' '+spikePoint.y+')"><circle r="20"/><text text-anchor="middle" y="7">S</text><text class="map-marker-label" text-anchor="middle" y="34">'+(lang==="tr"?"SPIKE":"SPIKE")+'</text></g>':"";
+ const abilitySvg=abilityPoint&&ability?'<g class="map-ability-marker" transform="translate('+abilityPoint.x+' '+abilityPoint.y+')"><circle r="20"/><image href="'+esc(ability.displayIcon||"")+'" x="-16" y="-16" width="32" height="32"/><text text-anchor="middle" y="34">'+esc(ability.displayName)+'</text></g>':"";
+ const overlay='<svg class="map-agent-overlay expanded-tactical-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Tactical map">'+agentsSvg+spikeSvg+abilitySvg+'</svg>';
+ const legend='<div class="scenario-map-legend expanded-map-legend"><span><i class="player-dot"></i>'+(lang==="tr"?"Sen":"You")+'</span><span><i class="ally-dot"></i>'+(lang==="tr"?"Takım arkadaşları":"Teammates")+'</span><span><i class="enemy-dot"></i>'+(lang==="tr"?"Rakip takım":"Enemies")+'</span><span><i class="spike-dot">S</i>Spike</span><span><i class="ability-dot">✦</i>'+(lang==="tr"?"Yetenek":"Ability")+'</span></div>';
+ return '<div class="scenario-map-wrap custom-map-wrap"><div class="real-map-board valoplant-board"><img class="real-map-image" src="'+imageUrl+'" alt="'+esc(mapData.displayName)+' top-down minimap" loading="eager">'+overlay+'</div>'+legend+'</div>';
 }
 
 function renderScenarioAgent(agentName,abilityNames){
