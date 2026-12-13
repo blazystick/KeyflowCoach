@@ -326,3 +326,24 @@ nav#nav button .nav-icon{position:relative;z-index:1}
 @media(max-width:520px){
  nav#nav::before{left:0;bottom:7px;width:39px;height:42px}
 }
+
+/* VALORANT scenario trainer */
+.scenario-controls{margin-bottom:12px}
+.scenario-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.scenario-meta span{padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:#091423;color:var(--accent);font-size:11px;font-weight:900;letter-spacing:.7px}
+.scenario-visual{position:relative;min-height:280px;border:1px solid #38506b;border-radius:13px;overflow:hidden;background:radial-gradient(ellipse at center,#1b3040,#091321 75%);margin:14px 0}
+.scenario-visual svg{display:block;width:100%;height:auto;min-height:280px}
+.scenario-placeholder{display:grid;place-items:center;min-height:280px;color:var(--muted);font-size:12px;letter-spacing:3px}
+.scenario-description{color:var(--muted);line-height:1.7}
+.scenario-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.scenario-options button{text-align:left;min-height:58px;display:flex;gap:12px;align-items:center;line-height:1.45}
+.scenario-options button .option-letter{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:8px;background:#20374e;color:var(--accent);font-weight:950}
+.scenario-options button:disabled{opacity:1;cursor:default;transform:none}
+.scenario-options button.correct-answer{border-color:var(--green);background:#12382e}
+.scenario-options button.wrong-answer{border-color:var(--red);background:#3b1b29}
+.scenario-feedback{display:none;margin-top:15px;padding:15px;border:1px solid var(--border);border-radius:12px;background:#0a1525;line-height:1.65}
+.scenario-feedback.show{display:block;animation:resultEnter .3s ease}
+.scenario-feedback.good{border-color:var(--green)}
+.scenario-feedback.bad{border-color:var(--red)}
+.scenario-feedback strong{color:var(--accent)}
+@media(max-width:520px){.scenario-options{grid-template-columns:1fr}.scenario-visual,.scenario-visual svg{min-height:220px}}
