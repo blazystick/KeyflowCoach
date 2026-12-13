@@ -1222,9 +1222,9 @@ $("authGate").style.display="grid";
   const buttonRect=button.getBoundingClientRect();
   const dockRect=dock.getBoundingClientRect();
   const glowStyle=getComputedStyle(dock,"::before");
-  const glowLeft=parseFloat(glowStyle.left)||0;
   const glowWidth=parseFloat(glowStyle.width)||48;
-  const x=buttonRect.left-dockRect.left+(buttonRect.width-glowWidth)/2-glowLeft;
+  /* Align from the dock's inner border edge, not its outer shadow. */
+  const x=buttonRect.left-dockRect.left-dock.clientLeft+(buttonRect.width-glowWidth)/2;
   dock.style.setProperty("--dock-x",x+"px");
  };
  dock.addEventListener("pointerover",event=>{
