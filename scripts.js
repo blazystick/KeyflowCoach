@@ -457,11 +457,7 @@ function buildScenarioOptions(base,mode){
  ];
  const rows=pool[mode%pool.length].map((x,i)=>({tr:x[0],en:x[1],why:{tr:x[2],en:x[3]},correct:x[4]}));
  const correctIndex=rows.findIndex(x=>x.correct);
- const abilityList=(base.abilities||[]).filter(Boolean);
- if(correctIndex>=0&&abilityList.length){
-  rows[correctIndex].tr+=" "+agent+" olarak "+trAbility+" "+(abilityList.length>1?"yeteneklerini":"yeteneğini")+" takımınla doğru zamanda kullan.";
-  rows[correctIndex].en+=" As "+agent+", time "+enAbility+" with your team.";
- }
+ // Keep agent/ability context in the scenario itself, never append it only to the correct option.
  const rotation=(mode*3+base.map.length)%4;
  const ordered=rows.map((x,i)=>({option:{tr:x.tr,en:x.en,why:x.why},isCorrect:x.correct})).sort((x,y)=>0);
  const rotated=ordered.slice(rotation).concat(ordered.slice(0,rotation));
@@ -469,16 +465,18 @@ function buildScenarioOptions(base,mode){
 }
 function balanceScenarioOptionLengths(options){
  const tails={
-  tr:[" Takımınla iletişimi koru."," Süreyi ve spike'ı izle."," Güvenli çıkışı açık tut."," Rakibin cevabını bekle."],
-  en:[" Keep team comms active."," Track the timer and spike."," Keep a safe exit open."," Watch for the enemy response."]
+  tr:[" Takımınla iletişimi koru."," Süreyi ve spike'ı izle."," Güvenli çıkışı açık tut."," Rakibin cevabını bekle."," Bilgiyi takımına aktar."," Pozisyonunu tekrar değerlendir."],
+  en:[" Keep team comms active."," Track the timer and spike."," Keep a safe exit open."," Watch for the enemy response."," Share the info with your team."," Reassess your position."]
  };
  for(const language of ["tr","en"]){
-  const target=Math.max(...options.map(option=>(option[language]||option.en).length))+24;
+  const values=options.map(option=>String(option[language]||option.en||""));
+  const target=Math.max(...values.map(value=>value.length))+18;
   options.forEach((option,index)=>{
-   let value=option[language]||option.en,attempt=0;
-   while(target-value.length>16&&attempt<4){
-    const tail=tails[language][(index+attempt)%tails[language].length];
-    if(value.length+tail.length>target+8)break;
+   let value=String(option[language]||option.en||"");
+   let attempt=0;
+   while(value.length<target-5&&attempt<8){
+    const tail=tails[language][(index+attempt*2)%tails[language].length];
+    if(value.length+tail.length>target+5){attempt++;continue;}
     value+=tail;attempt++;
    }
    option[language]=value;
