@@ -366,11 +366,11 @@ async function nextScenario(languageRefresh=false){
   $("scenarioVisual").innerHTML='<div class="scenario-placeholder">LOADING GAME DATA...</div>';
   await new Promise(resolve=>{const check=()=>scenarioGameData.ready||scenarioGameData.error?resolve():setTimeout(check,250);check();});
  }
- const sourceItem=languageRefresh&&scenarioState.current?(scenarioBank.find(x=>x.map===scenarioState.current.map)||scenarioBank[Math.floor(Math.random()*scenarioBank.length)]):scenarioBank[Math.floor(Math.random()*scenarioBank.length)];
+ const sourceItem=languageRefresh&&scenarioState.current?(scenarioBank.find(x=>x.map===(scenarioState.current.scenarioKey||scenarioState.current.map))||scenarioBank[Math.floor(Math.random()*scenarioBank.length)]):scenarioBank[Math.floor(Math.random()*scenarioBank.length)];
   const customChoices=scenarioChoiceSets[sourceItem.map];
-  const item=customChoices&&index>=1?{...sourceItem,opts:customChoices.opts,correct:customChoices.correct}:{...sourceItem};
+  const item=customChoices?{...sourceItem,opts:customChoices.opts,correct:customChoices.correct}:{...sourceItem};
  const mapData=scenarioGameData.maps.find(m=>m.displayName===item.map)||(scenarioGameData.maps.length?scenarioGameData.maps[Math.floor(Math.random()*scenarioGameData.maps.length)]:null);
- scenarioState.current={...item,map:mapData?.displayName||item.map,difficulty,index};
+ scenarioState.current={...item,map:mapData?.displayName||item.map,scenarioKey:item.map,difficulty,index};
  scenarioState.locked=false;
  $("scenarioMap").textContent=scenarioState.current.map.toUpperCase();
  $("scenarioAgent").textContent=item.agent.toUpperCase()+" · "+item.role.toUpperCase();
@@ -382,7 +382,22 @@ async function nextScenario(languageRefresh=false){
  const availableCallouts=siteCallouts.length?siteCallouts:mapCallouts;
  const callout=availableCallouts.length?availableCallouts[Math.floor(Math.random()*availableCallouts.length)]:null;
  const calloutText=callout?.regionName?((lang==="tr"?"Haritadaki oyun içi bölge: ":"In-game map callout: ")+callout.regionName+". "):"";
- $("scenarioDescription").textContent=calloutText+scenarioText(item.desc)+" "+difficultyContext[index];
+ const pressure=lang==="tr"?[
+  "Ek kural: Takım arkadaşının konumunu biliyorsun; temel güvenli hamleyi seç.",
+  "Ek kural: Rakipler önceki roundda aynı rotayı kullandı; tekrarını bekleyip pozisyonunu buna göre ayarla.",
+  "Ek kural: Rakip takımın bir alan yeteneği hâlâ hazır; yeteneklerini aynı anda harcama.",
+  "Ek kural: Süre kısıtlı ve takımında bir oyuncunun silahı zayıf; trade düzenini ve ekonomi riskini birlikte düşün.",
+  "Ek kural: Rakibin konum bilgisi eksik, bir yeteneğin de kullanıldı; bilgi toplamadan kesin pozisyon varsayma.",
+  "Ek kural: Rakiplerin hem rotasyon hem de fake ihtimali var; spike zamanı, kalan yetenekler ve takım mesafesini birlikte tart. En hızlı görünen hamle doğru olmayabilir."
+ ]:[
+  "Extra rule: You know your teammate's position; choose the fundamentally safe play.",
+  "Extra rule: The enemy used the same route last round; anticipate a repeat and adjust your position.",
+  "Extra rule: The enemy still has an area-denial ability; do not spend all your utility at once.",
+  "Extra rule: Time is short and one teammate has a weak weapon; weigh trade spacing and economy risk.",
+  "Extra rule: Enemy positions are uncertain and one of your abilities is already spent; do not assume a location without info.",
+  "Extra rule: The enemy may rotate or fake; weigh spike timing, remaining utility and teammate spacing. The fastest-looking play may be wrong."
+ ];
+ $("scenarioDescription").textContent=calloutText+scenarioText(item.desc)+" "+difficultyContext[index]+" "+pressure[index];
  $("scenarioVisual").innerHTML=drawScenarioMap(item,mapData,callout);
  renderScenarioAgent(item.agent,item.abilities||[]);
  $("scenarioOptions").innerHTML=item.opts.map((o,i)=>'<button data-scenario-answer="'+i+'"><span class="option-letter">'+String.fromCharCode(65+i)+'</span><span>'+scenarioText(o)+'</span></button>').join("");
