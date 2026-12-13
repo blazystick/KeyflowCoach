@@ -388,3 +388,12 @@ nav#nav button .nav-icon{position:relative;z-index:1}
 .board-teammate-agent img,.board-enemy-agent img{width:25px;height:25px;object-fit:contain;flex:0 0 auto}
 .board-enemy-agent{background:#35101ced;border-color:#ff526d;box-shadow:0 0 13px #ff405f55}
 .board-enemy-agent b,.board-teammate-agent b{overflow:hidden;text-overflow:ellipsis}
+
+/* Live VALORANT map callouts, bomb sites and spike */
+.tactical-board .board-callout{position:absolute;z-index:3;transform:translate(-50%,-50%);max-width:105px;padding:2px 4px;border-radius:4px;background:#06111dcc;border:1px solid #7d9bb455;color:#dce9f5;font-size:7px;line-height:1.1;font-weight:700;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #000}
+.tactical-board .board-callout-site{z-index:4;color:#fff;background:#a72d42e8;border-color:#ff8a9b;font-size:8px;padding:3px 5px;box-shadow:0 0 10px #ff465566}
+.tactical-board .board-site-marker{position:absolute;z-index:5;transform:translate(-50%,-50%);padding:4px 6px;border-radius:6px;background:#ff4655;color:white;border:1px solid #ffc1c8;font-size:8px;font-weight:1000;letter-spacing:.4px;box-shadow:0 0 15px #ff465599;pointer-events:none}
+.tactical-board .board-spike{position:absolute;z-index:8;transform:translate(-50%,-50%);width:24px;height:24px;border:2px solid #fff;border-radius:50%;background:#ff4655;display:grid;place-items:center;box-shadow:0 0 0 5px #ff465566,0 0 20px #ff4655;pointer-events:none}
+.tactical-board .board-spike b{position:absolute;top:25px;padding:3px 5px;border-radius:4px;background:#a91f35;color:#fff;font-size:8px;letter-spacing:.5px}
+.scenario-board-legend .legend-spike{background:#ff4655}
+@media(max-width:650px){.tactical-board .board-callout{font-size:6px;padding:1px 2px;max-width:76px}.tactical-board .board-callout-site{font-size:7px}.tactical-board .board-site-marker{font-size:7px;padding:3px 4px}}
