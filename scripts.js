@@ -494,7 +494,32 @@ function makeScenarioQuestion(base,variantIndex){
  item.opts=balanceScenarioOptionLengths(generated.opts);item.correct=generated.correct;
  return item;
 }
+function makeAscentScenario(base){
+ const opts=base.choices.map((choice,i)=>({
+  tr:choice[0],en:choice[1],
+  why:{
+   tr:i===base.correct?"Bu hamle, verilen konum ve süre bilgisine göre takımın birlikte alan kazanmasını ve round hedefini korumasını sağlar.":"Bu seçenek, senaryodaki belirli tehdidi yeterince çözmeden pozisyon, zaman veya takım desteği kaybettirir.",
+   en:i===base.correct?"This play uses the stated positions and timer to help the team take space together while protecting the round objective.":"This option gives up position, time or team support without properly addressing the specific threat in the scenario."
+  }
+ }));
+ return {
+  map:"Ascent",agent:base.agent,role:base.role,abilities:base.abilities,site:base.site,round:base.round,
+  title:{tr:base.title[0],en:base.title[1]},desc:{tr:base.desc[0],en:base.desc[1]},
+  opts,correct:base.correct,questionId:base.id,scenarioKey:base.id,variantIndex:0,
+  mapPoints:base.mapPoints||{}
+ };
+}
 function nextUniqueScenario(){
+ const bank=Array.isArray(window.ASCENT_SCENARIOS)?window.ASCENT_SCENARIOS:[];
+ if(bank.length){
+  const history=readScenarioQuestionHistory();
+  const candidates=bank.filter(q=>!history.includes(q.id));
+  if(!candidates.length){localStorage.setItem(scenarioQuestionHistoryKey,"[]");return nextUniqueScenario();}
+  const pick=candidates[Math.floor(Math.random()*candidates.length)];
+  history.push(pick.id);
+  localStorage.setItem(scenarioQuestionHistoryKey,JSON.stringify(history.slice(-1000)));
+  return makeAscentScenario(pick);
+ }
  const history=readScenarioQuestionHistory();
  const candidates=[];
  for(const base of scenarioBank)for(let v=0;v<scenarioQuestionVariants.length;v++){
@@ -597,7 +622,8 @@ async function nextScenario(languageRefresh=false){
   $("scenarioVisual").innerHTML='<div class="scenario-placeholder">LOADING GAME DATA...</div>';
   await new Promise(resolve=>{const check=()=>scenarioGameData.ready||scenarioGameData.error?resolve():setTimeout(check,250);check();});
  }
- const sourceItem=languageRefresh&&scenarioState.current?makeScenarioQuestion(scenarioBank.find(x=>x.map===(scenarioState.current.scenarioKey||scenarioState.current.map))||scenarioBank[0],scenarioState.current.variantIndex||0):nextUniqueScenario();
+ const ascentBank=Array.isArray(window.ASCENT_SCENARIOS)?window.ASCENT_SCENARIOS:[];
+ const sourceItem=languageRefresh&&scenarioState.current?(ascentBank.some(q=>q.id===scenarioState.current.questionId)?makeAscentScenario(ascentBank.find(q=>q.id===scenarioState.current.questionId)):makeScenarioQuestion(scenarioBank.find(x=>x.map===(scenarioState.current.scenarioKey||scenarioState.current.map))||scenarioBank[0],scenarioState.current.variantIndex||0)):nextUniqueScenario();
   const item={...sourceItem,opts:sourceItem.opts.map(option=>({...option}))};
   const randomized=item.opts.map((option,originalIndex)=>({option,isCorrect:originalIndex===item.correct}));
   for(let i=randomized.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[randomized[i],randomized[j]]=[randomized[j],randomized[i]];}
