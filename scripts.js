@@ -462,6 +462,25 @@ function buildScenarioOptions(base,mode){
  const rotated=ordered.slice(rotation).concat(ordered.slice(0,rotation));
  return {opts:rotated.map(x=>x.option),correct:rotated.findIndex(x=>x.isCorrect)};
 }
+function balanceScenarioOptionLengths(options){
+ const tails={
+  tr:[" Takımının konumunu ve kalan süreyi de takip et."," Bilgiyi takımına aktar ve sonraki hamleye hazır kal."," Spike ile güvenli çıkış rotasını da göz önünde tut."," Rakibin cevabına göre pozisyonunu yeniden değerlendir."],
+  en:[" Keep track of teammate positions and the round timer."," Communicate the information and stay ready for the next move."," Keep the spike and a safe exit route in mind."," Reassess your position based on the enemy response."]
+ };
+ for(const language of ["tr","en"]){
+  const target=Math.max(...options.map(option=>(option[language]||option.en).length));
+  options.forEach((option,index)=>{
+   let value=option[language]||option.en,attempt=0;
+   while(target-value.length>16&&attempt<4){
+    const tail=tails[language][(index+attempt)%tails[language].length];
+    if(value.length+tail.length>target+8)break;
+    value+=tail;attempt++;
+   }
+   option[language]=value;
+  });
+ }
+ return options;
+}
 function makeScenarioQuestion(base,variantIndex){
  const item={...base,opts:base.opts.map(o=>({...o})),variantIndex,questionId:base.map+"::"+variantIndex};
  const twist=scenarioQuestionVariants[variantIndex%scenarioQuestionVariants.length];
@@ -469,7 +488,7 @@ function makeScenarioQuestion(base,variantIndex){
   item.desc={...base.desc,tr:base.desc.tr+" "+twist.tr,en:base.desc.en+" "+twist.en};
  }
  const generated=buildScenarioOptions(base,twist.mode);
- item.opts=generated.opts;item.correct=generated.correct;
+ item.opts=balanceScenarioOptionLengths(generated.opts);item.correct=generated.correct;
  return item;
 }
 function nextUniqueScenario(){
