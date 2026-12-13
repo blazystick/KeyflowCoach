@@ -83,7 +83,13 @@ async function loadUserData(username){
  $("authGate").style.display="none";loadSettings();renderAll();refreshCoach();refreshAimProfiles();updateAimLabels();
 }
 async function submitAuth(){
- const username=$("authUsername").value.trim(),password=$("authPassword").value,msg=$("authMessage");
+ const usernameInput=$("authUsername"),passwordInput=$("authPassword"),msg=$("authMessage");
+ if(!usernameInput||!passwordInput||!msg){
+  console.error("Keyflow Coach giriş alanları bulunamadı.",{authUsername:!!usernameInput,authPassword:!!passwordInput,authMessage:!!msg});
+  alert("Giriş alanları yüklenemedi. Sayfayı Ctrl + F5 ile yenile.");
+  return;
+ }
+ const username=usernameInput.value.trim(),password=passwordInput.value;
  if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)){msg.textContent="Kullanıcı adı 3-20 karakter olmalı; harf, sayı ve _ kullan.";return}
  if(password.length<10){msg.textContent="Şifre en az 10 karakter olmalı.";return}
  const email=usernameToAuthEmail(username);
