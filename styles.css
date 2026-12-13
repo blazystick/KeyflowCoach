@@ -453,3 +453,18 @@ nav#nav button .nav-icon{position:relative;z-index:1}
 .map-agent-marker.hostile .map-agent-ring{stroke:#ff526d}
 .map-agent-marker text{font:800 19px Segoe UI,Arial,sans-serif;fill:#fff;paint-order:stroke;stroke:#10151d;stroke-width:5px;stroke-linejoin:round}
 .valoplant-board .map-watermark{position:absolute;top:10px;left:10px;z-index:2;padding:5px 8px;border-radius:5px;background:#08111bd9;color:#e9f4ff;font-size:11px;font-weight:900;letter-spacing:1px}
+
+
+/* Expanded tactical map: player, allies, enemy squad, spike and ability markers */
+.map-agent-marker.self .map-agent-ring{stroke:#42cfff;fill:#062b40}
+.map-agent-marker.friendly .map-agent-ring{stroke:#42e6b0;fill:#082c20}
+.map-agent-marker.hostile .map-agent-ring{stroke:#ff526d;fill:#3a101b}
+.map-agent-marker text{font:800 15px Segoe UI,Arial,sans-serif;fill:#fff;paint-order:stroke;stroke:#10151d;stroke-width:4px;stroke-linejoin:round}
+.map-spike-marker circle{fill:#e5ad35;stroke:#fff0a8;stroke-width:5}
+.map-spike-marker text{font:1000 22px Segoe UI,Arial,sans-serif;fill:#241700;stroke:none}
+.map-spike-marker .map-marker-label{font-size:13px;fill:#fff;paint-order:stroke;stroke:#111;stroke-width:4px}
+.map-ability-marker circle{fill:#2b2410;stroke:#ffd76a;stroke-width:5}
+.map-ability-marker text{font:800 13px Segoe UI,Arial,sans-serif;fill:#ffe9a8;paint-order:stroke;stroke:#111;stroke-width:4px}
+.expanded-map-legend{margin-top:10px}
+.expanded-map-legend .ability-dot{background:#d6a83c;color:#211600}
+@media(max-width:600px){.map-agent-marker text{font-size:12px}.map-spike-marker .map-marker-label,.map-ability-marker text{font-size:11px}}
