@@ -74,6 +74,7 @@ async function loadUserData(username){
  const p=await supabaseClient.from("profiles").select("username,role").eq("id",currentUser.id).single();
  if(p.error)throw new Error("Profil yüklenemedi: "+p.error.message);
  currentProfile=p.data;activeUsername=currentProfile.username||username||currentUser.email;
+ rememberBrowserAccount(currentUser,currentProfile);
  STORE="keyflow_user_"+currentUser.id;
  const r=await supabaseClient.from("user_data").select("data").eq("user_id",currentUser.id).single();
  if(r.error)throw new Error("Antrenman verileri yüklenemedi: "+r.error.message);
@@ -83,24 +84,41 @@ async function loadUserData(username){
  localStorage.setItem(STORE,JSON.stringify(data));
  $("authGate").style.display="none";loadSettings();renderAll();refreshCoach();refreshAimProfiles();updateAimLabels();
 }
+const BROWSER_ACCOUNTS_KEY="keyflow_browser_accounts_v1";
+function getBrowserAccountHistory(){
+ try{return JSON.parse(localStorage.getItem(BROWSER_ACCOUNTS_KEY)||"[]").filter(x=>x&&x.id)}catch(e){return []}
+}
+function rememberBrowserAccount(user,profile){
+ if(!user?.id)return;
+ const history=getBrowserAccountHistory();
+ const item={id:user.id,username:profile?.username||user.user_metadata?.username||"User",role:profile?.role||"user",lastSeen:new Date().toISOString()};
+ const index=history.findIndex(x=>x.id===user.id);
+ if(index>=0)history[index]=item;else history.push(item);
+ localStorage.setItem(BROWSER_ACCOUNTS_KEY,JSON.stringify(history.slice(-100)));
+}
 async function refreshAccountIndicator(){
- const nameEl=$("accountName"),roleEl=$("accountRole"),adminBtn=$("adminNavButton");
+ const nameEl=$("accountName"),roleEl=$("accountRole"),adminBtn=$("adminNavButton"),avatar=$("accountAvatar");
  if(!currentUser){
-  if(nameEl)nameEl.textContent="Not signed in";
-  if(roleEl)roleEl.textContent="Guest";
+  if(nameEl)nameEl.textContent="Guest";
+  if(roleEl)roleEl.textContent="Not signed in";
+  if(avatar)avatar.textContent="?";
   if(adminBtn)adminBtn.style.display="none";
   return;
  }
- const username=currentUser.user_metadata?.username||currentUser.email?.split("@")[0]||"User";
- let role="User";
+ const username=currentProfile?.username||currentUser.user_metadata?.username||currentUser.email?.split("@")[0]||"User";
+ let role=currentProfile?.role||"user";
  try{
   const {data:profile}=await supabaseClient.from("profiles").select("username,role").eq("id",currentUser.id).maybeSingle();
   if(profile?.username)currentUser.user_metadata={...currentUser.user_metadata,username:profile.username};
   if(profile?.role)role=profile.role;
+  if(profile)currentProfile=profile;
  }catch(e){console.warn("Could not load account role",e)}
- if(nameEl)nameEl.textContent="@"+(currentUser.user_metadata?.username||username);
- if(roleEl)roleEl.textContent=role==="admin"?"Administrator":"Signed in";
+ const displayName=currentProfile?.username||username;
+ if(nameEl)nameEl.textContent=displayName;
+ if(roleEl)roleEl.textContent=role==="admin"?"ADMIN":"USER";
+ if(avatar)avatar.textContent=displayName.trim().charAt(0).toUpperCase()||"?";
  if(adminBtn)adminBtn.style.display=role==="admin"?"block":"none";
+ rememberBrowserAccount(currentUser,{username:displayName,role});
 }
 
 async function submitAuth(){
@@ -231,9 +249,13 @@ async function renderAdminUsers(force=false){
    return;
   }
  }
+ const browserAccounts=getBrowserAccountHistory();
+ const browserAccountIds=new Set(browserAccounts.map(x=>x.id));
+ const multiAccountCount=browserAccounts.length;
  const query=($("adminUserSearch")?.value||"").trim().toLowerCase();
  const users=adminUsersCache.filter(u=>String(u.username).toLowerCase().includes(query));
  $("adminUserCount").textContent=adminUsersCache.length;
+ const multiInfo=$("adminMultiAccountInfo");if(multiInfo)multiInfo.textContent=(lang==="tr"?"Bu tarayıcıda görülen hesap: ":"Accounts seen in this browser: ")+multiAccountCount+(multiAccountCount>1?(lang==="tr"?" · olası çoklu hesap":" · possible multi-account"):"");
  if(!users.length){
   root.textContent=lang==="tr"?"Kullanıcı bulunamadı.":"No users found.";
   return;
@@ -241,7 +263,8 @@ async function renderAdminUsers(force=false){
  root.innerHTML=users.map(u=>{
   const banned=!!u.banned_until&&new Date(u.banned_until)>new Date();
   const created=u.created_at?new Date(u.created_at).toLocaleDateString(lang==="tr"?"tr-TR":"en-US"):"—";
-  return '<div class="stat admin-user-row" style="margin:8px 0;gap:10px"><div><b>'+escapeAdminText(u.username)+'</b><div class="small">'+escapeAdminText(u.role)+' · '+created+(banned?' · BANNED':'')+'</div></div><div class="row" style="flex-wrap:wrap"><button data-admin-action="ban" data-duration="1d" data-user-id="'+escapeAdminText(u.id)+'">1 day</button><button data-admin-action="ban" data-duration="7d" data-user-id="'+escapeAdminText(u.id)+'">7 days</button><button data-admin-action="ban" data-duration="permanent" data-user-id="'+escapeAdminText(u.id)+'">Permanent</button><button data-admin-action="unban" data-user-id="'+escapeAdminText(u.id)+'">Unban</button><button class="danger" data-admin-action="delete" data-user-id="'+escapeAdminText(u.id)+'">Delete</button></div></div>';
+  const multiTag=multiAccountCount>1&&browserAccountIds.has(u.id)?(lang==="tr"?" · BU TARAYICIDA ÇOKLU HESAP":" · MULTI-ACCOUNT ON THIS BROWSER"):"";
+  return '<div class="stat admin-user-row" style="margin:8px 0;gap:10px"><div><b>'+escapeAdminText(u.username)+'</b><div class="small">'+(u.role==="admin"?"ADMIN":"USER")+' · '+created+(banned?' · BANNED':'')+multiTag+'</div></div><div class="row" style="flex-wrap:wrap"><button data-admin-action="ban" data-duration="1d" data-user-id="'+escapeAdminText(u.id)+'">1 day</button><button data-admin-action="ban" data-duration="7d" data-user-id="'+escapeAdminText(u.id)+'">7 days</button><button data-admin-action="ban" data-duration="permanent" data-user-id="'+escapeAdminText(u.id)+'">Permanent</button><button data-admin-action="unban" data-user-id="'+escapeAdminText(u.id)+'">Unban</button><button class="danger" data-admin-action="delete" data-user-id="'+escapeAdminText(u.id)+'">Delete</button></div></div>';
  }).join("");
 }
 function sound(bad=false){
