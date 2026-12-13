@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
   try {
     const url = Deno.env.get("SUPABASE_URL")!;
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const serviceKey = Deno.env.get("SERVICE_ROLE_KEY");
     if (!serviceKey) return json({ error: "Server admin key is not configured." }, 500);
 
     const authHeader = req.headers.get("Authorization");
