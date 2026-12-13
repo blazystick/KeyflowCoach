@@ -301,7 +301,7 @@ nav#nav{
  z-index:999!important;isolation:isolate;overflow:visible;
 }
 nav#nav::before{
- content:"";position:absolute;z-index:-1;left:13px;bottom:13px;
+ content:"";position:absolute;z-index:-1;left:0;bottom:13px;
  width:48px;height:48px;border-radius:15px;pointer-events:none;
  background:linear-gradient(145deg,rgba(56,217,255,.28),rgba(56,217,255,.07));
  border:1px solid rgba(56,217,255,.32);
@@ -321,8 +321,8 @@ nav#nav button:hover{background:rgba(56,217,255,.08)!important}
 nav#nav button .nav-icon{position:relative;z-index:1}
 @media(max-width:850px){
  nav#nav{top:auto!important;bottom:12px!important}
- nav#nav::before{left:9px;bottom:8px;width:43px;height:43px}
+ nav#nav::before{left:0;bottom:8px;width:43px;height:43px}
 }
 @media(max-width:520px){
- nav#nav::before{left:6px;bottom:7px;width:39px;height:42px}
+ nav#nav::before{left:0;bottom:7px;width:39px;height:42px}
 }
