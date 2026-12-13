@@ -83,6 +83,26 @@ async function loadUserData(username){
  localStorage.setItem(STORE,JSON.stringify(data));
  $("authGate").style.display="none";loadSettings();renderAll();refreshCoach();refreshAimProfiles();updateAimLabels();
 }
+async function refreshAccountIndicator(){
+ const nameEl=$("accountName"),roleEl=$("accountRole"),adminBtn=$("adminNavButton");
+ if(!currentUser){
+  if(nameEl)nameEl.textContent="Not signed in";
+  if(roleEl)roleEl.textContent="Guest";
+  if(adminBtn)adminBtn.style.display="none";
+  return;
+ }
+ const username=currentUser.user_metadata?.username||currentUser.email?.split("@")[0]||"User";
+ let role="User";
+ try{
+  const {data:profile}=await supabaseClient.from("profiles").select("username,role").eq("id",currentUser.id).maybeSingle();
+  if(profile?.username)currentUser.user_metadata={...currentUser.user_metadata,username:profile.username};
+  if(profile?.role)role=profile.role;
+ }catch(e){console.warn("Could not load account role",e)}
+ if(nameEl)nameEl.textContent="@"+(currentUser.user_metadata?.username||username);
+ if(roleEl)roleEl.textContent=role==="admin"?"Administrator":"Signed in";
+ if(adminBtn)adminBtn.style.display=role==="admin"?"block":"none";
+}
+
 async function submitAuth(){
  const usernameInput=$("authUsername"),passwordInput=$("authPassword"),msg=$("authMessage");
  if(!usernameInput||!passwordInput||!msg){
@@ -1162,7 +1182,7 @@ $("authGate").style.display="grid";
 (async()=>{
  try{
   const {data:sessionData,error}=await supabaseClient.auth.getSession();if(error)throw error;
-  if(sessionData.session){currentUser=sessionData.session.user;await loadUserData(currentUser.user_metadata?.username||currentUser.email?.split("@")[0]);}
+  if(sessionData.session){currentUser=sessionData.session.user;await loadUserData(currentUser.user_metadata?.username||currentUser.email?.split("@")[0]);await refreshAccountIndicator();}
   else $("authGate").style.display="grid";
  }catch(err){$("authGate").style.display="grid";$("authMessage").textContent=err.message||"Supabase bağlantısı kurulamadı."}
 })();
