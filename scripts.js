@@ -11,6 +11,7 @@ try{
  data={...defaults(),...old,settings:{...defaults().settings,...(old.settings||{})}};
 }catch{data=defaults()}
 data.keyErrors={...defaults().keyErrors,...(data.keyErrors||{})};
+if(!localStorage.getItem("keyflow_language_initialized")){data.settings.language="en";localStorage.setItem("keyflow_language_initialized","1");}
 const $=id=>document.getElementById(id);
 let lang=data.settings.language||"en";
 const translations={
@@ -50,7 +51,7 @@ const save=()=>{
   if(error)toast("Buluta kaydedilemedi: "+error.message);
  },650);
 };
-function toast(s){$("toast").textContent=s;$("toast").style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").style.display="none",2200)}
+function toast(s){$("toast").textContent=typeof translated==="function"?translated(s):s;$("toast").style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").style.display="none",2200)}
 
 const SUPABASE_URL="https://nrjosyplpfpxvruyrszo.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_lUzjwpDZF5TYE8zUAybvaw_xXFIiiez";
@@ -333,6 +334,25 @@ function translateWholeSite(){
  });
  document.querySelectorAll("[data-tr][data-en]").forEach(el=>{el.textContent=el.dataset[lang]});
 }
+let translationObserverBusy=false;
+const liveTranslationObserver=new MutationObserver(records=>{
+ if(translationObserverBusy)return;
+ translationObserverBusy=true;
+ for(const record of records){
+  const candidates=record.type==="characterData"?[record.target]:Array.from(record.addedNodes||[]).flatMap(node=>{
+   if(node.nodeType===Node.TEXT_NODE)return [node];
+   if(node.nodeType===Node.ELEMENT_NODE){const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT),found=[];while(walker.nextNode())found.push(walker.currentNode);return found;}
+   return [];
+  });
+  for(const node of candidates){
+   if(!originalTextNodes.has(node))originalTextNodes.set(node,node.nodeValue);
+   const original=originalTextNodes.get(node),trim=original.trim();
+   if(trim){const next=translated(trim);node.nodeValue=original.replace(trim,next);}
+  }
+ }
+ translationObserverBusy=false;
+});
+liveTranslationObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
 function setLanguage(language){
  lang=language==="en"?"en":"tr";data.settings.language=lang;document.documentElement.lang=lang;
  document.querySelectorAll("[data-page]").forEach(b=>{b.textContent=tr(b.dataset.page)});
