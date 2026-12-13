@@ -457,6 +457,11 @@ function buildScenarioOptions(base,mode){
  ];
  const rows=pool[mode%pool.length].map((x,i)=>({tr:x[0],en:x[1],why:{tr:x[2],en:x[3]},correct:x[4]}));
  const correctIndex=rows.findIndex(x=>x.correct);
+ const abilityList=(base.abilities||[]).filter(Boolean);
+ if(correctIndex>=0&&abilityList.length){
+  rows[correctIndex].tr+=" "+agent+" olarak "+trAbility+" "+(abilityList.length>1?"yeteneklerini":"yeteneğini")+" takımınla doğru zamanda kullan.";
+  rows[correctIndex].en+=" As "+agent+", time "+enAbility+" with your team.";
+ }
  const rotation=(mode*3+base.map.length)%4;
  const ordered=rows.map((x,i)=>({option:{tr:x.tr,en:x.en,why:x.why},isCorrect:x.correct})).sort((x,y)=>0);
  const rotated=ordered.slice(rotation).concat(ordered.slice(0,rotation));
