@@ -353,11 +353,46 @@ function localizeScenarioCallout(name){
  const labels={"Attacker Side Spawn":"Saldıran Taraf Başlangıcı","Defender Side Spawn":"Savunan Taraf Başlangıcı","A Lobby":"A Lobi","B Lobby":"B Lobi","C Lobby":"C Lobi","A Site":"A Bölgesi","B Site":"B Bölgesi","C Site":"C Bölgesi","Mid":"Orta","Mid Courtyard":"Orta Avlu","Mid Top":"Orta Üst","Mid Bottom":"Orta Alt","A Main":"A Ana Giriş","B Main":"B Ana Giriş","C Main":"C Ana Giriş","A Long":"A Uzun","B Long":"B Uzun","C Long":"C Uzun","A Short":"A Kısa","B Short":"B Kısa","C Short":"C Kısa","Defender Spawn":"Savunan Başlangıcı","Attacker Spawn":"Saldıran Başlangıcı"};
  return labels[name]||name.replace(/Attacker Side Spawn/gi,"Saldıran Taraf Başlangıcı").replace(/Defender Side Spawn/gi,"Savunan Taraf Başlangıcı").replace(/\\bMid\\b/gi,"Orta").replace(/\\bSite\\b/gi,"Bölge").replace(/\\bMain\\b/gi,"Ana Giriş").replace(/\\bSpawn\\b/gi,"Başlangıç").replace(/\\bLobby\\b/gi,"Lobi");
 }
+const scenarioQuestionHistoryKey="keyflow_scenario_question_history_v2";
+const scenarioQuestionVariants=[
+ {tr:"Takımın sesli iletişim kurabiliyor. Bilgiyi kısa ve net paylaşarak karar ver.",en:"Your team can communicate. Make the call with concise, clear information."},
+ {tr:"Rakibin bir sonraki hamlesini kesin bilmiyorsun; yalnızca senaryoda verilen bilgileri kullan.",en:"You do not know the enemy's next move; use only the information given."},
+ {tr:"Takım arkadaşların trade mesafesinde kalmaya çalışıyor. Birlikte hareket etme fırsatını değerlendir.",en:"Your teammates are trying to stay in trade range. Look for a coordinated play."},
+ {tr:"Round süresi baskı yaratıyor. Bilgi toplamakla zaman kaybetmek arasındaki dengeyi kur.",en:"The round timer is applying pressure. Balance gathering information against losing time."},
+ {tr:"Rakip takım yeteneklerini kullanmış olabilir. Kullanılmış yetenekleri yeniden varmış gibi varsayma.",en:"The enemy may have spent utility. Do not assume used abilities are still available."},
+ {tr:"Takımının mevcut oyuncu avantajını korumak önceliğin. Gereksiz düellolardan kaçın.",en:"Preserving your team's player advantage is a priority. Avoid unnecessary duels."},
+ {tr:"Haritada kontrol ettiğiniz alanı bedavaya vermeden güvenli ilerleme yolu bul.",en:"Find a safe way forward without giving away the space your team controls."},
+ {tr:"Rakibin konumu kesin değil. Tahmini bilgiyle kesin konum bilgisi arasındaki farkı gözet.",en:"Enemy positions are uncertain. Distinguish a guess from confirmed information."},
+ {tr:"Yeteneklerini tek seferde tüketme; takımının giriş veya savunma zamanlamasına eşleştir.",en:"Do not spend all your utility at once; sync it with your team's timing."},
+ {tr:"Bir takım arkadaşın düştüğünde planı güncelle. Eski oyuncu sayısına göre karar verme.",en:"If a teammate falls, update the plan instead of acting on the old player count."},
+ {tr:"Rakibin aynı rotayı tekrar kullanması mümkün, ancak bunu kesin kabul etme.",en:"The enemy may repeat a route, but do not treat that as certain."},
+ {tr:"Önceliğin yalnızca skor almak değil; spike, alan ve takım güvenliğini birlikte yönet.",en:"Your goal is not just a kill; manage the spike, map space and team safety together."}
+];
+function readScenarioQuestionHistory(){try{return JSON.parse(localStorage.getItem(scenarioQuestionHistoryKey)||"[]")}catch{return[]}}
+function makeScenarioQuestion(base,variantIndex){
+ const item={...base,opts:base.opts.map(o=>({...o})),variantIndex,questionId:base.map+"::"+variantIndex};
+ if(variantIndex>0){
+  const twist=scenarioQuestionVariants[variantIndex-1];
+  item.desc={...base.desc,tr:base.desc.tr+" "+twist.tr,en:base.desc.en+" "+twist.en};
+ }
+ return item;
+}
+function nextUniqueScenario(){
+ const history=readScenarioQuestionHistory();
+ const candidates=[];
+ for(const base of scenarioBank)for(let v=0;v<=scenarioQuestionVariants.length;v++){
+  const id=base.map+"::"+v;
+  if(!history.includes(id))candidates.push({base,variantIndex:v,id});
+ }
+ if(!candidates.length){localStorage.setItem(scenarioQuestionHistoryKey,"[]");return nextUniqueScenario();}
+ const pick=candidates[Math.floor(Math.random()*candidates.length)];
+ history.push(pick.id);
+ localStorage.setItem(scenarioQuestionHistoryKey,JSON.stringify(history.slice(-1000)));
+ return makeScenarioQuestion(pick.base,pick.variantIndex);
+}
 function drawScenarioMap(item,mapData){
- if(!mapData?.uuid)return '<div class="scenario-placeholder">'+(lang==="tr"?"Taktik harita verisi bulunamadı":"Tactical map data unavailable")+'</div>';
+ if(!mapData?.uuid)return '<div class="scenario-placeholder">'+(lang==="tr"?"Harita verisi yüklenemedi":"Map data unavailable")+'</div>';
  const all=(mapData.callouts||[]).filter(c=>c.location&&c.regionName);
- const norm=v=>String(v||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
- const source=[item.title?.en,item.desc?.en,item.round].filter(Boolean).join(" ").toLowerCase();
  const point=loc=>{
   const x=Number(loc?.x),y=Number(loc?.y);
   if(!Number.isFinite(x)||!Number.isFinite(y))return null;
@@ -366,43 +401,30 @@ function drawScenarioMap(item,mapData){
  const seen=new Set();
  const points=all.map(c=>({call:c,p:point(c.location)})).filter(v=>v.p&&!seen.has(v.call.regionName)&&seen.add(v.call.regionName));
  const site=String(item.site||"").toUpperCase();
- const selected=points.filter(v=>{
-  const n=v.call.regionName.toLowerCase(),sup=String(v.call.superRegionName||"").toLowerCase();
-  return n.startsWith(site+" ")||sup===site.toLowerCase()||/^(mid|attacker side spawn|defender side spawn|attacker spawn|defender spawn)$/i.test(n);
- });
- const relevant=selected.length>=4?selected:points;
- const visible=relevant.slice(0,28);
- const named=visible.filter(v=>norm(source).includes(norm(v.call.regionName)));
- const pinAt=(call)=>visible.find(v=>v.call.regionName===call.regionName);
+ const selected=points.filter(v=>v.call.regionName.toLowerCase().startsWith(site+" ")||(v.call.superRegionName||"").toLowerCase()===site.toLowerCase()||/^(mid|attacker side spawn|defender side spawn)$/i.test(v.call.regionName));
+ const visible=(selected.length>=3?selected:points).slice(0,22);
+ const source=[item.title?.en,item.desc?.en,item.round].filter(Boolean).join(" ").toLowerCase();
+ const named=visible.filter(v=>source.includes(v.call.regionName.toLowerCase()));
  const rolePins=[];
  for(const v of named){
-  const n=norm(v.call.regionName),idx=source.indexOf(n);
-  const ctx=source.slice(Math.max(0,idx-90),Math.min(source.length,idx+n.length+90));
+  const n=v.call.regionName.toLowerCase(),idx=source.indexOf(n),ctx=source.slice(Math.max(0,idx-90),Math.min(source.length,idx+n.length+90));
   let role="";
   if(/enemy|enemies|defender|opponent/.test(ctx))role="ENEMY";
   else if(/teammate|teammates|team mate|your team/.test(ctx))role="ALLY";
   else if(/you are at|you are near|you stand|your position|you are defending/.test(ctx))role="PLAYER";
-  if(role)rolePins.push({p:v.p,role,name:v.call.regionName});
+  if(role)rolePins.push({p:v.p,role});
  }
- const spikeMatch=source.match(/spike.{0,32}?(a main|b main|c main|a site|b site|c site|a long|b long|c long)/i);
- const spikeCall=spikeMatch?visible.find(v=>v.call.regionName.toLowerCase()===spikeMatch[1].toLowerCase()):null;
  const nodes=visible.map((v,i)=>{
-  const p=v.p,hot=named.some(n=>n.call.regionName===v.call.regionName);
-  const label=localizeScenarioCallout(v.call.regionName);
-  const anchor=p.x>580?"end":p.x<130?"start":"middle";
-  const tx=p.x+(anchor==="end"?-10:anchor==="start"?10:0);
-  const ty=p.y+(i%2===0?-13:18);
-  return '<g class="map-region '+(hot?"is-mentioned":"")+'"><circle cx="'+p.x+'" cy="'+p.y+'" r="'+(hot?7:4.5)+'"/><text x="'+tx+'" y="'+ty+'" text-anchor="'+anchor+'">'+label.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</text></g>';
+  const p=v.p,hot=named.some(n=>n.call.regionName===v.call.regionName),label=localizeScenarioCallout(v.call.regionName);
+  const anchor=p.x>580?"end":p.x<130?"start":"middle",tx=p.x+(anchor==="end"?-9:anchor==="start"?9:0),ty=p.y+(i%2===0?-11:16);
+  return '<g class="map-region '+(hot?"is-mentioned":"")+'"><circle cx="'+p.x+'" cy="'+p.y+'" r="'+(hot?7:4)+'"/><text x="'+tx+'" y="'+ty+'" text-anchor="'+anchor+'">'+label.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</text></g>';
  }).join("");
- const hull=visible.map(v=>v.p).sort((a,b)=>Math.atan2(a.y-210,a.x-360)-Math.atan2(b.y-210,b.x-360)).map(p=>p.x+","+p.y).join(" ");
- const actors=rolePins.map(v=>{
-  const dx=v.p.x<360?18:-18,dy=v.p.y<210?18:-18;
-  return '<g class="map-actor '+v.role.toLowerCase()+'" transform="translate('+(v.p.x+dx)+' '+(v.p.y+dy)+')"><circle r="11"/><text y="4" text-anchor="middle">'+(v.role==="PLAYER"?"P":v.role==="ALLY"?"T":"R")+'</text></g>';
- }).join("");
- const spike=spikeCall?'<g class="map-spike" transform="translate('+(spikeCall.p.x+(spikeCall.p.x<360?-20:20))+' '+(spikeCall.p.y+(spikeCall.p.y<210?-20:20))+')"><path d="M0 -11 L10 0 0 11 -10 0Z"/><text y="4" text-anchor="middle">S</text></g>':"";
- const mapSvg='<svg class="custom-tactical-map" viewBox="0 0 720 420" role="img" aria-label="'+mapData.displayName+' custom tactical callout map"><defs><pattern id="mapGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#294254" stroke-width="1" opacity=".45"/></pattern><linearGradient id="mapFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#183344"/><stop offset="1" stop-color="#0b1827"/></linearGradient></defs><rect width="720" height="420" rx="18" fill="#091522"/><rect x="8" y="8" width="704" height="404" rx="14" fill="url(#mapGrid)" stroke="#36546a"/><polygon points="'+hull+'" fill="url(#mapFill)" stroke="#6e9bb0" stroke-width="3" stroke-linejoin="round" opacity=".8"/><path d="M70 210H650M360 35V385" stroke="#2c5367" stroke-width="2" stroke-dasharray="7 9" opacity=".35"/>'+nodes+actors+spike+'<text x="20" y="30" class="map-watermark">'+mapData.displayName.toUpperCase()+' · TACTICAL SCHEMATIC</text></svg>';
- const legend='<div class="scenario-map-legend"><span><i class="player-dot">P</i>'+(lang==="tr"?"Sen":"You")+'</span><span><i class="ally-dot">T</i>'+(lang==="tr"?"Takım":"Ally")+'</span><span><i class="enemy-dot">R</i>'+(lang==="tr"?"Rakip":"Enemy")+'</span><span><i class="spike-dot">S</i>Spike</span></div>';
- return '<div class="scenario-map-wrap custom-map-wrap">'+mapSvg+'</div>'+legend+'<div class="scenario-map-caption">'+mapData.displayName+' · '+(lang==="tr"?"ÖZEL ÇİZİM · OYUN İÇİ BÖLGE KOORDİNATLARI":"CUSTOM VECTOR MAP · IN-GAME CALLOUT COORDINATES")+'</div>';
+ const actors=rolePins.map(v=>'<g class="map-actor '+v.role.toLowerCase()+'" transform="translate('+v.p.x+' '+v.p.y+')"><circle r="11"/><text y="4" text-anchor="middle">'+(v.role==="PLAYER"?"P":v.role==="ALLY"?"T":"R")+'</text></g>').join("");
+ const imageUrl="https://media.valorant-api.com/maps/"+mapData.uuid+"/listviewicon.png";
+ const overlay='<svg class="map-callout-overlay" viewBox="0 0 720 420" preserveAspectRatio="none" aria-hidden="true">'+nodes+actors+'</svg>';
+ const mapHtml='<div class="real-map-board"><img class="real-map-image" src="'+imageUrl+'" alt="'+mapData.displayName+' in-game minimap" onerror="this.onerror=null;this.src=\'https://media.valorant-api.com/maps/'+mapData.uuid+'/displayicon.png\';">'+overlay+'<span class="map-watermark">'+mapData.displayName.toUpperCase()+' · IN-GAME MAP</span></div>';
+ const legend='<div class="scenario-map-legend"><span><i class="player-dot">P</i>'+(lang==="tr"?"Sen":"You")+'</span><span><i class="ally-dot">T</i>'+(lang==="tr"?"Takım":"Ally")+'</span><span><i class="enemy-dot">R</i>'+(lang==="tr"?"Rakip":"Enemy")+'</span></div>';
+ return '<div class="scenario-map-wrap custom-map-wrap">'+mapHtml+'</div>'+legend+'<div class="scenario-map-caption">'+mapData.displayName+' · '+(lang==="tr"?"OYUN İÇİ MİNİ HARİTA VE BÖLGE İŞARETLERİ":"IN-GAME MINIMAP WITH CALLOUT OVERLAY")+'</div>';
 }
 
 function renderScenarioAgent(agentName,abilityNames){
@@ -421,7 +443,7 @@ async function nextScenario(languageRefresh=false){
   $("scenarioVisual").innerHTML='<div class="scenario-placeholder">LOADING GAME DATA...</div>';
   await new Promise(resolve=>{const check=()=>scenarioGameData.ready||scenarioGameData.error?resolve():setTimeout(check,250);check();});
  }
- const sourceItem=languageRefresh&&scenarioState.current?(scenarioBank.find(x=>x.map===(scenarioState.current.scenarioKey||scenarioState.current.map))||scenarioBank[Math.floor(Math.random()*scenarioBank.length)]):scenarioBank[Math.floor(Math.random()*scenarioBank.length)];
+ const sourceItem=languageRefresh&&scenarioState.current?makeScenarioQuestion(scenarioBank.find(x=>x.map===(scenarioState.current.scenarioKey||scenarioState.current.map))||scenarioBank[0],scenarioState.current.variantIndex||0):nextUniqueScenario();
   const customChoices=scenarioChoiceSets[sourceItem.map];
   const item=customChoices?{...sourceItem,opts:customChoices.opts.map(option=>({...option})),correct:customChoices.correct}:{...sourceItem,opts:sourceItem.opts.map(option=>({...option}))};
   const randomized=item.opts.map((option,originalIndex)=>({option,isCorrect:originalIndex===item.correct}));
