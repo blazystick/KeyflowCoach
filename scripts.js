@@ -301,9 +301,11 @@ async function loadScenarioGameData(){
  }catch(error){scenarioGameData.error=true;console.warn("Scenario Exam game data:",error);}
 }
 loadScenarioGameData();
-function drawScenarioMap(s,mapData){
+function drawScenarioMap(s,mapData,callout){
  if(!mapData?.displayIcon)return '<div class="scenario-placeholder">OFFICIAL MAP PREVIEW UNAVAILABLE</div>';
- return '<img class="scenario-map-image" src="'+mapData.displayIcon+'" alt="'+mapData.displayName+' official minimap" loading="lazy"><div class="scenario-map-caption">'+mapData.displayName+' · IN-GAME MINIMAP</div>';
+ const location=callout?.location;
+ const marker=location&&Number.isFinite(location.x)&&Number.isFinite(location.y)?'<span class="scenario-callout-marker" style="left:'+location.x+'%;top:'+location.y+'%"></span>':"";
+ return '<div class="scenario-map-wrap"><img class="scenario-map-image" src="'+mapData.displayIcon+'" alt="'+mapData.displayName+' official minimap" loading="lazy">'+marker+'</div><div class="scenario-map-caption">'+mapData.displayName+' · IN-GAME MINIMAP</div>';
 }
 function renderScenarioAgent(agentName,abilityNames){
  const agent=scenarioGameData.agents.find(a=>a.displayName.toLowerCase()===agentName.toLowerCase());
@@ -333,7 +335,7 @@ async function nextScenario(){
  const callout=mapCallouts.length?mapCallouts[Math.floor(Math.random()*mapCallouts.length)]:null;
  const calloutText=callout?.regionName?((lang==="tr"?"Haritadaki oyun içi bölge: ":"In-game map callout: ")+callout.regionName+". "):"";
  $("scenarioDescription").textContent=calloutText+scenarioText(item.desc)+" "+difficultyContext[index];
- $("scenarioVisual").innerHTML=drawScenarioMap(item,mapData);
+ $("scenarioVisual").innerHTML=drawScenarioMap(item,mapData,callout);
  renderScenarioAgent(item.agent,item.abilities||[]);
  $("scenarioOptions").innerHTML=item.opts.map((o,i)=>'<button data-scenario-answer="'+i+'"><span class="option-letter">'+String.fromCharCode(65+i)+'</span><span>'+scenarioText(o)+'</span></button>').join("");
  $("scenarioOptions").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>answerScenario(+b.dataset.scenarioAnswer)));
