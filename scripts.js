@@ -20,8 +20,8 @@ const translations={
   next:"Şu anda",focus:"Bir sonraki denemende",
   completed:"Görev tamamlandı!",start:"Başladı! Sıradaki parlak tuşa bas.",
   reset:"Antrenman sıfırlandı.",ready:"Hazırsan başlayalım.",
-  home:"⌂ Genel Bakış",training:"⌨ WASD Antrenman",reflex:"⚡ Refleks Testi",
-  aim:"🎯 3D Aim Trainer",coach:"🤖 Antrenör",stats:"📊 Performans",settings:"⚙ Ayarlar",
+  home:"Genel Bakış",training:"WASD Antrenman",reflex:"Refleks Testi",
+  aim:"3D Aim Trainer",coach:"Antrenör",stats:"Performans",settings:"Ayarlar",
   reflexReady:"Hazır olduğunda testi başlat.",reflexDone:"Test tamamlandı. Sonuçların aşağıda.",
   coachEmpty:"Henüz WASD verisi yok. Antrenman yapmaya başla.",
   correctAdvice:"Güzel! Doğru tuşa bastın. Sıradaki hareketi de kontrollü yap.",
@@ -148,6 +148,7 @@ async function submitAuth(){
    currentUser=result.user;
   }
   await loadUserData(currentUser.user_metadata?.username||username);
+  await refreshAccountIndicator();
   $("authPassword").value="";msg.textContent="";
  }catch(err){msg.textContent=err.message||"Giriş işlemi başarısız oldu."}
  finally{$("authSubmit").disabled=false}
@@ -160,6 +161,7 @@ async function logoutUser(){
  }
  await supabaseClient.auth.signOut();
  currentUser=null;currentProfile=null;activeUsername="";
+ await refreshAccountIndicator();
  $("authPassword").value="";$("authGate").style.display="grid";toast("Oturum kapatıldı.");
 }
 let adminUnlocked=false;
@@ -604,7 +606,7 @@ const liveTranslationObserver=new MutationObserver(records=>{
 liveTranslationObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
 function setLanguage(language){
  lang=language==="en"?"en":"tr";data.settings.language=lang;document.documentElement.lang=lang;
- document.querySelectorAll("[data-page]").forEach(b=>{b.textContent=tr(b.dataset.page)});
+ document.querySelectorAll("nav [data-page]").forEach(b=>{const label=b.querySelector("span");if(label)label.textContent=tr(b.dataset.page)});
  translateWholeSite();
  $("languageSelect").value=lang;$("languageHeading").textContent=lang==="en"?"English":"Türkçe";
  $("trainingCoach").textContent=tr("ready");$("reflexStatus").textContent=tr("reflexReady");updateReflexSettings();updateAimLabels();refreshCoach();
