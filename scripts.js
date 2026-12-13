@@ -358,10 +358,17 @@ function drawScenarioMap(item,mapData,callout){
  const layout=scenarioBoardLayouts[item.map]||scenarioBoardLayouts.Ascent;
  const agent=scenarioGameData.agents.find(a=>a.displayName.toLowerCase()===item.agent.toLowerCase());
  const ability=(agent?.abilities||[]).find(a=>(item.abilities||[]).some(n=>a.displayName.toLowerCase().includes(n.toLowerCase())||n.toLowerCase().includes(a.displayName.toLowerCase())))||agent?.abilities?.find(a=>a.slot!=="Passive");
- const xy=p=>"left:"+p[0]+"%;top:"+p[1]+"%";
- const enemies=layout.enemy.map((p,i)=>'<span class="board-enemy" style="'+xy(p)+'">E'+(i+1)+'</span>').join("");
- const ally='<span class="board-teammate" style="'+xy(layout.teammate)+'">ALLY</span>';
- const points=layout.path.map(p=>p[0]+","+p[1]).join(" ");
+ // The official preview has a wide canvas with the playable minimap centered.
+ // Keep every tactical marker inside that centered map area, not the whole canvas.
+ const mapPoint=p=>[30+(p[0]*.4),18+(p[1]*.7)];
+ const xy=p=>{const q=mapPoint(p);return "left:"+q[0]+"%;top:"+q[1]+"%";};
+ const roster=(scenarioGameData.agents||[]).filter(a=>a.displayIcon&&a.displayName!==item.agent);
+ const shuffled=[...roster].sort(()=>Math.random()-.5);
+ const teammate=shuffled[0]||agent;
+ const enemyAgents=shuffled.slice(1,1+layout.enemy.length);
+ const enemies=layout.enemy.map((p,i)=>{const a=enemyAgents[i]||shuffled[(i+1)%Math.max(shuffled.length,1)]||agent;return '<div class="board-enemy-agent" style="'+xy(p)+'">'+(a?.displayIcon?'<img src="'+a.displayIcon+'" alt="">':"")+'<b>'+(a?.displayName|| (lang==="tr"?"Rakip":"Enemy"))+'</b></div>';}).join("");
+ const ally=teammate?'<div class="board-teammate-agent" style="'+xy(layout.teammate)+'">'+(teammate.displayIcon?'<img src="'+teammate.displayIcon+'" alt="">':"")+'<b>'+(lang==="tr"?"Takım":"Team")+' · '+teammate.displayName+'</b></div>':"";
+ const points=layout.path.map(p=>{const q=mapPoint(p);return q[0]+","+q[1];}).join(" ");
  const arrow='<svg class="board-route" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><marker id="scenarioArrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#38d9ff"/></marker></defs><polyline points="'+points+'" fill="none" stroke="#38d9ff" stroke-width="1.5" stroke-dasharray="2.5 1.5" marker-end="url(#scenarioArrow)"/></svg>';
  const agentMark='<div class="board-agent" style="'+xy(layout.agent)+'"><img src="'+(agent?.displayIcon||"")+'" alt=""><b>'+item.agent+'</b></div>';
  const skillMark='<div class="board-skill" style="'+xy(layout.ability)+'"><img src="'+(ability?.displayIcon||"")+'" alt=""><b>'+(ability?.displayName||item.abilities?.[0]||"Ability")+'</b></div>';
