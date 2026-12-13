@@ -183,3 +183,11 @@ body.theme-transition *{transition:background-color .35s ease,border-color .35s 
 hr{border:0;border-top:1px solid var(--border);margin:17px 0}
 @media(max-width:850px){.layout{grid-template-columns:1fr;padding:12px}nav{position:static;display:grid;grid-template-columns:repeat(3,1fr)}nav button{text-align:center;font-size:12px;padding:9px 3px}}
 @media(max-width:520px){.grid,.grid.three{grid-template-columns:1fr}.layout{padding:9px}#gameFrame{height:55vh;min-height:330px}#escHint{font-size:12px;padding:8px}#fullscreenBtn{font-size:11px;padding:8px}.errorBubble,.expectedBubble{min-width:58px;height:58px;font-size:27px}}
+
+
+/* Signed-in account indicator */
+.account-indicator{display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.035);font-size:12px;min-width:0}
+.account-indicator .account-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#39df91;box-shadow:0 0 10px #39df91}
+.account-indicator #accountName{font-weight:700;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-indicator small{color:var(--muted);font-size:10px;white-space:nowrap}
+@media(max-width:650px){.account-indicator{gap:5px;padding:6px 8px}.account-indicator #accountName{max-width:90px}.account-indicator small{display:none}}
