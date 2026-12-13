@@ -132,14 +132,14 @@
   </div>
 
   <div class="crosshair-settings">
-   <h3>🎯 Nişangah Ayarları / Crosshair Settings</h3>
-   <label class="checkline"><input type="checkbox" id="crosshairEnabled" checked> Nişangahı göster / Show crosshair</label>
+   <h3>🎯 Nişangah Ayarları</h3>
+   <label class="checkline"><input type="checkbox" id="crosshairEnabled" checked> Nişangahı göster</label>
    <div class="crosshair-preview"><div class="preview-cross" id="crosshairPreview"><i></i></div></div>
    <div class="grid">
-    <div><label class="small">Renk / Color</label><input type="color" id="crosshairColor" value="#ffffff"></div>
-    <div><label class="small">Boyut / Size</label><input type="range" id="crosshairSize" min="8" max="50" value="24"></div>
-    <div><label class="small">Kalınlık / Thickness</label><input type="range" id="crosshairThickness" min="1" max="6" value="2"></div>
-    <div><label class="small">Merkez noktası / Center dot</label><input type="range" id="crosshairDot" min="0" max="8" value="3"></div>
+    <div><label class="small">Renk</label><input type="color" id="crosshairColor" value="#ffffff"></div>
+    <div><label class="small">Boyut</label><input type="range" id="crosshairSize" min="8" max="50" value="24"></div>
+    <div><label class="small">Kalınlık</label><input type="range" id="crosshairThickness" min="1" max="6" value="2"></div>
+    <div><label class="small">Merkez noktası</label><input type="range" id="crosshairDot" min="0" max="8" value="3"></div>
    </div>
    <div class="row" style="margin-top:12px">
     <button onclick="crosshairPreset('valorant')">Valorant</button>
@@ -215,7 +215,7 @@
 </section>
 
 <section class="page" id="settings">
- <div class="heading"><h1>Ayarlar / Settings</h1></div>
+ <div class="heading"><h1>Ayarlar</h1></div>
  <div class="card">
   <h3>👤 Kişisel Aim profilleri</h3>
   <p class="small">Aim Trainer ayarlarını kaydet, yükle veya sil. Profiller bu tarayıcıda saklanır.</p>
@@ -228,7 +228,7 @@
    <option value="tr">🇹🇷 Türkçe</option>
   </select>
   <hr>
-  <h3>🎨 Tema Seçimi / Theme Selection</h3>
+  <h3>🎨 Tema Seçimi</h3>
   <p class="small">Temalar arayüzün renklerini, ışıklarını ve görünümünü değiştirir.</p>
   <div class="theme-preview">
    <button class="theme-option valorant" data-theme-choice="valorant" onclick="setThemeMode('valorant')"><b>VALORANT</b><span>Kırmızı · Competitive</span></button>
@@ -237,8 +237,8 @@
    <button class="theme-option ice" data-theme-choice="ice" onclick="setThemeMode('ice')"><b>ICE</b><span>Mavi · Cold</span></button>
   </div>
   <hr>
-  <label class="checkline"><input type="checkbox" id="soundEnabled" checked> Sesleri etkinleştir / Enable sounds</label>
-  <hr><button onclick="clearAllData()">Tüm verileri sıfırla / Reset all data</button>
+  <label class="checkline"><input type="checkbox" id="soundEnabled" checked> Sesleri etkinleştir</label>
+  <hr><button onclick="clearAllData()">Tüm verileri sıfırla</button>
  </div>
 </section>
 </main>
@@ -246,6 +246,6 @@
 <div id="toast"></div>
 <div id="authGate"><div class="authCard"><div class="logo">KEYFLOW <span>COACH</span></div><h2 id="authTitle">Hesabına giriş yap</h2><p class="small">Hesabın güvenli şekilde çevrimiçi saklanır; farklı cihazlardan giriş yapabilirsin.</p><label class="small">Kullanıcı adı</label><input id="authUsername" type="text" maxlength="20" autocomplete="username" placeholder="Kullanıcı adın" required><label class="small">Şifre</label><input id="authPassword" type="password" maxlength="100" autocomplete="current-password" placeholder="En az 10 karakter"><button class="primary" id="authSubmit" onclick="submitAuth()">Giriş yap</button><button id="authToggle" onclick="toggleAuthMode()">Hesap oluştur</button><div id="authMessage" class="small"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="scripts.js?v=20261214-4"></script>
+<script src="scripts.js?v=20261214-5"></script>
 </body>
 </html>
