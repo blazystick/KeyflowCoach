@@ -220,3 +220,76 @@ header{align-items:center}
 .account-identity span{display:block;line-height:1.2}
 .header-logout{align-self:center}
 @media(max-width:650px){header{align-items:flex-start}.pills{width:100%;gap:7px}.account-profile{order:4}.header-logout{order:5;align-self:stretch}}
+
+
+/* Floating bottom icon dock */
+.layout{display:block;padding:22px 22px 112px}
+.layout>main{width:100%;max-width:1450px;margin:0 auto}
+nav#nav{
+ position:fixed;z-index:80;left:50%;bottom:22px;transform:translateX(-50%);
+ display:flex;align-items:flex-end;justify-content:center;gap:9px;
+ width:max-content;max-width:calc(100vw - 28px);height:76px;
+ padding:10px 13px;background:rgba(10,20,34,.88);
+ border:1px solid rgba(110,155,195,.25);border-radius:22px;
+ box-shadow:0 12px 45px #0009,0 0 28px rgba(56,217,255,.08);
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+nav#nav button{
+ position:relative;display:grid;place-items:center;flex:0 0 48px;
+ width:48px;height:48px;margin:0;padding:0;
+ border:1px solid transparent;border-radius:15px;
+ background:transparent;color:var(--muted);
+ transform:translateY(0) scale(1);
+ transition:transform .28s cubic-bezier(.2,.8,.2,1),background .25s,border-color .25s,color .25s,box-shadow .25s;
+}
+nav#nav button .nav-icon{width:22px;height:22px;flex-basis:22px;opacity:.85}
+nav#nav button .nav-label{
+ position:absolute;left:50%;bottom:calc(100% + 13px);z-index:3;
+ width:max-content;max-width:180px;padding:7px 10px;
+ border:1px solid var(--border);border-radius:8px;
+ background:#101d2e;color:var(--text);font-size:11px;font-weight:700;
+ white-space:nowrap;pointer-events:none;opacity:0;
+ transform:translate(-50%,5px);
+ box-shadow:0 8px 22px #0008;
+ transition:opacity .18s ease,transform .18s ease;
+}
+nav#nav button:hover,nav#nav button:focus-visible{
+ z-index:2;color:var(--accent);background:#1b3049;
+ border-color:#3b718b;transform:translateY(-12px) scale(1.32);
+ box-shadow:0 0 25px #38d9ff35;
+}
+nav#nav button:hover .nav-label,nav#nav button:focus-visible .nav-label{
+ opacity:1;transform:translate(-50%,0);
+}
+nav#nav:has(button:nth-child(1):hover) button:nth-child(2),
+nav#nav:has(button:nth-child(2):hover) button:nth-child(1),
+nav#nav:has(button:nth-child(2):hover) button:nth-child(3),
+nav#nav:has(button:nth-child(3):hover) button:nth-child(2),
+nav#nav:has(button:nth-child(3):hover) button:nth-child(4),
+nav#nav:has(button:nth-child(4):hover) button:nth-child(3),
+nav#nav:has(button:nth-child(4):hover) button:nth-child(5),
+nav#nav:has(button:nth-child(5):hover) button:nth-child(4),
+nav#nav:has(button:nth-child(5):hover) button:nth-child(6),
+nav#nav:has(button:nth-child(6):hover) button:nth-child(5),
+nav#nav:has(button:nth-child(6):hover) button:nth-child(7),
+nav#nav:has(button:nth-child(7):hover) button:nth-child(6){
+ transform:translateY(-5px) scale(1.13);
+}
+nav#nav button.active{color:var(--accent);background:#173149;border-color:#31516e}
+nav#nav button.active .nav-icon{opacity:1;color:var(--accent)}
+@media(max-width:850px){
+ .layout{display:block;padding:14px 12px 105px}
+ nav#nav{bottom:12px;gap:5px;padding:8px 9px;height:64px;border-radius:19px}
+ nav#nav button{flex-basis:43px;width:43px;height:43px;border-radius:13px}
+ nav#nav button .nav-icon{width:20px;height:20px;flex-basis:20px}
+ nav#nav button:hover{transform:translateY(-8px) scale(1.18)}
+}
+@media(max-width:520px){
+ nav#nav{max-width:calc(100vw - 16px);gap:2px;padding:7px 6px}
+ nav#nav button{flex-basis:39px;width:39px;height:42px}
+ nav#nav button .nav-icon{width:19px;height:19px;flex-basis:19px}
+ nav#nav button .nav-label{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ nav#nav button,nav#nav button .nav-label{transition:none}
+}
