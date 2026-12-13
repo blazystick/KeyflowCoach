@@ -406,3 +406,8 @@ nav#nav button .nav-icon{position:relative;z-index:1}
 .tactical-board .board-skill-marker{position:absolute;z-index:7;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;padding:3px 5px;border-radius:7px;background:#211b0dec;border:1px solid #f5c85c;color:white;font-size:8px;font-weight:800;white-space:nowrap;pointer-events:none}
 .tactical-board .board-skill-marker img{width:22px;height:22px;object-fit:contain}
 @media(max-width:650px){.tactical-board .board-callout{font-size:6px;padding:1px 2px}.tactical-board .board-site-marker{font-size:6px}}
+
+.tactical-board .board-enemy-pin,.tactical-board .board-teammate-pin,.tactical-board .board-player-pin{position:absolute;z-index:9;transform:translate(-50%,-50%);padding:4px 6px;border-radius:6px;color:#fff;font-size:8px;font-weight:1000;white-space:nowrap;box-shadow:0 0 12px #000;pointer-events:none}
+.tactical-board .board-enemy-pin{background:#a51e36;border:1px solid #ff8294}
+.tactical-board .board-teammate-pin{background:#126344;border:1px solid #76f0b8}
+.tactical-board .board-player-pin{background:#075b83;border:1px solid #67dfff}
