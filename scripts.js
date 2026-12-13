@@ -403,6 +403,15 @@ const fullTranslations={
  "Performans":"Performance",
  "Yardım":"Help",
  "Kullanıcı adı ara...":"Search username..."
+,
+ "Nişangah Ayarları / Crosshair Settings":"Crosshair Settings",
+ "🎯 Nişangah Ayarları / Crosshair Settings":"🎯 Crosshair Settings",
+ "👤 Kişisel Aim profilleri":"👤 Personal Aim Profiles",
+ "🎨 Tema Seçimi / Theme Selection":"🎨 Theme Selection",
+ "🔐 Yönetici Paneli":"🔐 Admin Panel",
+ "👥 Kullanıcı yönetimi":"👥 User Management",
+ "⌂ Genel Bakış":"⌂ Dashboard",
+ "🤖 Antrenör":"🤖 Coach"
 };
 const originalTextNodes=new WeakMap(),originalPlaceholders=new WeakMap(),originalOptions=new WeakMap();
 function translated(value){
