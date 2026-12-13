@@ -308,7 +308,7 @@ function drawScenarioMap(s,mapData){
 function renderScenarioAgent(agentName,abilityNames){
  const agent=scenarioGameData.agents.find(a=>a.displayName.toLowerCase()===agentName.toLowerCase());
  $("scenarioAgentInfo").innerHTML=agent?'<img src="'+(agent.displayIcon||agent.fullPortrait)+'" alt="'+agent.displayName+'"><div><strong>'+agent.displayName+'</strong><span>'+(agent.role?.displayName||"VALORANT AGENT")+'</span></div>':'<strong>'+agentName+'</strong>';
- const abilities=(agent?.abilities||[]).filter(a=>abilityNames.some(name=>a.displayName.toLowerCase()===name.toLowerCase()));
+ const abilities=(agent?.abilities||[]).filter(a=>a.displayIcon);
  $("scenarioAbilities").innerHTML=abilities.map(a=>'<div class="scenario-ability">'+(a.displayIcon?'<img src="'+a.displayIcon+'" alt="">':"")+'<div><strong>'+a.displayName+'</strong><span>'+a.description+'</span></div></div>').join("");
  if(!abilities.length)$("scenarioAbilities").innerHTML='<div class="small">'+(lang==="tr"?"Ajan yetenek bilgisi yüklenemedi.":"Agent ability data could not be loaded.")+'</div>';
 }
@@ -339,7 +339,7 @@ async function nextScenario(){
  $("scenarioOptions").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>answerScenario(+b.dataset.scenarioAnswer)));
  $("scenarioFeedback").className="scenario-feedback";$("scenarioFeedback").innerHTML="";
  $("scenarioNext").style.display="none";
- $("scenarioStart").textContent=lang==="tr"?"Yeni senaryo":"New scenario";
+ $("scenarioStart").textContent=lang==="tr"?"Yeni sınav":"New exam";
 }
 function answerScenario(choice){
  const s=scenarioState.current;if(!s||scenarioState.locked)return;
@@ -353,7 +353,7 @@ function answerScenario(choice){
  const title=right?(lang==="tr"?"DOĞRU KARAR!":"GOOD CALL!"):(lang==="tr"?"BU SEÇİM RİSKLİ":"NOT THE BEST PLAY");
  feedback.className="scenario-feedback show "+(right?"good":"bad");
  feedback.innerHTML='<strong>'+title+'</strong><p>'+(right?(lang==="tr"?"Güzel karar. ":"Good decision. "):(lang==="tr"?"Senin seçimin: ":"Your choice: ")+(chosen[lang]||chosen.en))+'</p>'+(right?"":'<p><strong>'+(lang==="tr"?"Neden yanlış? ":"Why it was wrong? ")+'</strong>'+scenarioText(chosen.why)+'</p>')+'<p><strong>'+(lang==="tr"?"En iyi hamle: ":"Best play: ")+'</strong>'+scenarioText(correct)+'</p><p><strong>'+(lang==="tr"?"Neden daha iyi? ":"Why is it better? ")+'</strong>'+scenarioText(correct.why)+'</p><p class="small">'+(lang==="tr"?"Bu senaryo taktik karar pratiğidir; gerçek maçta takım bilgisi ve rakip davranışı sonucu değiştirebilir.":"This is tactical decision practice; team info and enemy behavior can change the best play in a real match.")+'</p>';
- $("scenarioNext").style.display="inline-block";save();
+ $("scenarioNext").textContent=lang==="tr"?"Sonraki soru":"Next question";$("scenarioNext").style.display="inline-block";save();
 }
 
 function sound(bad=false){
