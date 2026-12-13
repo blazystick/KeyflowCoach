@@ -57,12 +57,14 @@ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_lUzjwpDZF5TYE8zUAybvaw_xXFIiiez";
 if(!window.supabase?.createClient)throw new Error("Supabase kütüphanesi yüklenemedi.");
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let authMode="login",activeUsername="",currentUser=null,currentProfile=null;
+function usernameToAuthEmail(username){
+ return username.trim().toLowerCase()+"@keyflowcoach.invalid";
+}
 function toggleAuthMode(){
  authMode=authMode==="login"?"register":"login";
  $("authTitle").textContent=authMode==="login"?"Hesabına giriş yap":"Yeni hesap oluştur";
  $("authSubmit").textContent=authMode==="login"?"Giriş yap":"Kayıt ol";
  $("authToggle").textContent=authMode==="login"?"Hesap oluştur":"Giriş ekranına dön";
- $("authUsernameWrap").style.display=authMode==="register"?"block":"none";
  $("authPassword").value="";$("authMessage").textContent="";
 }
 async function loadUserData(username){
@@ -81,22 +83,26 @@ async function loadUserData(username){
  $("authGate").style.display="none";loadSettings();renderAll();refreshCoach();refreshAimProfiles();updateAimLabels();
 }
 async function submitAuth(){
- const username=$("authUsername").value.trim(),email=$("authEmail").value.trim(),password=$("authPassword").value,msg=$("authMessage");
- if(!email||!/^\S+@\S+\.\S+$/.test(email)){msg.textContent="Geçerli bir e-posta adresi gir.";return}
+ const username=$("authUsername").value.trim(),password=$("authPassword").value,msg=$("authMessage");
+ if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)){msg.textContent="Kullanıcı adı 3-20 karakter olmalı; harf, sayı ve _ kullan.";return}
  if(password.length<10){msg.textContent="Şifre en az 10 karakter olmalı.";return}
- if(authMode==="register"&&!/^[a-zA-Z0-9_]{3,20}$/.test(username)){msg.textContent="Kullanıcı adı 3-20 karakter olmalı; harf, sayı ve _ kullan.";return}
+ const email=usernameToAuthEmail(username);
  $("authSubmit").disabled=true;msg.textContent="Bağlanılıyor...";
  try{
   if(authMode==="register"){
    const {data:result,error}=await supabaseClient.auth.signUp({email,password,options:{data:{username}}});
-   if(error)throw error;
-   if(!result.session){msg.textContent="Kayıt oluşturuldu. E-postana gelen doğrulama bağlantısına tıkla, ardından giriş yap.";return}
+   if(error){
+    if(/already registered|already exists|duplicate key/i.test(error.message))throw new Error("Bu kullanıcı adı zaten alınmış.");
+    throw error;
+   }
+   if(!result.session)throw new Error("Kayıt tamamlanamadı. Supabase'de e-posta doğrulamasını kapatman gerekiyor.");
    currentUser=result.user;
   }else{
    const {data:result,error}=await supabaseClient.auth.signInWithPassword({email,password});
-   if(error)throw error;currentUser=result.user;
+   if(error)throw new Error("Kullanıcı adı veya şifre hatalı.");
+   currentUser=result.user;
   }
-  await loadUserData(currentUser.user_metadata?.username||email.split("@")[0]);
+  await loadUserData(currentUser.user_metadata?.username||username);
   $("authPassword").value="";msg.textContent="";
  }catch(err){msg.textContent=err.message||"Giriş işlemi başarısız oldu."}
  finally{$("authSubmit").disabled=false}
