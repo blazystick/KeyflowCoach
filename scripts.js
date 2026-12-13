@@ -347,7 +347,7 @@ const liveTranslationObserver=new MutationObserver(records=>{
   for(const node of candidates){
    if(!originalTextNodes.has(node))originalTextNodes.set(node,node.nodeValue);
    const original=originalTextNodes.get(node),trim=original.trim();
-   if(trim){const next=translated(trim);node.nodeValue=original.replace(trim,next);}
+   if(trim){const next=translated(trim),nextValue=original.replace(trim,next);if(node.nodeValue!==nextValue)node.nodeValue=nextValue;}
   }
  }
  translationObserverBusy=false;
