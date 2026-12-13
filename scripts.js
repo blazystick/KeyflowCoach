@@ -285,28 +285,33 @@ const scenarioBank=[
 ];
 const scenarioState={current:null,total:0,correct:0,streak:0,locked:false};
 function scenarioText(item){return item[lang]||item.en}
-const scenarioGameData={maps:[],agents:[],ready:false,error:false};
+const scenarioGameData={maps:[],agents:[],ready:false,error:false,language:null};
 const scenarioMapNames=["Abyss","Ascent","Bind","Breeze","Corrode","Fracture","Haven","Icebox","Lotus","Pearl","Split","Summit","Sunset"];
 async function loadScenarioGameData(){
+ const requestedLanguage=lang==="tr"?"tr-TR":"en-US";
+ scenarioGameData.ready=false;scenarioGameData.error=false;
  try{
   const [mapsResponse,agentsResponse]=await Promise.all([
-   fetch("https://valorant-api.com/v1/maps?language=tr-TR"),
-   fetch("https://valorant-api.com/v1/agents?isPlayableCharacter=true&language=tr-TR")
+   fetch("https://valorant-api.com/v1/maps?language="+requestedLanguage),
+   fetch("https://valorant-api.com/v1/agents?isPlayableCharacter=true&language="+requestedLanguage)
   ]);
   if(!mapsResponse.ok||!agentsResponse.ok)throw new Error("Game data unavailable");
   const [mapsData,agentsData]=await Promise.all([mapsResponse.json(),agentsResponse.json()]);
-  scenarioGameData.maps=(mapsData.data||[]).filter(m=>scenarioMapNames.includes(m.displayName)&&m.displayIcon);
+  scenarioGameData.maps=(mapsData.data||[]).filter(m=>scenarioMapNames.includes(m.displayName)&&(m.displayIcon||m.listViewIcon||m.splash));
   scenarioGameData.agents=(agentsData.data||[]).filter(a=>a.isPlayableCharacter);
-  scenarioGameData.ready=true;
+  scenarioGameData.language=requestedLanguage;scenarioGameData.ready=true;
  }catch(error){scenarioGameData.error=true;console.warn("Scenario Exam game data:",error);}
 }
 loadScenarioGameData();
+function scenarioMapImage(mapData){return mapData?.displayIcon||mapData?.listViewIcon||mapData?.splash||"";}
 function drawScenarioMap(s,mapData,callout){
- if(!mapData?.displayIcon)return '<div class="scenario-placeholder">OFFICIAL MAP PREVIEW UNAVAILABLE</div>';
+ const imageUrl=scenarioMapImage(mapData);
+ if(!imageUrl)return '<div class="scenario-placeholder">'+(lang==="tr"?"Harita görseli yüklenemedi":"Map preview could not be loaded")+'</div>';
  const location=callout?.location;
  const marker=location&&Number.isFinite(location.x)&&Number.isFinite(location.y)?'<span class="scenario-callout-marker" style="left:'+location.x+'%;top:'+location.y+'%"></span>':"";
- return '<div class="scenario-map-wrap"><img class="scenario-map-image" src="'+mapData.displayIcon+'" alt="'+mapData.displayName+' official minimap" loading="lazy">'+marker+'</div><div class="scenario-map-caption">'+mapData.displayName+' · IN-GAME MINIMAP</div>';
+ return '<div class="scenario-map-wrap"><img class="scenario-map-image" src="'+imageUrl+'" alt="'+mapData.displayName+' map preview" loading="lazy">'+marker+'</div><div class="scenario-map-caption">'+mapData.displayName+' · '+(lang==="tr"?"HARİTA ÖNİZLEMESİ":"MAP PREVIEW")+'</div>';
 }
+
 function renderScenarioAgent(agentName,abilityNames){
  const agent=scenarioGameData.agents.find(a=>a.displayName.toLowerCase()===agentName.toLowerCase());
  $("scenarioAgentInfo").innerHTML=agent?'<img src="'+(agent.displayIcon||agent.fullPortrait)+'" alt="'+agent.displayName+'"><div><strong>'+agent.displayName+'</strong><span>'+(agent.role?.displayName||"VALORANT AGENT")+'</span></div>':'<strong>'+agentName+'</strong>';
@@ -314,7 +319,7 @@ function renderScenarioAgent(agentName,abilityNames){
  $("scenarioAbilities").innerHTML=abilities.map(a=>'<div class="scenario-ability">'+(a.displayIcon?'<img src="'+a.displayIcon+'" alt="">':"")+'<div><strong>'+a.displayName+'</strong><span>'+a.description+'</span></div></div>').join("");
  if(!abilities.length)$("scenarioAbilities").innerHTML='<div class="small">'+(lang==="tr"?"Ajan yetenek bilgisi yüklenemedi.":"Agent ability data could not be loaded.")+'</div>';
 }
-async function nextScenario(){
+async function nextScenario(languageRefresh=false){
  const difficulty=$("scenarioDifficulty").value;
  const index=["veryeasy","easy","medium","hard","veryhard","impossible"].indexOf(difficulty);
  if(!scenarioGameData.ready&&!scenarioGameData.error){
@@ -322,7 +327,7 @@ async function nextScenario(){
   $("scenarioVisual").innerHTML='<div class="scenario-placeholder">LOADING GAME DATA...</div>';
   await new Promise(resolve=>{const check=()=>scenarioGameData.ready||scenarioGameData.error?resolve():setTimeout(check,250);check();});
  }
- const item=scenarioBank[Math.floor(Math.random()*scenarioBank.length)];
+ const item=languageRefresh&&scenarioState.current?(scenarioBank.find(x=>x.map===scenarioState.current.map)||scenarioBank[Math.floor(Math.random()*scenarioBank.length)]):scenarioBank[Math.floor(Math.random()*scenarioBank.length)];
  const mapData=scenarioGameData.maps.find(m=>m.displayName===item.map)||(scenarioGameData.maps.length?scenarioGameData.maps[Math.floor(Math.random()*scenarioGameData.maps.length)]:null);
  scenarioState.current={...item,map:mapData?.displayName||item.map,difficulty,index};
  scenarioState.locked=false;
@@ -696,7 +701,8 @@ const liveTranslationObserver=new MutationObserver(records=>{
 });
 liveTranslationObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
 function setLanguage(language){
- lang=language==="en"?"en":"tr";data.settings.language=lang;document.documentElement.lang=lang;
+ const previousLanguage=lang;lang=language==="en"?"en":"tr";data.settings.language=lang;document.documentElement.lang=lang;
+  if(previousLanguage!==lang&&typeof scenarioGameData!=="undefined"){loadScenarioGameData().then(()=>{if(scenarioState.current)nextScenario(true);});}
  if(typeof scenarioDifficultyNames!=="undefined"){const options=$("scenarioDifficulty")?.options; if(options)Array.from(options).forEach((option,i)=>option.textContent=scenarioDifficultyNames[lang][i]);}
  document.querySelectorAll("nav [data-page]").forEach(b=>{const label=b.querySelector("span");if(label)label.textContent=tr(b.dataset.page)});
  translateWholeSite();
