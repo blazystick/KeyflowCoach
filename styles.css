@@ -468,3 +468,27 @@ nav#nav button .nav-icon{position:relative;z-index:1}
 .expanded-map-legend{margin-top:10px}
 .expanded-map-legend .ability-dot{background:#d6a83c;color:#211600}
 @media(max-width:600px){.map-agent-marker text{font-size:12px}.map-spike-marker .map-marker-label,.map-ability-marker text{font-size:11px}}
+
+/* Original Ascent hand-drawn tactical schematic */
+.ascent-custom-wrap{max-width:900px;gap:10px}
+.ascent-hand-map{display:block;width:100%;height:auto;border:1px solid #36536b;border-radius:14px;background:#0b1724}
+.ascent-hand-map .ascent-paths path{fill:none;stroke:#38576b;stroke-width:38;stroke-linecap:round;stroke-linejoin:round;opacity:.65}
+.ascent-hand-map .ascent-zone{fill:#142b3c;stroke:#66869a;stroke-width:2}
+.ascent-hand-map .ascent-label{font:900 18px system-ui,sans-serif;fill:#e7f4ff;letter-spacing:1px}
+.ascent-hand-map .ascent-sub{font:700 10px system-ui,sans-serif;fill:#91afc3;letter-spacing:.8px}
+.ascent-hand-map .ascent-site-badges text{font:1000 28px system-ui,sans-serif;fill:#ff657b}
+.ascent-hand-map .ascent-doors path{stroke:#f3c75e;stroke-width:7;stroke-linecap:round;opacity:.85}
+.ascent-hand-map .ascent-marker circle{stroke-width:4;filter:drop-shadow(0 0 7px #000)}
+.ascent-hand-map .ascent-marker text{font:1000 10px system-ui,sans-serif;fill:white}
+.ascent-hand-map .ascent-marker.self circle{fill:#087cae;stroke:#75dcff}
+.ascent-hand-map .ascent-marker.ally circle{fill:#137a52;stroke:#82f5bf}
+.ascent-hand-map .ascent-marker.enemy circle{fill:#a9223d;stroke:#ff91a5}
+.ascent-hand-map .ascent-spike path{fill:#e0a52a;stroke:#fff0a8;stroke-width:3}
+.ascent-hand-map .ascent-spike text{font:1000 12px system-ui,sans-serif;fill:#201500}
+.ascent-hand-map .ascent-utility circle{fill:#342b12;stroke:#ffd76a;stroke-width:3}
+.ascent-hand-map .ascent-utility text{font-size:17px;fill:#ffe9a8}
+.ascent-hand-map .ascent-watermark{font:900 11px system-ui,sans-serif;fill:#8daec2;letter-spacing:1.5px}
+.ascent-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:13px;color:var(--muted);font-size:11px}
+.ascent-legend span{display:flex;align-items:center;gap:6px}.ascent-legend i{width:11px;height:11px;border-radius:50%;display:inline-block;background:#087cae}
+.ascent-legend i.ally{background:#137a52}.ascent-legend i.enemy{background:#a9223d}.ascent-legend i.spike{background:#e0a52a;border-radius:2px;transform:rotate(45deg)}.ascent-legend i.utility{background:#d6a83c}
+.ascent-custom-wrap .scenario-map-caption{position:static;align-self:flex-end;background:transparent;color:var(--muted);font-size:9px;padding:0}
