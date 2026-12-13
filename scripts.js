@@ -667,6 +667,7 @@ function setLanguage(language){
  if(typeof scenarioDifficultyNames!=="undefined"){const options=$("scenarioDifficulty")?.options; if(options)Array.from(options).forEach((option,i)=>option.textContent=scenarioDifficultyNames[lang][i]);}
  document.querySelectorAll("nav [data-page]").forEach(b=>{const label=b.querySelector("span");if(label)label.textContent=tr(b.dataset.page)});
  translateWholeSite();
+ if(typeof scenarioDifficultyNames!=="undefined"){const options=$("scenarioDifficulty")?.options;if(options)Array.from(options).forEach((option,i)=>option.textContent=scenarioDifficultyNames[lang][i]);}
  $("languageSelect").value=lang;$("languageHeading").textContent=lang==="en"?"English":"Türkçe";
  $("trainingCoach").textContent=tr("ready");$("reflexStatus").textContent=tr("reflexReady");updateReflexSettings();updateAimLabels();refreshCoach();
  localStorage.setItem(STORE,JSON.stringify(data));
