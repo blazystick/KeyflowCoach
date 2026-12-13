@@ -364,3 +364,20 @@ nav#nav button .nav-icon{position:relative;z-index:1}
 
 .scenario-map-wrap{position:relative;width:100%;line-height:0}
 .scenario-callout-marker{position:absolute;width:18px;height:18px;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:50%;background:#ff4655;box-shadow:0 0 0 7px #ff465566,0 0 22px #ff4655;pointer-events:none}
+
+/* Scenario Exam tactical board overlays */
+.scenario-map-wrap.tactical-board{position:relative;isolation:isolate;background:#081522}
+.tactical-board .scenario-map-image{display:block;width:100%;height:auto;min-height:320px;max-height:570px;object-fit:contain;filter:brightness(.78) saturate(.85)}
+.board-route{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:visible;pointer-events:none}
+.board-agent,.board-skill,.board-enemy,.board-teammate{position:absolute;z-index:4;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;padding:5px 8px;border-radius:9px;border:1px solid #6feaff;background:#071321ed;box-shadow:0 0 16px #38d9ff66;color:#fff;font-size:11px;font-weight:800;white-space:nowrap}
+.board-agent img,.board-skill img{width:29px;height:29px;object-fit:contain}
+.board-agent{border-color:#38d9ff}
+.board-skill{border-color:#f5c85c;background:#211b0dec;box-shadow:0 0 18px #f5c85c66}
+.board-enemy{border-color:#ff526d;background:#35101ced;color:#ff9bac;width:29px;height:29px;justify-content:center;padding:0;border-radius:50%;box-shadow:0 0 15px #ff405f77}
+.board-teammate{border-color:#50e3a4;background:#0d2b25ed;color:#8dffd1}
+.scenario-board-legend{display:flex;flex-wrap:wrap;gap:13px;margin:9px 0 3px;color:var(--muted);font-size:11px}
+.scenario-board-legend span{display:flex;align-items:center;gap:6px}
+.scenario-board-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#38d9ff}
+.scenario-board-legend .legend-skill{background:#f5c85c}.scenario-board-legend .legend-ally{background:#50e3a4}.scenario-board-legend .legend-enemy{background:#ff526d}
+.scenario-board-hint{margin:9px 2px 14px}
+@media(max-width:650px){.tactical-board .scenario-map-image{min-height:230px}.board-agent,.board-skill{font-size:9px;padding:3px 5px}.board-agent img,.board-skill img{width:22px;height:22px}.board-teammate{font-size:9px;padding:4px}.scenario-board-legend{gap:8px}}
