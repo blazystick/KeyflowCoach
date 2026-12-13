@@ -411,3 +411,28 @@ nav#nav button .nav-icon{position:relative;z-index:1}
 .tactical-board .board-enemy-pin{background:#a51e36;border:1px solid #ff8294}
 .tactical-board .board-teammate-pin{background:#126344;border:1px solid #76f0b8}
 .tactical-board .board-player-pin{background:#075b83;border:1px solid #67dfff}
+
+/* Custom compact tactical callout board */
+.scenario-visual{min-height:0;padding:10px 12px 14px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.custom-map-wrap{width:min(100%,820px);margin:0 auto;line-height:0}
+.custom-tactical-map{display:block;width:100%;height:auto;max-height:390px;min-height:0;border-radius:12px}
+.custom-tactical-map .map-region circle{fill:#1a3547;stroke:#6e9bb0;stroke-width:2}
+.custom-tactical-map .map-region.is-mentioned circle{fill:#f5c85c;stroke:#fff0b0;stroke-width:2.5}
+.custom-tactical-map .map-region text{font:700 10px system-ui,sans-serif;fill:#d8e9f5;paint-order:stroke;stroke:#071321;stroke-width:3px;stroke-linejoin:round}
+.custom-tactical-map .map-region.is-mentioned text{fill:#fff1bb;font-weight:900}
+.custom-tactical-map .map-watermark{font:800 10px system-ui,sans-serif;letter-spacing:2px;fill:#9cb8c9}
+.custom-tactical-map .map-actor circle{stroke-width:2.5}
+.custom-tactical-map .map-actor text{font:900 10px system-ui,sans-serif;fill:white}
+.custom-tactical-map .map-actor.player circle{fill:#087cae;stroke:#75dcff}
+.custom-tactical-map .map-actor.ally circle{fill:#137a52;stroke:#82f5bf}
+.custom-tactical-map .map-actor.enemy circle{fill:#a9223d;stroke:#ff91a5}
+.custom-tactical-map .map-spike path{fill:#e0a52a;stroke:#fff0a8;stroke-width:2}
+.custom-tactical-map .map-spike text{font:900 10px system-ui,sans-serif;fill:#201500}
+.scenario-map-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;color:var(--muted);font-size:11px}
+.scenario-map-legend span{display:flex;align-items:center;gap:5px}
+.scenario-map-legend i{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;font-style:normal;font-size:9px;font-weight:900;color:white}
+.scenario-map-legend .player-dot{background:#087cae}.scenario-map-legend .ally-dot{background:#137a52}.scenario-map-legend .enemy-dot{background:#a9223d}.scenario-map-legend .spike-dot{background:#e0a52a;color:#201500}
+.scenario-visual .scenario-map-caption{position:static;align-self:flex-end;background:transparent;color:var(--muted);font-size:9px;padding:0}
+.scenario-options button{min-height:88px;align-items:flex-start;padding:13px 14px;font-size:13px;line-height:1.5}
+.scenario-options button .option-letter{margin-top:1px;flex:0 0 30px}
+@media(max-width:650px){.scenario-visual{padding:7px}.custom-tactical-map{max-height:290px}.custom-tactical-map .map-region text{font-size:8px}.scenario-options button{min-height:0}}
