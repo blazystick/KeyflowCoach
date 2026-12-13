@@ -412,6 +412,50 @@ const fullTranslations={
  "👥 Kullanıcı yönetimi":"👥 User Management",
  "⌂ Genel Bakış":"⌂ Dashboard",
  "🤖 Antrenör":"🤖 Coach"
+,
+ "Renk":"Color",
+ "Boyut":"Size",
+ "Kalınlık":"Thickness",
+ "Merkez noktası":"Center dot",
+ "Nişangahı göster":"Show crosshair",
+ "Tema Seçimi":"Theme selection",
+ "Ayarlar":"Settings",
+ "Tüm verileri sıfırla":"Reset all data",
+ "Sesleri etkinleştir":"Enable sounds",
+ "Doğru":"Correct",
+ "Hata / Kaçırma":"Errors / Misses",
+ "Ortalama tepki":"Average reaction",
+ "Tuş performansı":"Key performance",
+ "Genel analiz":"Overview",
+ "Henüz veri yok.":"No data yet.",
+ "Henüz kayıt yok.":"No records yet.",
+ "doğruluk":"accuracy",
+ "hata":"errors",
+ "sn":"sec",
+ "Antrenman ayarları":"Training settings",
+ "Hedef sayısı":"Target count",
+ "Hedef boyutu":"Target size",
+ "Hedef hareketi":"Target movement",
+ "Oyun süresi":"Game duration",
+ "Hedef rengi":"Target color",
+ "Hedef dayanıklılığı":"Target health",
+ "Fare hassasiyeti":"Mouse sensitivity",
+ "Dengeli hedefler":"Balanced targets",
+ "Çoklu hedefler":"Multiple targets",
+ "Küçük hedefler":"Small targets",
+ "Ani nişan değişimi":"Fast flicks",
+ "Hareketli hedefler":"Moving targets",
+ "Kendi ayarların":"Custom settings",
+ "Büyük":"Large",
+ "Varsayılan":"Default",
+ "Sabit":"Static",
+ "Yavaş":"Slow",
+ "Hızlı":"Fast",
+ "Tek vuruş":"One hit",
+ "Kırmızı · Competitive":"Red · Competitive",
+ "Mor · Neon":"Purple · Neon",
+ "Yeşil · Terminal":"Green · Terminal",
+ "Mavi · Cold":"Blue · Cold"
 };
 const originalTextNodes=new WeakMap(),originalPlaceholders=new WeakMap(),originalOptions=new WeakMap();
 function translated(value){
@@ -982,19 +1026,26 @@ $("gameCanvas").addEventListener("click",()=>{
 /* İSTATİSTİK VE ANTRENÖR */
 function refreshCoach(){
  const ss=data.sessions;
- if(!ss.length){$("coachAnalysis").textContent=tr("coachEmpty");$("keyAnalysis").textContent=lang==="tr"?"Henüz veri yok.":"No data yet.";return}
- const avg=Math.round(ss.reduce((a,s)=>a+s.accuracy,0)/ss.length);
- $("coachAnalysis").textContent=`${ss.length} WASD ${lang==="tr"?"antrenmanı yaptın. Ortalama doğruluğun":"sessions completed. Average accuracy"} %${avg}. `+(avg>=95?(lang==="tr"?"Çok iyi gidiyorsun.":"Excellent work."):avg>=80?(lang==="tr"?"Gelişimin iyi.":"You are improving."):(lang==="tr"?"Bir süre doğruluğa odaklan.":"Focus on accuracy for a while."));
- const entries=Object.entries(data.keyErrors).sort((a,b)=>b[1]-a[1]);const weak=entries.filter(x=>x[1]>=2);
- $("keyAnalysis").innerHTML=weak.length?weak.map(x=>`${x[0]} ${lang==="tr"?"tuşu":"key"}: ${x[1]} ${lang==="tr"?"hata":"errors"}`).join("<br>"):(lang==="tr"?"Şu an belirgin bir tuş sorunu yok.":"No clear key issues right now.");
+ if(!ss.length){
+  $("coachAnalysis").textContent=tr("coachEmpty");
+  $("keyAnalysis").textContent=lang==="tr"?"Henüz veri yok.":"No data yet.";
+  return;
+ }
+ const avg=Math.round(ss.reduce((a,item)=>a+item.accuracy,0)/ss.length);
+ const intro=ss.length+" WASD "+(lang==="tr"?"antrenmanı tamamladın. Ortalama doğruluğun %":"sessions completed. Average accuracy: ")+avg+"%. ";
+ const praise=avg>=95?(lang==="tr"?"Harika gidiyorsun.":"Excellent work."):avg>=80?(lang==="tr"?"Gelişimin iyi.":"You are improving."):(lang==="tr"?"Bir süre doğruluğa odaklan.":"Focus on accuracy for a while.");
+ $("coachAnalysis").textContent=intro+praise;
+ const entries=Object.entries(data.keyErrors).sort((a,b)=>b[1]-a[1]);
+ const weak=entries.filter(item=>item[1]>=2);
+ $("keyAnalysis").innerHTML=weak.length?weak.map(([key,count])=>key+" "+(lang==="tr"?"tuşu":"key")+": "+count+" "+(lang==="tr"?"hata":"errors")).join("<br>"):(lang==="tr"?"Şu an belirgin bir tuş sorunu yok.":"No clear key issues right now.");
 }
 function renderStats(){
- const ss=data.sessions,avg=ss.length?Math.round(ss.reduce((a,s)=>a+s.accuracy,0)/ss.length):0;
+ const ss=data.sessions,avg=ss.length?Math.round(ss.reduce((a,item)=>a+item.accuracy,0)/ss.length):0;
  $("statSessions").textContent=ss.length;$("statAccuracy").textContent="%"+avg;
- $("statAim").textContent=data.aimGames.reduce((m,x)=>Math.max(m,x.score),0);
- $("historyList").innerHTML=ss.slice().reverse().slice(0,15).map(s=>`<div class="stat" style="margin:6px 0"><b>%${s.accuracy} doğruluk</b><span class="small">${new Date(s.date).toLocaleString(lang==="tr"?"tr-TR":"en-US")} · ${s.time.toFixed(2)} sn · ${s.errors} hata</span></div>`).join("")||"Henüz kayıt yok.";
+ $("statAim").textContent=data.aimGames.reduce((m,item)=>Math.max(m,item.score),0);
+ $("historyList").innerHTML=ss.slice().reverse().slice(0,15).map(item=>'<div class="stat" style="margin:6px 0"><b>%'+item.accuracy+' '+(lang==="tr"?"doğruluk":"accuracy")+'</b><span class="small">'+new Date(item.date).toLocaleString(lang==="tr"?"tr-TR":"en-US")+' · '+item.time.toFixed(2)+' '+(lang==="tr"?"sn":"sec")+' · '+item.errors+' '+(lang==="tr"?"hata":"errors")+'</span></div>').join("")||(lang==="tr"?"Henüz kayıt yok.":"No records yet.");
  const max=Math.max(1,...Object.values(data.keyErrors));
- $("keyBars").innerHTML=Object.entries(data.keyErrors).map(([k,v])=>`<div class="barrow"><b>${k}</b><div class="bar"><div style="width:${v/max*100}%"></div></div><span>${v}</span></div>`).join("");
+ $("keyBars").innerHTML=Object.entries(data.keyErrors).map(([key,count])=>'<div class="barrow"><b>'+key+'</b><div class="bar"><div style="width:'+count/max*100+'%"></div></div><span>'+count+'</span></div>').join("");
 }
 function renderAll(){
  const ss=data.sessions,avg=ss.length?Math.round(ss.reduce((a,s)=>a+s.accuracy,0)/ss.length):0;
