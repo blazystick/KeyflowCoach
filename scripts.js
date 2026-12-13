@@ -328,7 +328,7 @@ const scenarioGameData={maps:[],agents:[],ready:false,error:false,language:null}
 const scenarioMapNames=["Abyss","Ascent","Bind","Breeze","Corrode","Fracture","Haven","Icebox","Lotus","Pearl","Split","Summit","Sunset"];
 async function loadScenarioGameData(){
  const requestedLanguage=lang==="tr"?"tr-TR":"en-US";
- scenarioGameData.ready=false;scenarioGameData.error=false;
+ scenarioGameData.ready=false;scenarioGameData.error=false;scenarioGameData.maps=[];scenarioGameData.agents=[];
  try{
   const [mapsResponse,agentsResponse]=await Promise.all([
    fetch("https://valorant-api.com/v1/maps?language="+requestedLanguage),
@@ -368,7 +368,9 @@ async function nextScenario(languageRefresh=false){
  }
  const sourceItem=languageRefresh&&scenarioState.current?(scenarioBank.find(x=>x.map===(scenarioState.current.scenarioKey||scenarioState.current.map))||scenarioBank[Math.floor(Math.random()*scenarioBank.length)]):scenarioBank[Math.floor(Math.random()*scenarioBank.length)];
   const customChoices=scenarioChoiceSets[sourceItem.map];
-  const item=customChoices?{...sourceItem,opts:customChoices.opts,correct:customChoices.correct}:{...sourceItem};
+  const item=customChoices?{...sourceItem,opts:customChoices.opts.map(option=>({...option})),correct:customChoices.correct}:{...sourceItem,opts:sourceItem.opts.map(option=>({...option}))};
+  const randomized=item.opts.map((option,originalIndex)=>({option,isCorrect:originalIndex===item.correct})).sort(()=>Math.random()-0.5);
+  item.opts=randomized.map(entry=>entry.option);item.correct=randomized.findIndex(entry=>entry.isCorrect);
  const mapData=scenarioGameData.maps.find(m=>m.displayName===item.map)||(scenarioGameData.maps.length?scenarioGameData.maps[Math.floor(Math.random()*scenarioGameData.maps.length)]:null);
  scenarioState.current={...item,map:mapData?.displayName||item.map,scenarioKey:item.map,difficulty,index};
  scenarioState.locked=false;
@@ -399,6 +401,8 @@ async function nextScenario(languageRefresh=false){
  ];
  $("scenarioDescription").textContent=calloutText+scenarioText(item.desc)+" "+difficultyContext[index]+" "+pressure[index];
  $("scenarioVisual").innerHTML=drawScenarioMap(item,mapData,callout);
+ const mapImage=$("scenarioVisual").querySelector(".scenario-map-image");
+ if(mapImage&&mapData?.splash&&mapImage.src!==mapData.splash)mapImage.addEventListener("error",()=>{mapImage.src=mapData.splash;},{once:true});
  renderScenarioAgent(item.agent,item.abilities||[]);
  $("scenarioOptions").innerHTML=item.opts.map((o,i)=>'<button data-scenario-answer="'+i+'"><span class="option-letter">'+String.fromCharCode(65+i)+'</span><span>'+scenarioText(o)+'</span></button>').join("");
  $("scenarioOptions").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>answerScenario(+b.dataset.scenarioAnswer)));
