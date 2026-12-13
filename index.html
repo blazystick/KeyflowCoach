@@ -20,7 +20,7 @@
   <div class="pill"><span data-tr="SEVİYE" data-en="LEVEL">SEVİYE</span> <b id="level">1</b></div>
   <div class="pill">XP <b id="xp">0</b></div>
   <div class="pill"><span data-tr="ANTRENMAN" data-en="SESSIONS">ANTRENMAN</span> <b id="sessionCount">0</b></div>
-  <div class="account-indicator" id="accountIndicator"><span class="account-dot"></span><span id="accountName">Not signed in</span><small id="accountRole">Guest</small></div><button class="danger header-logout" onclick="logoutUser()">Oturumu kapat</button>
+  <div class="account-profile" id="accountIndicator"><div class="account-avatar" id="accountAvatar">?</div><div class="account-identity"><strong id="accountName">Guest</strong><span id="accountRole">Not signed in</span></div></div><button class="danger header-logout" onclick="logoutUser()">Oturumu kapat</button>
  </div>
 </header>
 <div class="layout">
@@ -202,7 +202,7 @@
 <section class="page" id="admin">
  <div class="heading"><h1>🔐 Yönetici Paneli</h1><p>Supabase yönetici araçları</p></div>
  <div id="adminLock" class="card"><h3>Yönetici doğrulaması</h3><p class="small">Yönetici erişimi Supabase hesabındaki rol üzerinden doğrulanır.</p><button class="primary" onclick="unlockAdmin()">Yetkimi doğrula</button><div id="adminLoginMessage" class="small"></div></div>
- <div id="adminContent" style="display:none"><div class="grid"><div class="stat">Kayıtlı kullanıcı<b id="adminUserCount">0</b></div><div class="stat">Kapsam<b>Supabase projesi</b></div></div><div class="spacer"></div><div class="card"><div class="row"><h3>👥 Kullanıcı yönetimi</h3><button onclick="renderAdminUsers(true)">Yenile</button></div><p class="small">Kullanıcı hesapları Supabase üzerinden yönetilir.</p><input id="adminUserSearch" type="search" placeholder="Kullanıcı adı ara..." oninput="renderAdminUsers()"><div id="adminUsers" style="margin-top:12px"></div><hr><button onclick="lockAdmin()">Yönetici kilidini kapat</button><button onclick="showPage('coach')">Antrenöre dön</button></div></div>
+ <div id="adminContent" style="display:none"><div class="grid"><div class="stat">Kayıtlı kullanıcı<b id="adminUserCount">0</b></div><div class="stat">Kapsam<b>Supabase projesi</b></div></div><div class="spacer"></div><div class="card"><div class="row"><h3>👥 Kullanıcı yönetimi</h3><button onclick="renderAdminUsers(true)">Yenile</button></div><p class="small">Kullanıcı hesapları Supabase üzerinden yönetilir.</p><div id="adminMultiAccountInfo">Accounts seen in this browser: 1</div><input id="adminUserSearch" type="search" placeholder="Kullanıcı adı ara..." oninput="renderAdminUsers()"><div id="adminUsers" style="margin-top:12px"></div><hr><button onclick="lockAdmin()">Yönetici kilidini kapat</button><button onclick="showPage('coach')">Antrenöre dön</button></div></div>
 </section>
 <section class="page" id="stats">
  <div class="heading"><h1>Performans</h1></div>
@@ -247,6 +247,6 @@
 <div id="toast"></div>
 <div id="authGate"><div class="authCard"><div class="logo">KEYFLOW <span>COACH</span></div><h2 id="authTitle">Hesabına giriş yap</h2><p class="small">Hesabın güvenli şekilde çevrimiçi saklanır; farklı cihazlardan giriş yapabilirsin.</p><label class="small">Kullanıcı adı</label><input id="authUsername" type="text" maxlength="20" autocomplete="username" placeholder="Kullanıcı adın" required><label class="small">Şifre</label><input id="authPassword" type="password" maxlength="100" autocomplete="current-password" placeholder="En az 10 karakter"><button class="primary" id="authSubmit" onclick="submitAuth()">Giriş yap</button><button id="authToggle" onclick="toggleAuthMode()">Hesap oluştur</button><div id="authMessage" class="small"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="scripts.js?v=20261214-7"></script>
+<script src="scripts.js?v=20261214-8"></script>
 </body>
 </html>
