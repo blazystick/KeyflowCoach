@@ -361,3 +361,6 @@ nav#nav button .nav-icon{position:relative;z-index:1}
 .scenario-ability div{display:flex;flex-direction:column;gap:3px;min-width:0}
 .scenario-ability strong{font-size:12px}
 .scenario-ability span{font-size:10px;line-height:1.35;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+.scenario-map-wrap{position:relative;width:100%;line-height:0}
+.scenario-callout-marker{position:absolute;width:18px;height:18px;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:50%;background:#ff4655;box-shadow:0 0 0 7px #ff465566,0 0 22px #ff4655;pointer-events:none}
