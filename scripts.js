@@ -538,8 +538,7 @@ async function nextScenario(languageRefresh=false){
   await new Promise(resolve=>{const check=()=>scenarioGameData.ready||scenarioGameData.error?resolve():setTimeout(check,250);check();});
  }
  const sourceItem=languageRefresh&&scenarioState.current?makeScenarioQuestion(scenarioBank.find(x=>x.map===(scenarioState.current.scenarioKey||scenarioState.current.map))||scenarioBank[0],scenarioState.current.variantIndex||0):nextUniqueScenario();
-  const customChoices=scenarioChoiceSets[sourceItem.map];
-  const item=customChoices?{...sourceItem,opts:customChoices.opts.map(option=>({...option})),correct:customChoices.correct}:{...sourceItem,opts:sourceItem.opts.map(option=>({...option}))};
+  const item={...sourceItem,opts:sourceItem.opts.map(option=>({...option}))};
   const randomized=item.opts.map((option,originalIndex)=>({option,isCorrect:originalIndex===item.correct}));
   for(let i=randomized.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[randomized[i],randomized[j]]=[randomized[j],randomized[i]];}
   item.opts=randomized.map(entry=>entry.option);item.correct=randomized.findIndex(entry=>entry.isCorrect);
