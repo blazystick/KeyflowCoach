@@ -16652,9 +16652,10 @@ function renderLineupMapPicker(){
  const host=document.getElementById("lineupMapPicker");if(!host)return;
  const selected=lineupSelectedMap(),maps=lineupMaps(),expanded=host.dataset.showAllMaps==="true";
  const visibleMaps=selected&&!expanded?maps.filter(map=>map===selected):maps;
+ const mapTints={Ascent:"#e9a64b",Abyss:"#a78bfa",Bind:"#f07845",Breeze:"#48c9a6",Corrode:"#b9a46b",Fracture:"#e16c8c",Haven:"#45a7e8",Icebox:"#75d7ef",Lotus:"#b78bdc",Pearl:"#e7a9cf",Split:"#e2d46b",Summit:"#91b8f2",Sunset:"#ed805b"};
  host.innerHTML=visibleMaps.map(map=>{
-  const active=map===selected,bg=LINEUP_MAP_BACKGROUNDS[map]||LINEUP_MAP_ASSETS[map]||"";
-  return '<button type="button" class="lineup-map-tile'+(active?' is-selected':'')+'" data-map="'+lineupEscape(map)+'" style="--map-art:url(&quot;'+bg+'&quot;)" aria-pressed="'+active+'"><span class="lineup-map-bracket bracket-tl"></span><span class="lineup-map-bracket bracket-tr"></span><span class="lineup-map-bracket bracket-bl"></span><span class="lineup-map-bracket bracket-br"></span><img src="'+(LINEUP_MAP_ASSETS[map]||"")+'" alt="" loading="lazy"><span class="lineup-map-title">'+lineupEscape(map)+'</span><span class="lineup-map-underline"></span></button>';
+  const active=map===selected,bg=LINEUP_MAP_BACKGROUNDS[map]||LINEUP_MAP_ASSETS[map]||"",count=LINEUP_DATA.filter(x=>x.map===map).length,tint=mapTints[map]||"#38d9ff";
+  return '<button type="button" class="lineup-map-tile'+(active?' is-selected':'')+'" data-map="'+lineupEscape(map)+'" style="--map-art:url(&quot;'+bg+'&quot;);--map-tint:'+tint+'" aria-pressed="'+active+'" aria-label="'+lineupEscape(map)+' — '+count+' lineups"><span class="lineup-map-bracket bracket-tl"></span><span class="lineup-map-bracket bracket-tr"></span><span class="lineup-map-bracket bracket-bl"></span><span class="lineup-map-bracket bracket-br"></span><img src="'+(LINEUP_MAP_ASSETS[map]||"")+'" alt="" loading="lazy"><span class="lineup-map-title">'+lineupEscape(map)+'</span><span class="lineup-map-count">'+count+' '+lineupText("lineup","lineups")+'</span><span class="lineup-map-underline"></span></button>';
  }).join("");
 }
 function renderLineupAgentPicker(){
@@ -16663,8 +16664,8 @@ function renderLineupAgentPicker(){
  panel.classList.toggle("is-open",!!map);panel.setAttribute("aria-hidden",String(!map));
  if(!map){host.innerHTML="";return}
  host.innerHTML=lineupAgents(map).map(agent=>{
-  const asset=LINEUP_ASSETS[agent]||{portrait:""},active=agent===selected;
-  return '<button type="button" class="lineup-agent-choice'+(active?' is-selected':'')+'" data-agent="'+lineupEscape(agent)+'" aria-pressed="'+active+'"><img src="'+asset.portrait+'" alt="" loading="lazy"><span>'+lineupEscape(agent)+'</span><i></i></button>';
+  const asset=LINEUP_ASSETS[agent]||{portrait:""},active=agent===selected,count=LINEUP_DATA.filter(x=>x.map===map&&x.agent===agent).length;
+  return '<button type="button" class="lineup-agent-choice'+(active?' is-selected':'')+'" data-agent="'+lineupEscape(agent)+'" aria-pressed="'+active+'" aria-label="'+lineupEscape(agent)+' — '+count+' lineups"><img src="'+asset.portrait+'" alt="" loading="lazy"><span>'+lineupEscape(agent)+'</span><small class="lineup-agent-count">'+count+'</small><i></i></button>';
  }).join("");
 }
 function lineupSortDescription(sort){
