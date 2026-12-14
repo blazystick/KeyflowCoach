@@ -76,7 +76,7 @@
  async function captureVisionFrames(duration,originalTime){
   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");if(!ctx)throw new Error("Could not initialize visual frame capture");
   const ratio=Math.min(1,640/video.videoWidth);canvas.width=Math.max(1,Math.round(video.videoWidth*ratio));canvas.height=Math.max(1,Math.round(video.videoHeight*ratio));
-  const count=Math.min(72,Math.max(24,Math.ceil(duration/1.5))),frames=[];
+  const count=Math.min(72,Math.max(24,Math.ceil(duration/1))),frames=[];
   for(let i=0;i<count;i++){
    const time=Math.min(Math.max(0,duration-.08),(i+.5)*duration/count);await seekTo(time);ctx.drawImage(video,0,0,canvas.width,canvas.height);
    frames.push({time:Number(time.toFixed(2)),mimeType:"image/jpeg",data:canvas.toDataURL("image/jpeg",.48).split(",")[1]});
