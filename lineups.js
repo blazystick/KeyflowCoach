@@ -72,5 +72,5 @@ document.addEventListener("DOMContentLoaded",()=>{
   const panel=document.getElementById("lineup-steps-"+button.dataset.lineupId);if(!panel)return;
   panel.hidden=!panel.hidden;button.textContent=panel.hidden?lineupText("Adımları göster","Show steps"):lineupText("Adımları gizle","Hide steps");
  });
- renderLineups();
+ refreshLineupsLanguage();
 });
