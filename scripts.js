@@ -196,7 +196,7 @@ async function unlockAdmin(){
  if(!currentUser){$("adminLoginMessage").textContent="Önce hesabına giriş yap.";return}
  const {data:profile,error}=await supabaseClient.from("profiles").select("role").eq("id",currentUser.id).single();
  if(error||profile?.role!=="admin"){$("adminLoginMessage").textContent="Bu hesapta yönetici yetkisi bulunmuyor.";return}
- adminUnlocked=true;$("adminLock").style.display="none";$("adminContent").style.display="block";renderAdminUsers();
+ adminUnlocked=true;$("adminLock").style.display="none";$("adminContent").style.display="block";renderAdminUsers();renderAdminAnnouncements();
 }
 async function lockAdmin(){adminUnlocked=false;$("adminLock").style.display="block";$("adminContent").style.display="none";}
 function banLocalUser(id,duration){const accounts=readAccounts(),a=accounts[id];if(!a)return;if(duration==="permanent"){a.banPermanent=true;a.banUntil=null}else{a.banPermanent=false;a.banUntil=Date.now()+Number(duration)*1000}writeAccounts(accounts);renderAdminUsers();toast("Ban işlemi uygulandı.")}
