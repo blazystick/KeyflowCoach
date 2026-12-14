@@ -681,6 +681,54 @@ async function playScenario3DReplay(item,mapData){
   texture.colorSpace=THREE.SRGBColorSpace;
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshStandardMaterial({map:texture,roughness:1,metalness:0}));
   floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+
+  // Build simple 3D wall geometry from the official minimap image.
+  // Dark wall pixels are extruded only where they touch a walkable floor pixel.
+  try{
+   const sourceImage=texture.image;
+   const sampleCanvas=document.createElement("canvas");
+   const sampleSize=512;
+   sampleCanvas.width=sampleSize;sampleCanvas.height=sampleSize;
+   const sampleCtx=sampleCanvas.getContext("2d",{willReadFrequently:true});
+   sampleCtx.drawImage(sourceImage,0,0,sampleSize,sampleSize);
+   const pixels=sampleCtx.getImageData(0,0,sampleSize,sampleSize).data;
+   const grid=96,cell=20/grid,wallHeight=2.7;
+   const luminance=new Float32Array(grid*grid),opaque=new Uint8Array(grid*grid);
+   for(let gy=0;gy<grid;gy++)for(let gx=0;gx<grid;gx++){
+    const px=Math.min(sampleSize-1,Math.floor((gx+.5)*sampleSize/grid));
+    const py=Math.min(sampleSize-1,Math.floor((gy+.5)*sampleSize/grid));
+    const k=(py*sampleSize+px)*4,idx=gy*grid+gx;
+    luminance[idx]=pixels[k]*.2126+pixels[k+1]*.7152+pixels[k+2]*.0722;
+    opaque[idx]=pixels[k+3]>180?1:0;
+   }
+   const wallCells=new Uint8Array(grid*grid);
+   for(let gy=1;gy<grid-1;gy++)for(let gx=1;gx<grid-1;gx++){
+    const idx=gy*grid+gx,lum=luminance[idx];
+    if(!opaque[idx]||lum>72)continue;
+    let touchesFloor=false;
+    for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
+     if(!ox&&!oy)continue;
+     const n=(gy+oy)*grid+gx+ox;
+     if(opaque[n]&&luminance[n]>88&&luminance[n]<235)touchesFloor=true;
+    }
+    if(touchesFloor)wallCells[idx]=1;
+   }
+   const wallMaterial=new THREE.MeshStandardMaterial({color:0x657386,roughness:.92});
+   for(let gy=0;gy<grid;gy++){
+    let gx=0;
+    while(gx<grid){
+     if(!wallCells[gy*grid+gx]){gx++;continue;}
+     const start=gx;
+     while(gx<grid&&wallCells[gy*grid+gx])gx++;
+     const count=gx-start;
+     const wall=new THREE.Mesh(new THREE.BoxGeometry(count*cell,wallHeight,cell),wallMaterial);
+     wall.position.set(-10+(start+count/2)*cell,wallHeight/2,(gy+.5)*cell-10);
+     wall.castShadow=true;wall.receiveShadow=true;scene.add(wall);
+    }
+   }
+  }catch(wallBuildError){
+   console.warn("Minimap wall extraction unavailable; using map floor only.",wallBuildError);
+  }
   const borderMat=new THREE.MeshStandardMaterial({color:0x26394d,metalness:.2,roughness:.8});
   const border=new THREE.Mesh(new THREE.BoxGeometry(20.5,.18,20.5),borderMat);border.position.y=-.14;scene.add(border);
   const callouts=(mapData.callouts||[]).filter(c=>c.location&&c.regionName);
@@ -712,8 +760,8 @@ async function playScenario3DReplay(item,mapData){
    spec.name=agentName;
    const group=new THREE.Group();
    const teamMat=new THREE.MeshStandardMaterial({color:spec.color,roughness:.45,metalness:.12});
-   const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.62,5,10),teamMat);torso.position.y=.62;torso.castShadow=true;group.add(torso);
-   const head=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),new THREE.MeshStandardMaterial({color:0xe5c6ad,roughness:.75}));head.position.y=1.18;head.castShadow=true;group.add(head);
+   const torso=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,1.35,10),teamMat);torso.position.y=.68;torso.castShadow=true;group.add(torso);
+   const head=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),new THREE.MeshStandardMaterial({color:0xe5c6ad,roughness:.75}));head.position.y=1.48;head.castShadow=true;group.add(head);
    const ring=new THREE.Mesh(new THREE.TorusGeometry(.36,.035,8,32),new THREE.MeshBasicMaterial({color:spec.color}));ring.rotation.x=Math.PI/2;ring.position.y=.05;group.add(ring);
    if(agent?.displayIcon){new THREE.TextureLoader().load(agent.displayIcon,tex=>{if(done){tex.dispose();return;}tex.colorSpace=THREE.SRGBColorSpace;const face=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));face.position.set(0,1.48,0);face.scale.set(.62,.62,1);face.renderOrder=19;group.add(face);});}
    const portrait=replayLabelSprite(THREE,(spec.kind==="player"?spec.tag+" · ":"")+agentName,"#"+spec.color.toString(16).padStart(6,"0"));
