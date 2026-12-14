@@ -34,7 +34,7 @@
  
  <button data-page="coach"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 3v4m-4 5h.01M16 12h.01M9 16h6M2 12v3m20-3v3"/></svg><span class="nav-label">Antrenör</span></button>
  <button data-page="stats"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16v-7"/></svg><span class="nav-label">Performans</span></button>
- <button data-page="settings"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2z"/></svg><span class="nav-label">Ayarlar</span></button>
+ <button data-page="settings"><svg class="nav-icon settings-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2.8h4l.55 2.15a7.4 7.4 0 0 1 1.55.9l2.1-.65 2 3.46-1.55 1.5c.12.6.12 1.2 0 1.8l1.55 1.5-2 3.46-2.1-.65a7.4 7.4 0 0 1-1.55.9L14 19.3h-4l-.55-2.15a7.4 7.4 0 0 1-1.55-.9l-2.1.65-2-3.46 1.55-1.5a7.4 7.4 0 0 1 0-1.8L3.8 8.64l2-3.46 2.1.65a7.4 7.4 0 0 1 1.55-.9z"/><circle cx="12" cy="11.1" r="3.05"/></svg><span class="nav-label">Ayarlar</span></button>
  <button data-page="admin" id="adminNavButton" style="display:none"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="nav-label">Admin Panel</span></button>
 </nav>
 <main>
@@ -290,6 +290,10 @@
    <button class="theme-option phantom" data-theme-choice="phantom" onclick="setThemeMode('phantom')"><b>PHANTOM</b><span>Mor · Neon</span></button>
    <button class="theme-option matrix" data-theme-choice="matrix" onclick="setThemeMode('matrix')"><b>MATRIX</b><span>Yeşil · Terminal</span></button>
    <button class="theme-option ice" data-theme-choice="ice" onclick="setThemeMode('ice')"><b>ICE</b><span>Mavi · Cold</span></button>
+   <button class="theme-option sunset" data-theme-choice="sunset" onclick="setThemeMode('sunset')"><b>SUNSET</b><span>Amber · Dusk</span></button>
+   <button class="theme-option crimson" data-theme-choice="crimson" onclick="setThemeMode('crimson')"><b>CRIMSON</b><span>Dark red · Elite</span></button>
+   <button class="theme-option cyberpunk" data-theme-choice="cyberpunk" onclick="setThemeMode('cyberpunk')"><b>CYBERPUNK</b><span>Neon · Electric</span></button>
+   <button class="theme-option sakura" data-theme-choice="sakura" onclick="setThemeMode('sakura')"><b>SAKURA</b><span>Rose · Blossom</span></button>
   </div>
   <hr>
   <label class="checkline"><input type="checkbox" id="soundEnabled" checked> Sesleri etkinleştir</label>
