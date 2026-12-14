@@ -187,7 +187,7 @@ function refreshLineupsLanguage(){
  const search=document.getElementById("lineupSearch");
  if(search)search.placeholder=lineupText(search.dataset.trPlaceholder||"Bölge, ajan veya yetenek ara",search.dataset.enPlaceholder||"Search location, agent or ability");
  const sideButton=document.getElementById("lineupSideToggle");if(sideButton){const spans=sideButton.querySelectorAll(".lineup-switch-state");if(spans.length===2){spans[0].textContent=lineupText("SALDIRAN","ATTACKER");spans[1].textContent=lineupText("SAVUNAN","DEFENDER");}}
- renderLineupMapPicker();renderLineupAgentPicker();lineupSortDescription(document.getElementById("lineupSort")?.value||"recommended");renderLineups();
+ renderLineupMapPicker();renderLineupAgentPicker();lineupSortDescription(document.getElementById("lineupSort")?.value||"hard-easy");renderLineups();
 }
 document.addEventListener("DOMContentLoaded",()=>{
  const mapPicker=document.getElementById("lineupMapPicker"),agentPicker=document.getElementById("lineupAgentPicker");
@@ -226,9 +226,9 @@ document.addEventListener("DOMContentLoaded",()=>{
   renderLineupMapPicker();renderLineupAgentPicker();
   const side=document.getElementById("lineupSideToggle");if(side)side.setAttribute("aria-checked","false");
   const label=document.getElementById("lineupSideValue");if(label)label.textContent=lineupText("SALDIRI","ATTACKER");
-  const sort=document.getElementById("lineupSort");if(sort)sort.value="recommended";
+  const sort=document.getElementById("lineupSort");if(sort)sort.value="hard-easy";
   const search=document.getElementById("lineupSearch");if(search)search.value="";
-  lineupSortDescription("recommended");renderLineups();
+  lineupSortDescription("hard-easy");renderLineups();
  });
  document.getElementById("lineupNoticeClose")?.addEventListener("click",()=>{const n=document.getElementById("lineupMapNotice");if(n)n.hidden=true;});
  document.getElementById("lineupMapNotice")?.addEventListener("click",event=>{if(event.target.id==="lineupMapNotice")event.currentTarget.hidden=true;});
