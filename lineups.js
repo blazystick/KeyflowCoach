@@ -99,6 +99,7 @@ const LINEUP_MAP_ASSETS={
  Summit:""
 };
 
+const LINEUP_SOURCE_URLS={Ascent:"https://tricks.gg/lineups/ascent",Abyss:"https://tricks.gg/lineups/abyss",Bind:"https://tricks.gg/lineups/bind",Breeze:"https://tricks.gg/lineups/breeze",Corrode:"https://tricks.gg/lineups/corrode",Fracture:"https://tricks.gg/lineups/fracture",Haven:"https://tricks.gg/lineups/haven",Icebox:"https://tricks.gg/lineups/icebox",Lotus:"https://tricks.gg/lineups/lotus",Pearl:"https://tricks.gg/lineups/pearl",Split:"https://tricks.gg/lineups/split",Summit:"https://tricks.gg/lineups/summit",Sunset:"https://tricks.gg/lineups/sunset"};
 const LINEUP_MAP_BACKGROUNDS={
  Ascent:"https://media.valorant-api.com/maps/7eaecc1b-4337-bbf6-6ab9-04b8f06b3319/splash.png",
  Bind:"https://media.valorant-api.com/maps/2c9d57ec-4431-9c5e-2939-8f9ef6dd5cba/splash.png",
@@ -133,7 +134,7 @@ function renderLineupMapPicker(){
  const host=document.getElementById("lineupMapPicker");if(!host)return;
  const selected=lineupSelectedMap(),maps=lineupMaps(),visibleMaps=selected?[selected]:maps;
  host.innerHTML=visibleMaps.map((map,index)=>{
-  const active=map===selected,available=map==="Ascent",bg=LINEUP_MAP_BACKGROUNDS[map]||LINEUP_MAP_ASSETS[map]||"";
+  const active=map===selected,available=true,bg=LINEUP_MAP_BACKGROUNDS[map]||LINEUP_MAP_ASSETS[map]||"";
   return '<button type="button" class="lineup-map-tile'+(active?' is-selected':'')+(available?'':' is-locked')+'" data-map="'+lineupEscape(map)+'" data-available="'+available+'" style="--map-art:url(&quot;'+bg+'&quot;)" aria-pressed="'+active+'" aria-disabled="'+(!available)+'"><span class="lineup-map-bracket bracket-tl"></span><span class="lineup-map-bracket bracket-tr"></span><span class="lineup-map-bracket bracket-bl"></span><span class="lineup-map-bracket bracket-br"></span><img src="'+(LINEUP_MAP_ASSETS[map]||"")+'" alt="" loading="lazy"><span class="lineup-map-title">'+lineupEscape(map)+'</span><span class="lineup-map-underline"></span>'+(available?'':'<span class="lineup-map-lock">×</span>')+'</button>';
  }).join("");
 }
@@ -169,7 +170,7 @@ function renderLineups(){
  else if(sort==="target")list.sort((a,b)=>(lineupIsTR()?a.toTr:a.toEn).localeCompare(lineupIsTR()?b.toTr:b.toEn));
  const total=document.getElementById("lineupTotal"),maps=document.getElementById("lineupMapCount"),agents=document.getElementById("lineupAgentCount"),count=document.getElementById("lineupResultCount");
  if(total)total.textContent=LINEUP_DATA.length;
- if(maps)maps.textContent=lineupMaps().length;
+ if(maps)maps.textContent=new Set(LINEUP_DATA.map(x=>x.map)).size;
  if(agents)agents.textContent=new Set(LINEUP_DATA.map(x=>x.agent)).size;
  if(count)count.textContent=lineupText(list.length+" sonuç",list.length+" results");
  if(!list.length){grid.innerHTML='<div class="lineup-empty"><strong>'+lineupText("Bu seçimlerle lineup bulunamadı.","No lineups match these selections.")+'</strong><span>'+lineupText("Harita, ajan, taraf veya arama ifadesini değiştir.","Try another map, agent, side or search term.")+'</span></div>';return}
