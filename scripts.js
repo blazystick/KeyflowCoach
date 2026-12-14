@@ -673,6 +673,16 @@ async function playScenario3DReplay(item,mapData){
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1420);scene.fog=new THREE.Fog(0x0b1420,24,48);
   const camera=new THREE.PerspectiveCamera(78,canvas.clientWidth/canvas.clientHeight,.05,120);
   camera.position.set(0,1.62,0);camera.lookAt(0,1.62,-8);
+  const replayWeapon=new THREE.Group();
+  const gunDark=new THREE.MeshStandardMaterial({color:0x171e29,metalness:.72,roughness:.32});
+  const gunMetal=new THREE.MeshStandardMaterial({color:0x687b8d,metalness:.82,roughness:.28});
+  const gunBody=new THREE.Mesh(new THREE.BoxGeometry(.2,.16,.52),gunDark);replayWeapon.add(gunBody);
+  const gunBarrel=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.4,12),gunMetal);gunBarrel.rotation.x=Math.PI/2;gunBarrel.position.set(0,.02,-.39);replayWeapon.add(gunBarrel);
+  const gunTop=new THREE.Mesh(new THREE.BoxGeometry(.13,.05,.28),gunMetal);gunTop.position.set(0,.12,-.16);replayWeapon.add(gunTop);
+  const gunGrip=new THREE.Mesh(new THREE.BoxGeometry(.13,.27,.17),gunDark);gunGrip.position.set(0,-.18,.08);gunGrip.rotation.x=-.18;replayWeapon.add(gunGrip);
+  replayWeapon.position.set(.34,-.3,-.68);camera.add(replayWeapon);scene.add(camera);
+  const replayFlash=new THREE.Mesh(new THREE.SphereGeometry(.085,12,8),new THREE.MeshBasicMaterial({color:0xffd98a}));
+  replayFlash.position.set(0,.02,-.68);replayFlash.visible=false;replayWeapon.add(replayFlash);
   scene.add(new THREE.HemisphereLight(0xdceeff,0x182333,2.2));
   const keyLight=new THREE.DirectionalLight(0xffffff,2.1);keyLight.position.set(-8,16,7);keyLight.castShadow=true;scene.add(keyLight);
   const mapImage="https://raw.githubusercontent.com/Shafin-A/ValoMapper/main/valo-mapper/public/maps/minimaps/"+String(mapData.displayName||item.map).toLowerCase()+".webp";
@@ -801,6 +811,8 @@ async function playScenario3DReplay(item,mapData){
     u.group.position.y=Math.abs(Math.sin(elapsed*3+u.phase))*.045;
     u.group.rotation.y=Math.atan2(u.target.x-u.start.x,u.target.z-u.start.z);
    });
+   replayWeapon.position.y=-.3+Math.sin(elapsed*2.6)*.012;
+   replayFlash.visible=elapsed>3.25&&elapsed<3.42;
    if(playerUnit){
     const tps=Math.min(1,Math.max(0,(elapsed-.2)/6.8));
     const eyeX=THREE.MathUtils.lerp(playerUnit.start.x,playerUnit.target.x,tps);
