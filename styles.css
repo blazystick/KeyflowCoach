@@ -804,3 +804,14 @@ nav#nav button .nav-icon{position:relative;z-index:1}
 @keyframes lineupPanelIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:900px){.lineup-layout{grid-template-columns:1fr}.lineup-sidebar{position:relative;top:auto;max-height:none}.lineup-sidebar .lineup-map-picker{grid-template-columns:repeat(3,minmax(0,1fr))}.lineup-sidebar .lineup-agent-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.lineup-sidebar .lineup-agent-choice{margin:0}}
 @media(max-width:560px){.lineup-sidebar .lineup-map-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.lineup-sidebar{padding:11px}}
+
+/* Lineup side switch: keep the sliding pill inside its track */
+.lineup-switch{box-sizing:border-box;overflow:hidden;isolation:isolate;padding:4px;gap:0}
+.lineup-switch-knob{box-sizing:border-box;left:4px;top:4px;width:calc(50% - 8px);height:34px;border-radius:999px;transform:translateX(0);max-width:calc(100% - 8px)}
+.lineup-switch[aria-checked="true"] .lineup-switch-knob{transform:translateX(calc(100% + 8px))}
+.lineup-switch-state{min-width:0;flex:1 1 50%;font-size:10px;line-height:1;letter-spacing:.015em}
+.lineup-switch[aria-checked="false"] .lineup-switch-state:first-child,.lineup-switch[aria-checked="true"] .lineup-switch-state:last-child{color:#fff;text-shadow:0 1px 3px #000}
+.lineup-sort-control select{color-scheme:dark;background-color:#10243a;color:#f5f8ff;border-color:#52708e}
+.lineup-sort-control select option{background-color:#10243a!important;color:#f5f8ff!important}
+.lineup-sort-control select option:checked{background-color:#17617a!important;color:#fff!important}
+.lineup-sort-control select:focus{outline:2px solid #42c8e8;outline-offset:2px}
