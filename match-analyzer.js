@@ -86,7 +86,7 @@
   await seekTo(Math.min(originalTime,Math.max(0,duration-.05)));return frames;
  }
  function comparePixels(a,b,width,height,yStart=0){const start=yStart*width*4;let diff=0,step=12;for(let i=start;i<a.data.length;i+=step)diff+=Math.abs(a.data[i]-b.data[i])+Math.abs(a.data[i+1]-b.data[i+1])+Math.abs(a.data[i+2]-b.data[i+2]);const sampled=Math.ceil((a.data.length-start)/step);return sampled?diff/(sampled*3*255):0}
- async function captureAudioEvidence(file,duration){
+ async function captureAudioEvidence(file,duration,originalTime){
   let audioContext;
   try{
    const AudioCtx=window.AudioContext||window.webkitAudioContext;
@@ -124,7 +124,43 @@
    let binary="";const bytes=new Uint8Array(wav);
    for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
    return {data:btoa(binary),mimeType:"audio/wav",segments,sampleRate:rate};
-  }catch(error){console.warn("Match audio extraction unavailable:",error);return null}
+  }catch(error){
+   console.warn("Direct audio decoding unavailable; trying browser audio capture:",error);
+   try{
+    if(!video.captureStream||!window.MediaRecorder)throw error;
+    const captured=video.captureStream(),tracks=captured.getAudioTracks();
+    if(!tracks.length)throw new Error("No audio track found in this video");
+    const mime=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":MediaRecorder.isTypeSupported("audio/ogg;codecs=opus")?"audio/ogg;codecs=opus":"";
+    if(!mime)throw new Error("Browser audio recording format unsupported");
+    const audioStream=new MediaStream(tracks),recorder=new MediaRecorder(audioStream,{mimeType:mime}),chunks=[];
+    recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+    const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=e=>reject(e.error||new Error("Audio capture failed"))});
+    const oldRate=video.playbackRate,oldVolume=video.volume,oldMuted=video.muted;
+    const count=Math.min(10,Math.max(1,Math.ceil(duration/18))),windowSeconds=Math.min(1.6,Math.max(.5,duration));
+    const segments=[];
+    try{
+     video.muted=false;video.volume=1;video.playbackRate=1;recorder.start(250);
+     for(let n=0;n<count;n++){
+      const start=duration<=windowSeconds?0:(count===1?0:n*(duration-windowSeconds)/(count-1));
+      await seekTo(start);await video.play();
+      await new Promise(resolve=>setTimeout(resolve,windowSeconds*1000));
+      video.pause();segments.push({index:n+1,start:Number(start.toFixed(2)),end:Number(Math.min(duration,start+windowSeconds).toFixed(2))});
+      await new Promise(resolve=>setTimeout(resolve,120));
+     }
+     recorder.stop();await stopped;
+    }finally{
+     if(recorder.state!=="inactive")recorder.stop();
+     video.pause();video.playbackRate=oldRate;video.volume=oldVolume;video.muted=oldMuted;
+     try{await seekTo(Math.min(originalTime,Math.max(0,duration-.05)))}catch{}
+     captured.getTracks().forEach(track=>track.stop());
+    }
+    const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
+    if(!blob.size)throw new Error("No audio samples were captured");
+    const bytes=new Uint8Array(await blob.arrayBuffer());let binary="";
+    for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
+    return {data:btoa(binary),mimeType:blob.type.split(";")[0],segments,sampleRate:null};
+   }catch(fallbackError){console.warn("Browser audio capture unavailable:",fallbackError);return null}
+  }
   finally{try{await audioContext?.close()}catch{}}
  }
  async function scanVideo(){
@@ -132,7 +168,7 @@
   const button=$("analyzeMatchButton"),duration=video.duration,originalTime=video.currentTime;button.disabled=true;$("clearMatchVideo").disabled=true;video.pause();$("matchReport").hidden=true;hideNotice();
   try{
    setProgress(5,tr("Video ve ses örnekleri hazırlanıyor…","Preparing video and audio samples…"));
-   const [visionFrames,audioEvidence]=await Promise.all([captureVisionFrames(duration,originalTime),captureAudioEvidence(selectedFile,duration)]);
+   const visionFrames=await captureVisionFrames(duration,originalTime);\n   const audioEvidence=await captureAudioEvidence(selectedFile,duration,originalTime);
    const report={duration,step:duration/visionFrames.length,frames:visionFrames.length,transitions:[],motionPeaks:[],activity:[],aiMoments:[],filename:selectedFile.name,visualSamples:visionFrames.length};
    lastReport=report;window.matchAnalyzerReport=report;renderReport(report);setProgress(100,tr("Gemini maçını inceliyor…","Gemini is reviewing your match…"));
    if(window.matchCoachOnAnalysis)await window.matchCoachOnAnalysis(report,visionFrames,audioEvidence);video.currentTime=originalTime;
