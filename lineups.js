@@ -22,16 +22,37 @@ const LINEUP_ABILITY_ASSETS={
 };
 const LINEUP_MAP_ASSETS={
  Ascent:"https://media.valorant-api.com/maps/7eaecc1b-4337-bbf6-6ab9-04b8f06b3319/displayicon.png",
- Bind:"https://media.valorant-api.com/maps/2c9d57ec-4431-9c5e-2939-8f9ef6dd5cba/displayicon.png"
+ Bind:"https://media.valorant-api.com/maps/2c9d57ec-4431-9c5e-2939-8f9ef6dd5cba/displayicon.png",
+ Haven:"https://media.valorant-api.com/maps/2bee0dc9-4ffe-519b-1cbd-7fbe763a6047/displayicon.png",
+ Split:"https://media.valorant-api.com/maps/d960549e-485c-e861-8d71-aa9d1aed12a2/displayicon.png",
+ Icebox:"https://media.valorant-api.com/maps/e2ad5c54-4114-a870-9641-8ea21279579a/displayicon.png",
+ Breeze:"https://media.valorant-api.com/maps/6add3f4f-4eb4-4f36-9a16-7a1ab1f4b1e2/displayicon.png",
+ Fracture:"https://media.valorant-api.com/maps/b529448b-4d60-346e-e89e-00a4c527a405/displayicon.png",
+ Pearl:"https://media.valorant-api.com/maps/fd267378-4d1d-484f-ff52-77821ed10dc2/displayicon.png",
+ Lotus:"https://media.valorant-api.com/maps/2fe4ed3a-450a-948b-6d6b-e89c9e0d4dba/displayicon.png",
+ Sunset:"https://media.valorant-api.com/maps/92584fbe-486a-b1b2-9faa-39b0f486b498/displayicon.png",
+ Abyss:"https://media.valorant-api.com/maps/224b0a95-48b9-f703-1bd8-67aca101a61f/displayicon.png",
+ Corrode:"https://media.valorant-api.com/maps/08e5a48b-4c9e-5f83-8f7b-8f8e4f9f6e6b/displayicon.png"
 };
 
 const LINEUP_MAP_BACKGROUNDS={
- Ascent:"https://media.valorant-api.com/maps/7eaecc1b-4337-bbf6-6ab9-04b8f06b3319/splash.png"
+ Ascent:"https://media.valorant-api.com/maps/7eaecc1b-4337-bbf6-6ab9-04b8f06b3319/splash.png",
+ Bind:"https://media.valorant-api.com/maps/2c9d57ec-4431-9c5e-2939-8f9ef6dd5cba/splash.png",
+ Haven:"https://media.valorant-api.com/maps/2bee0dc9-4ffe-519b-1cbd-7fbe763a6047/splash.png",
+ Split:"https://media.valorant-api.com/maps/d960549e-485c-e861-8d71-aa9d1aed12a2/splash.png",
+ Icebox:"https://media.valorant-api.com/maps/e2ad5c54-4114-a870-9641-8ea21279579a/splash.png",
+ Breeze:"https://media.valorant-api.com/maps/6add3f4f-4eb4-4f36-9a16-7a1ab1f4b1e2/splash.png",
+ Fracture:"https://media.valorant-api.com/maps/b529448b-4d60-346e-e89e-00a4c527a405/splash.png",
+ Pearl:"https://media.valorant-api.com/maps/fd267378-4d1d-484f-ff52-77821ed10dc2/splash.png",
+ Lotus:"https://media.valorant-api.com/maps/2fe4ed3a-450a-948b-6d6b-e89c9e0d4dba/splash.png",
+ Sunset:"https://media.valorant-api.com/maps/92584fbe-486a-b1b2-9faa-39b0f486b498/splash.png",
+ Abyss:"https://media.valorant-api.com/maps/224b0a95-48b9-f703-1bd8-67aca101a61f/splash.png",
+ Corrode:"https://media.valorant-api.com/maps/08e5a48b-4c9e-5f83-8f7b-8f8e4f9f6e6b/splash.png"
 };
 function lineupIsTR(){return typeof lang!=="undefined"&&lang==="tr"}
 function lineupText(tr,en){return lineupIsTR()?tr:en}
 function lineupEscape(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
-function lineupMaps(){return [...new Set(LINEUP_DATA.map(x=>x.map))]}
+function lineupMaps(){return Object.keys(LINEUP_MAP_ASSETS)}
 function lineupAgents(map){return [...new Set(LINEUP_DATA.filter(x=>!map||x.map===map).map(x=>x.agent))].sort((a,b)=>a.localeCompare(b))}
 function lineupRouteLabel(x){return {from:lineupIsTR()?x.fromTr:x.fromEn,to:lineupIsTR()?x.toTr:x.toEn}}
 function lineupDifficultyLabel(level){return ({Easy:lineupText("Kolay","Easy"),Medium:lineupText("Orta","Medium"),Hard:lineupText("Zor","Hard"),Pro:"Pro"})[level]||level}
@@ -41,10 +62,10 @@ function lineupSelectedAgent(){return document.getElementById("lineupAgentPicker
 function lineupSide(){return document.getElementById("lineupSideToggle")?.getAttribute("aria-checked")==="true"?"Defense":"Attack"}
 function renderLineupMapPicker(){
  const host=document.getElementById("lineupMapPicker");if(!host)return;
- const selected=lineupSelectedMap(),maps=lineupMaps(),visibleMaps=selected?[selected]:maps;
+ const selected=lineupSelectedMap(),maps=lineupMaps(),visibleMaps=selected?[selected,...maps.filter(x=>x!==selected)]:maps;
  host.innerHTML=visibleMaps.map((map,index)=>{
-  const active=map===selected,bg=LINEUP_MAP_BACKGROUNDS[map]||LINEUP_MAP_ASSETS[map]||"";
-  return '<button type="button" class="lineup-map-tile'+(active?' is-selected':'')+'" data-map="'+lineupEscape(map)+'" style="--map-art:url(&quot;'+bg+'&quot;)" aria-pressed="'+active+'"><span class="lineup-map-bracket bracket-tl"></span><span class="lineup-map-bracket bracket-tr"></span><span class="lineup-map-bracket bracket-bl"></span><span class="lineup-map-bracket bracket-br"></span><img src="'+(LINEUP_MAP_ASSETS[map]||"")+'" alt="" loading="lazy"><span class="lineup-map-title">'+lineupEscape(map)+'</span><span class="lineup-map-underline"></span></button>';
+  const active=map===selected,available=map==="Ascent",bg=LINEUP_MAP_BACKGROUNDS[map]||LINEUP_MAP_ASSETS[map]||"";
+  return '<button type="button" class="lineup-map-tile'+(active?' is-selected':'')+(available?'':' is-locked')+'" data-map="'+lineupEscape(map)+'" data-available="'+available+'" style="--map-art:url(&quot;'+bg+'&quot;)" aria-pressed="'+active+'" aria-disabled="'+(!available)+'"><span class="lineup-map-bracket bracket-tl"></span><span class="lineup-map-bracket bracket-tr"></span><span class="lineup-map-bracket bracket-bl"></span><span class="lineup-map-bracket bracket-br"></span><img src="'+(LINEUP_MAP_ASSETS[map]||"")+'" alt="" loading="lazy"><span class="lineup-map-title">'+lineupEscape(map)+'</span><span class="lineup-map-underline"></span>'+(available?'':'<span class="lineup-map-lock">×</span>')+'</button>';
  }).join("");
 }
 function renderLineupAgentPicker(){
@@ -93,14 +114,14 @@ function renderLineups(){
 function refreshLineupsLanguage(){
  const page=document.getElementById("lineups");if(!page)return;
  const search=document.getElementById("lineupSearch");
- if(search)search.placeholder=lineupText("Örn. B Main, A Site, spike kurma","e.g. B Main, A Site, post-plant");
+ if(search)search.placeholder=lineupText(search.dataset.trPlaceholder||"Bölge, ajan veya yetenek ara",search.dataset.enPlaceholder||"Search location, agent or ability");
  renderLineupMapPicker();renderLineupAgentPicker();lineupSortDescription(document.getElementById("lineupSort")?.value||"recommended");renderLineups();
 }
 document.addEventListener("DOMContentLoaded",()=>{
  const mapPicker=document.getElementById("lineupMapPicker"),agentPicker=document.getElementById("lineupAgentPicker");
  renderLineupMapPicker();renderLineupAgentPicker();
  mapPicker?.addEventListener("click",event=>{
-  const tile=event.target.closest("[data-map]");if(!tile)return;
+  const tile=event.target.closest("[data-map]");if(!tile)return;if(tile.dataset.available!=="true"){const n=document.getElementById("lineupMapNotice");if(n)n.hidden=false;return;}
   const host=document.getElementById("lineupMapPicker"),agentHost=document.getElementById("lineupAgentPicker");
   const next=tile.dataset.map,current=host.dataset.selectedMap||"";
   host.dataset.selectedMap=current===next?"":next;
@@ -137,6 +158,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   const search=document.getElementById("lineupSearch");if(search)search.value="";
   lineupSortDescription("recommended");renderLineups();
  });
+ document.getElementById("lineupNoticeClose")?.addEventListener("click",()=>{const n=document.getElementById("lineupMapNotice");if(n)n.hidden=true;});
+ document.getElementById("lineupMapNotice")?.addEventListener("click",event=>{if(event.target.id==="lineupMapNotice")event.currentTarget.hidden=true;});
  document.getElementById("lineupGrid")?.addEventListener("click",event=>{
   const button=event.target.closest(".lineup-video-poster");if(!button)return;
   const wrap=button.closest(".lineup-video-wrap"),id=wrap?.dataset.videoId;if(!id)return;
