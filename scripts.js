@@ -68,6 +68,32 @@ function toggleAuthMode(){
  $("authToggle").textContent=authMode==="login"?"Hesap oluştur":"Giriş ekranına dön";
  $("authPassword").value="";$("authMessage").textContent="";
 }
+let announcementsLoaded=false;
+function renderAnnouncement(announcement){
+ const host=$("siteAnnouncement");if(!host)return;if(!announcement){host.hidden=true;host.innerHTML="";return}
+ let dismissed=[];try{dismissed=JSON.parse(localStorage.getItem("keyflow_dismissed_announcements")||"[]")}catch(_){}
+ if(dismissed.includes(announcement.id)){host.hidden=true;return}
+ const title=escapeAdminText(announcement.title),message=escapeAdminText(announcement.message),kind=["info","success","warning","update"].includes(announcement.type)?announcement.type:"info";
+ host.className="site-announcement announcement-"+kind;host.innerHTML='<div class="announcement-mark">✦</div><div class="announcement-copy"><strong>'+title+'</strong><p>'+message+'</p></div><button class="announcement-dismiss" aria-label="Dismiss">×</button>';host.hidden=false;
+ host.querySelector(".announcement-dismiss").addEventListener("click",()=>{let list=[];try{list=JSON.parse(localStorage.getItem("keyflow_dismissed_announcements")||"[]")}catch(_){}list.push(announcement.id);localStorage.setItem("keyflow_dismissed_announcements",JSON.stringify(list.slice(-100)));host.hidden=true});
+}
+async function loadSiteAnnouncements(){try{const result=await adminUsersRequest("announcements-list");announcementsLoaded=true;renderAnnouncement(result.announcements?.[0]||null)}catch(err){console.warn("Announcements unavailable:",err.message)}}
+async function renderAdminAnnouncements(){
+ const root=$("adminAnnouncementList");if(!root)return;root.textContent=lang==="tr"?"Duyurular yükleniyor...":"Loading announcements...";
+ try{const result=await adminUsersRequest("announcements-admin-list");
+  if(!result.announcements?.length){root.textContent=lang==="tr"?"Henüz duyuru yok.":"No announcements yet.";return}
+  root.innerHTML=result.announcements.map(a=>'<article class="admin-announcement-row"><div><strong>'+escapeAdminText(a.title)+'</strong><p>'+escapeAdminText(a.message)+'</p><small>'+new Date(a.created_at).toLocaleString(lang==="tr"?"tr-TR":"en-US")+(a.expires_at?" · "+(lang==="tr"?"Bitiş: ":"Expires: ")+new Date(a.expires_at).toLocaleString(lang==="tr"?"tr-TR":"en-US"):" · "+(lang==="tr"?"Süresiz":"No expiry"))+'</small></div><button class="danger" data-announcement-delete="'+escapeAdminText(a.id)+'">'+(lang==="tr"?"Sil":"Delete")+'</button></article>').join("");
+ }catch(err){root.textContent=(lang==="tr"?"Duyurular yüklenemedi: ":"Could not load announcements: ")+err.message}
+}
+async function createAdminAnnouncement(){
+ const title=$("adminAnnouncementTitle").value.trim(),message=$("adminAnnouncementMessage").value.trim(),type=$("adminAnnouncementType").value,days=Number($("adminAnnouncementDuration").value);
+ if(!title||!message){toast(lang==="tr"?"Başlık ve mesaj gerekli.":"Title and message are required.");return}
+ try{await adminUsersRequest("announcement-create",{title,message,type,durationDays:days});$("adminAnnouncementTitle").value="";$("adminAnnouncementMessage").value="";toast(lang==="tr"?"Duyuru yayınlandı.":"Announcement published.");await renderAdminAnnouncements();await loadSiteAnnouncements()}catch(err){toast(err.message)}
+}
+async function deleteAdminAnnouncement(id){
+ if(!confirm(lang==="tr"?"Bu duyuruyu silmek istediğine emin misin?":"Delete this announcement?"))return;
+ try{await adminUsersRequest("announcement-delete",{announcementId:id});toast(lang==="tr"?"Duyuru silindi.":"Announcement deleted.");await renderAdminAnnouncements();await loadSiteAnnouncements()}catch(err){toast(err.message)}
+}
 async function loadUserData(username){
  currentUser=(await supabaseClient.auth.getUser()).data.user;
  if(!currentUser)throw new Error("Oturum bulunamadı. Lütfen tekrar giriş yap.");
@@ -83,7 +109,7 @@ async function loadUserData(username){
  data={...defaults(),...remoteData,settings:{...defaults().settings,...(remoteData.settings||{})}};
  data.keyErrors={...defaults().keyErrors,...(data.keyErrors||{})};
  localStorage.setItem(STORE,JSON.stringify(data));
- $("authGate").style.display="none";loadSettings();renderAll();refreshCoach();refreshAimProfiles();updateAimLabels();
+ $("authGate").style.display="none";loadSettings();renderAll();refreshCoach();refreshAimProfiles();updateAimLabels();loadSiteAnnouncements();
 }
 const BROWSER_ACCOUNTS_KEY="keyflow_browser_accounts_v1";
 function getBrowserAccountHistory(){
@@ -242,7 +268,9 @@ async function renderAdminUsers(force=false){
  const root=$("adminUsers");
  if(!adminUsersEventsBound){
   adminUsersEventsBound=true;
+  $("adminAnnouncementCreate")?.addEventListener("click",createAdminAnnouncement);
   $("adminContent").addEventListener("click",async e=>{
+   const announcementDelete=e.target.closest("[data-announcement-delete]");if(announcementDelete){await deleteAdminAnnouncement(announcementDelete.dataset.announcementDelete);return}
    const button=e.target.closest("[data-admin-action],[data-admin-global-action],[data-ban-duration]");if(!button)return;
    if(button.dataset.adminAction){const id=button.dataset.userId;if(button.dataset.adminAction==="ban")openBanModal(id);else await runAdminUserAction(button.dataset.adminAction,id);return}
    if(button.dataset.adminGlobalAction){await applyAdminProgress(button.dataset.adminGlobalAction);return}
