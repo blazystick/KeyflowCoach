@@ -13842,6 +13842,11 @@ const LINEUP_DATA = [
  }
 ];
 
+// Runtime artwork registries used by the lineup map, agent and ability pickers.
+const LINEUP_MAP_BACKGROUNDS = Object.create(null);
+const LINEUP_MAP_ASSETS = Object.create(null);
+const LINEUP_ASSETS = Object.create(null);
+const LINEUP_ABILITY_ASSETS = Object.create(null);
 function lineupIsTR(){return typeof lang!=="undefined"&&lang==="tr"}
 function lineupText(tr,en){return lineupIsTR()?tr:en}
 function lineupEscape(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
