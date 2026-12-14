@@ -108,7 +108,7 @@
    else if(full>.26)motionPeaks.push({time:times[i],full,hud});
   }
   const report={duration,step,frames:frames.length,transitions,motionPeaks,filename:selectedFile.name};
-  lastReport=report;window.matchAnalyzerReport=report;renderReport(report);
+  lastReport=report;window.matchAnalyzerReport=report;renderReport(report);if(window.matchCoachOnAnalysis)window.matchCoachOnAnalysis(report);
   video.currentTime=originalTime;
   button.disabled=false;$id("clearMatchVideo").disabled=false;
   setProgress(100,trMode()?"Tarama tamamlandı. Video cihazından çıkmadı.":"Scan complete. Your video stayed on this device.");
