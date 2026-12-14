@@ -221,10 +221,10 @@
   <div class="analyzer-video-wrap" id="analyzerPlayer">
    <video id="matchVideoPreview" playsinline preload="metadata"></video>
    <div class="analyzer-player-ui">
-    <div class="analyzer-activity-wrap"><div class="analyzer-activity-label" data-tr="GEMINI ÇATIŞMA YOĞUNLUĞU" data-en="GEMINI COMBAT INTENSITY">ÇATIŞMA / HAREKET YOĞUNLUĞU TAHMİNİ</div><canvas id="analyzerActivity" height="54"></canvas><div id="analyzerActivityTip" class="analyzer-activity-tip"></div></div>
+    <div class="analyzer-activity-wrap"><div class="analyzer-activity-label" data-tr="GEMINI OYUN İNCELEME YOĞUNLUĞU" data-en="GEMINI GAMEPLAY REVIEW">OYUN İNCELEME YOĞUNLUĞU</div><canvas id="analyzerActivity" height="54"></canvas><div id="analyzerActivityTip" class="analyzer-activity-tip"></div></div>
     <div class="analyzer-timeline" id="analyzerTimeline"><div class="analyzer-timeline-track"></div><div id="analyzerMarkers" class="analyzer-markers"></div><input id="analyzerSeek" type="range" min="0" max="1000" value="0" aria-label="Video timeline"></div>
     <div class="analyzer-player-controls">
-     <div class="analyzer-control-group"><button type="button" id="analyzerPlay" aria-label="Play or pause">▶</button><button type="button" id="analyzerBack" aria-label="Back 10 seconds">↶ 10</button><button type="button" id="analyzerForward" aria-label="Forward 10 seconds">10 ↷</button><span id="analyzerClock">00:00 / 00:00</span></div>
+     <div class="analyzer-control-group"><button type="button" id="analyzerPlay" aria-label="Play or pause">▶</button><button type="button" id="analyzerBack" aria-label="Back 10 seconds">↶ 10</button><button type="button" id="analyzerForward" aria-label="Forward 10 seconds">10 ↷</button><span id="analyzerClock">00:00:00 / 00:00:00</span></div>
      <div class="analyzer-control-group"><label class="analyzer-volume">🔊 <input id="analyzerVolume" type="range" min="0" max="1" step="0.05" value="1"></label><select id="analyzerSpeed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><button type="button" id="analyzerAddMarker" data-tr="+ İşaret ekle" data-en="+ Add marker">+ İşaret ekle</button><button type="button" id="analyzerFullscreen" aria-label="Fullscreen">⛶</button></div>
     </div>
     <div class="analyzer-marker-help" data-tr="İşaretleri sürükleyerek taşı. Üzerine çift tıklayarak adını değiştir." data-en="Drag markers to move them. Double-click a marker to rename it.">İşaretleri sürükleyerek taşı. Üzerine çift tıklayarak adını değiştir.</div>
@@ -237,7 +237,7 @@
   <div class="analyzer-report-head"><div><span class="small" data-tr="MAÇ İNCELEME RAPORU" data-en="MATCH REVIEW REPORT">MATCH REVIEW REPORT</span><h2 data-tr="Gelişim özeti" data-en="Improvement summary">Improvement summary</h2></div><span class="analyzer-local-badge" data-tr="Yerel analiz" data-en="Local analysis">Local analysis</span></div>
   <div id="analyzerSummary" class="analyzer-summary"></div>
   <div class="analyzer-duration-row"><span data-tr="İncelenen süre" data-en="Reviewed duration">İncelenen süre</span><b id="analyzerDuration">—</b></div>
-  <h3 data-tr="Kontrol edilebilecek görüntü ve hareket anları" data-en="Visual and motion moments to review">Kontrol edilebilecek sahne değişimleri</h3>
+  <h3 data-tr="İncelenmesi gereken oyun anları" data-en="Gameplay moments to review">Kontrol edilebilecek sahne değişimleri</h3>
   <div id="analyzerPovList" class="analyzer-event-list"></div>
   <h3 data-tr="Bir sonraki maçta uygula" data-en="Apply these in your next match">Apply these in your next match</h3>
   <div id="analyzerDrills" class="analyzer-drills"></div>
@@ -320,7 +320,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="scripts.js?v=20261214-ai-coach-v5"></script>
 <script src="lineups.js?v=20261214-haven-lineups-v24"></script>
-<script src="match-analyzer.js?v=20261214-ai-timeline-v2"></script>
-<script src="match-coach.js?v=20261214-ai-timeline-v1"></script>
+<script src="match-analyzer.js?v=20261214-full-gameplay-v3"></script>
+<script src="match-coach.js?v=20261214-full-gameplay-v3"></script>
 </body>
 </html>
