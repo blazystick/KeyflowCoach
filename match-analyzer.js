@@ -64,7 +64,9 @@
   $("matchReport").hidden=false;
   $("analyzerSummary").textContent=tr("Video çözümlendi ve "+report.visualSamples+" zaman damgalı görüntü Gemini'ye gönderildi. Ayrıntılı oyun değerlendirmesi koç sohbetinde otomatik hazırlanıyor.","Video decoded and "+report.visualSamples+" timestamped images were sent to Gemini. Your detailed gameplay review is being generated in the coach chat.");
   $("analyzerDuration").textContent=fmtTime(report.duration);
-  $("analyzerPovList").innerHTML=report.transitions.length?report.transitions.slice(0,8).map(e=>'<div class="analyzer-event"><span><b>'+fmtTime(e.time)+'</b> · '+tr("Olası sahne/HUD değişimi","Possible scene/HUD change")+'</span><button type="button" data-jump="'+e.time+'">'+tr("İzle","Review")+'</button></div>').join(""):'<div class="small">'+tr("Belirgin sahne değişimi adayı bulunmadı.","No clear scene-change candidates found.")+'</div>';
+  const reviewMoments=[...report.transitions.map(e=>({...e,kind:"scene"})),...report.motionPeaks.map(e=>({...e,kind:"motion"}))]
+   .sort((a,b)=>b.full-a.full).slice(0,8).sort((a,b)=>a.time-b.time);
+  $("analyzerPovList").innerHTML=reviewMoments.length?reviewMoments.map(e=>'<div class="analyzer-event"><span><b>'+fmtTime(e.time)+'</b> · '+(e.kind==="scene"?tr("Olası görüntü/HUD değişimi","Possible visual/HUD change"):tr("Kamera hareketi adayı","Possible camera-motion moment"))+'</span><button type="button" data-jump="'+e.time+'">'+tr("İzle","Review")+'</button></div>').join(""):'<div class="small">'+tr("Basit görüntü karşılaştırması belirgin bir değişim yakalayamadı. Bu, videoda çatışma veya round geçişi olmadığı anlamına gelmez; Gemini yine seçilen görüntüleri analiz eder.","The basic pixel comparison did not detect a strong change. This does not mean the video has no fights or round transitions; Gemini still analyzes the sampled frames.")+'</div>';
   $("analyzerPovList").querySelectorAll("[data-jump]").forEach(btn=>btn.addEventListener("click",()=>{video.currentTime=Number(btn.dataset.jump);video.play().catch(()=>{})}));
  }
  $("analyzeMatchButton").addEventListener("click",scanVideo);
