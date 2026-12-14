@@ -232,11 +232,18 @@ async function renderAdminUsers(force=false){
    const action=button.dataset.adminAction,id=button.dataset.userId;
    const user=adminUsersCache.find(x=>x.id===id);
    if(!user)return;
-   if(action==="delete"&&!confirm('"'+user.username+'" hesabını kalıcı olarak silmek istiyor musun?'))return;
+   if(action==="delete"&&!confirm((lang==="tr"?"'"+user.username+"' hesabını kalıcı olarak silmek istiyor musun?":"Permanently delete '"+user.username+"'?")))return;
+   let extra={userId:id,duration:button.dataset.duration};
+   if(action==="set-xp"||action==="set-level"){
+    const field=root.querySelector(action==="set-xp"?'[data-xp-input="'+id+'"]':'[data-level-input="'+id+'"]');
+    const value=Number(field?.value);
+    if(!Number.isInteger(value)||value<(action==="set-xp"?0:1)){toast(lang==="tr"?"Geçerli bir tam sayı gir.":"Enter a valid whole number.");return}
+    extra[action==="set-xp"?"xp":"level"]=value;
+   }
    button.disabled=true;
    try{
-    await adminUsersRequest(action,{userId:id,duration:button.dataset.duration});
-    toast(action==="delete"?"User deleted.":action==="ban"?"User banned.":"Ban removed.");
+    const result=await adminUsersRequest(action,extra);
+    toast(action==="set-xp"||action==="set-level"?(lang==="tr"?"Güncellendi: ":"Updated: ")+result.xp+" XP · Level "+result.level:action==="delete"?"User deleted.":action==="ban"?"User banned.":"Ban removed.");
     await renderAdminUsers(true);
    }catch(err){toast(err.message);button.disabled=false}
   });
@@ -259,15 +266,13 @@ async function renderAdminUsers(force=false){
  const users=adminUsersCache.filter(u=>String(u.username).toLowerCase().includes(query));
  $("adminUserCount").textContent=adminUsersCache.length;
  const multiInfo=$("adminMultiAccountInfo");if(multiInfo)multiInfo.textContent=(lang==="tr"?"Bu tarayıcıda görülen hesap: ":"Accounts seen in this browser: ")+multiAccountCount+(multiAccountCount>1?(lang==="tr"?" · olası çoklu hesap":" · possible multi-account"):"");
- if(!users.length){
-  root.textContent=lang==="tr"?"Kullanıcı bulunamadı.":"No users found.";
-  return;
- }
+ if(!users.length){root.textContent=lang==="tr"?"Kullanıcı bulunamadı.":"No users found.";return}
  root.innerHTML=users.map(u=>{
   const banned=!!u.banned_until&&new Date(u.banned_until)>new Date();
   const created=u.created_at?new Date(u.created_at).toLocaleDateString(lang==="tr"?"tr-TR":"en-US"):"—";
   const multiTag=multiAccountCount>1&&browserAccountIds.has(u.id)?(lang==="tr"?" · BU TARAYICIDA ÇOKLU HESAP":" · MULTI-ACCOUNT ON THIS BROWSER"):"";
-  return '<div class="stat admin-user-row" style="margin:8px 0;gap:10px"><div><b>'+escapeAdminText(u.username)+'</b><div class="small">'+(u.role==="admin"?"ADMIN":"USER")+' · '+created+(banned?' · BANNED':'')+multiTag+'</div></div><div class="row" style="flex-wrap:wrap"><button data-admin-action="ban" data-duration="1d" data-user-id="'+escapeAdminText(u.id)+'">1 day</button><button data-admin-action="ban" data-duration="7d" data-user-id="'+escapeAdminText(u.id)+'">7 days</button><button data-admin-action="ban" data-duration="permanent" data-user-id="'+escapeAdminText(u.id)+'">Permanent</button><button data-admin-action="unban" data-user-id="'+escapeAdminText(u.id)+'">Unban</button><button class="danger" data-admin-action="delete" data-user-id="'+escapeAdminText(u.id)+'">Delete</button></div></div>';
+  const safeId=escapeAdminText(u.id),xp=Math.max(0,Math.floor(Number(u.xp)||0)),lvl=Math.floor(xp/250)+1;
+  return '<div class="stat admin-user-row" style="margin:8px 0;gap:10px"><div class="admin-user-main"><b>'+escapeAdminText(u.username)+'</b><div class="small">'+(u.role==="admin"?"ADMIN":"USER")+' · '+created+(banned?' · BANNED':'')+multiTag+'</div><div class="admin-xp-current"><b>'+xp+' XP</b><span>LEVEL '+lvl+'</span></div></div><div class="admin-progress-tools"><label>XP<input type="number" min="0" max="10000000" step="1" value="'+xp+'" data-xp-input="'+safeId+'"></label><button data-admin-action="set-xp" data-user-id="'+safeId+'">'+(lang==="tr"?"XP uygula":"Set XP")+'</button><label>Level<input type="number" min="1" max="40001" step="1" value="'+lvl+'" data-level-input="'+safeId+'"></label><button data-admin-action="set-level" data-user-id="'+safeId+'">'+(lang==="tr"?"Level uygula":"Set level")+'</button><small>'+(lang==="tr"?"Her seviye 250 XP. Level değişince XP otomatik ayarlanır.":"Each level is 250 XP. Changing level automatically adjusts XP.")+'</small></div><div class="row admin-ban-tools" style="flex-wrap:wrap"><button data-admin-action="ban" data-duration="1d" data-user-id="'+safeId+'">1 day</button><button data-admin-action="ban" data-duration="7d" data-user-id="'+safeId+'">7 days</button><button data-admin-action="ban" data-duration="permanent" data-user-id="'+safeId+'">Permanent</button><button data-admin-action="unban" data-user-id="'+safeId+'">Unban</button><button class="danger" data-admin-action="delete" data-user-id="'+safeId+'">Delete</button></div></div>';
  }).join("");
 }
 
