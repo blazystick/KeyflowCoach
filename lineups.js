@@ -201,6 +201,13 @@ document.addEventListener("DOMContentLoaded",()=>{
   const next=tile.dataset.map,current=host.dataset.selectedMap||"";
   host.dataset.selectedMap=current===next?"":next;
   agentHost.dataset.selectedAgent="";
+  // A map change must not carry over a previous Defense filter.
+  const sideToggle=document.getElementById("lineupSideToggle");
+  if(sideToggle)sideToggle.setAttribute("aria-checked","false");
+  const sideLabel=document.getElementById("lineupSideValue");
+  if(sideLabel)sideLabel.textContent=lineupText("SALDIRI","ATTACKER");
+  const searchInput=document.getElementById("lineupSearch");
+  if(searchInput)searchInput.value="";
   renderLineupMapPicker();renderLineupAgentPicker();renderLineups();
   if(host.dataset.selectedMap)document.getElementById("lineupAgentPanel")?.scrollIntoView({behavior:"smooth",block:"nearest"});
  });
