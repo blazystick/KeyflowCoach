@@ -243,6 +243,7 @@ async function renderAdminUsers(force=false){
    button.disabled=true;
    try{
     const result=await adminUsersRequest(action,extra);
+    if((action==="set-xp"||action==="set-level")&&typeof currentUser!=="undefined"&&currentUser?.id===id){data.xp=result.xp;save()}
     toast(action==="set-xp"||action==="set-level"?(lang==="tr"?"Güncellendi: ":"Updated: ")+result.xp+" XP · Level "+result.level:action==="delete"?"User deleted.":action==="ban"?"User banned.":"Ban removed.");
     await renderAdminUsers(true);
    }catch(err){toast(err.message);button.disabled=false}
