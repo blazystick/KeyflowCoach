@@ -168,7 +168,8 @@
   const button=$("analyzeMatchButton"),duration=video.duration,originalTime=video.currentTime;button.disabled=true;$("clearMatchVideo").disabled=true;video.pause();$("matchReport").hidden=true;hideNotice();
   try{
    setProgress(5,tr("Video ve ses örnekleri hazırlanıyor…","Preparing video and audio samples…"));
-   const visionFrames=await captureVisionFrames(duration,originalTime);\n   const audioEvidence=await captureAudioEvidence(selectedFile,duration,originalTime);
+   const visionFrames=await captureVisionFrames(duration,originalTime);
+   const audioEvidence=await captureAudioEvidence(selectedFile,duration,originalTime);
    const report={duration,step:duration/visionFrames.length,frames:visionFrames.length,transitions:[],motionPeaks:[],activity:[],aiMoments:[],filename:selectedFile.name,visualSamples:visionFrames.length};
    lastReport=report;window.matchAnalyzerReport=report;renderReport(report);setProgress(100,tr("Gemini maçını inceliyor…","Gemini is reviewing your match…"));
    if(window.matchCoachOnAnalysis)await window.matchCoachOnAnalysis(report,visionFrames,audioEvidence);video.currentTime=originalTime;
