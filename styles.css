@@ -874,3 +874,14 @@ body.theme-sunset button:hover{box-shadow:0 0 22px #ffad5c55}
 body.theme-crimson button:hover{box-shadow:0 0 22px #ff526f55}
 body.theme-cyberpunk button:hover{box-shadow:0 0 22px #61f4ff55}
 body.theme-sakura button:hover{box-shadow:0 0 22px #ff9fc855}
+
+
+/* Distinct map identities and live lineup counts */
+.lineup-map-tile{border-color:color-mix(in srgb,var(--map-tint) 48%,#30445b)}
+.lineup-map-tile:hover,.lineup-map-tile.is-selected{border-color:var(--map-tint);box-shadow:0 0 0 1px color-mix(in srgb,var(--map-tint) 34%,transparent),0 14px 34px #0007}
+.lineup-map-tile .lineup-map-bracket{border-color:var(--map-tint);filter:drop-shadow(0 0 5px var(--map-tint))}
+.lineup-map-tile .lineup-map-underline{background:var(--map-tint);box-shadow:0 0 12px color-mix(in srgb,var(--map-tint) 65%,transparent)}
+.lineup-map-count{position:relative;padding:4px 9px;border:1px solid color-mix(in srgb,var(--map-tint) 58%,transparent);border-radius:999px;background:color-mix(in srgb,var(--map-tint) 18%,#07111b);color:#f4f8ff;font-size:10px;font-weight:900;letter-spacing:.02em;text-shadow:0 1px 5px #000}
+.lineup-agent-choice{padding-right:34px}
+.lineup-agent-count{margin-left:auto;padding:4px 7px;border:1px solid #344b61;border-radius:999px;background:#14283a;color:#b9d6ee;font-size:10px;font-weight:900;white-space:nowrap}
+.lineup-agent-choice.is-selected .lineup-agent-count{border-color:var(--accent);color:#fff;background:#1a3a50}
