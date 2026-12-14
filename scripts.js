@@ -71,6 +71,7 @@ function toggleAuthMode(){
 async function loadUserData(username){
  currentUser=(await supabaseClient.auth.getUser()).data.user;
  if(!currentUser)throw new Error("Oturum bulunamadı. Lütfen tekrar giriş yap.");
+ window.dispatchEvent(new Event("keyflow:user-ready"));
  const p=await supabaseClient.from("profiles").select("username,role").eq("id",currentUser.id).single();
  if(p.error)throw new Error("Profil yüklenemedi: "+p.error.message);
  currentProfile=p.data;activeUsername=currentProfile.username||username||currentUser.email;
