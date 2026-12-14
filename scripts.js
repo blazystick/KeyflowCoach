@@ -318,6 +318,7 @@ function setThemeMode(name){
  document.body.classList.add("theme-transition");
  themes.forEach(t=>document.body.classList.remove("theme-"+t));
  document.body.classList.add("theme-"+name);
+ setSakuraPetals(name==="sakura");
  data.settings.theme=name;
  const colors={valorant:"#ff4655",phantom:"#bd8cff",matrix:"#39ff91",ice:"#70eaff",sunset:"#ffad5c",crimson:"#ff526f",cyberpunk:"#61f4ff",sakura:"#ff9fc8"};
  data.settings.color=colors[name];
