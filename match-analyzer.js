@@ -4,7 +4,7 @@
  if(!input||!video)return;
  let objectUrl=null,lastReport=null,selectedFile=null;
  const trMode=()=>typeof lang!=="undefined"&&lang==="tr",tr=(a,b)=>trMode()?a:b;
- const fmtTime=seconds=>{const s=Math.max(0,Math.floor(seconds||0)),m=Math.floor(s/60),r=s%60;return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0")};
+ const fmtTime=seconds=>{const s=Math.max(0,Math.floor(seconds||0)),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),r=s%60;return [h,m,r].map(v=>String(v).padStart(2,"0")).join(":")};
  const setProgress=(pct,label)=>{$("analyzerProgressBar").style.width=Math.max(0,Math.min(100,pct))+"%";$("analyzerProgress").textContent=label||""};
  const notice=$("analyzerNotice");
  function showNotice(){if(notice)notice.hidden=false}
@@ -41,7 +41,7 @@
   activityCanvas.width=w*dpr;activityCanvas.height=h*dpr;const c=activityCanvas.getContext("2d");c.scale(dpr,dpr);c.clearRect(0,0,w,h);
   if(!activityValues.length)return;
   const step=w/activityValues.length;c.fillStyle="#26394d";c.fillRect(0,h-1,w,1);
-  activityValues.forEach((p,i)=>{const intensity=Math.max(0,Math.min(1,p.value)),bh=Math.max(1,intensity*(h-8));c.fillStyle=p.type==="edit"?"#68788b":p.type==="combat"?"#ff596f":intensity>.45?"#ffb454":"#38b8d8";c.globalAlpha=.3+intensity*.7;c.fillRect(i*step,h-bh,Math.max(1,step-1),bh)});c.globalAlpha=1;
+  activityValues.forEach((p,i)=>{const intensity=Math.max(0,Math.min(1,p.value)),bh=Math.max(1,intensity*(h-8));c.fillStyle=["edit","quiet","unknown"].includes(p.type)?"#68788b":p.type==="combat"?"#ff596f":p.type==="good_play"?"#55d6a2":intensity>.45?"#ffb454":"#38b8d8";c.globalAlpha=.3+intensity*.7;c.fillRect(i*step,h-bh,Math.max(1,step-1),bh)});c.globalAlpha=1;
  }
  function renderMarkers(){
   markerLayer.innerHTML="";const d=video.duration||1;
@@ -59,7 +59,7 @@
   activityValues=(report.activity||[]).map(x=>({time:x.time,value:(Number(x.intensity)||0)/100,type:x.type||"unknown",intensity:Number(x.intensity)||0}));drawActivity();
   activityCanvas.onmousemove=e=>{if(!activityValues.length)return;const r=activityCanvas.getBoundingClientRect(),p=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),idx=Math.min(activityValues.length-1,Math.floor(p*activityValues.length)),v=activityValues[idx];activityTip.style.display="block";activityTip.style.left=(p*100)+"%";activityTip.textContent=fmtClock(v.time)+" · "+tr("Hareket: ","Motion: ")+Math.round(v.value*100)+"%"};
   activityCanvas.onmouseleave=()=>activityTip.style.display="none";
-  playerMarkers=[];(report.aiMoments||[]).forEach(m=>addPlayerMarker(m.time,m.label||tr("Çatışma anı","Combat moment")));
+  playerMarkers=[];(report.aiMoments||[]).forEach(m=>addPlayerMarker(m.time,m.label||tr("İnceleme anı","Review moment")));
  }
  playBtn.addEventListener("click",()=>{if(video.paused)video.play().catch(()=>{});else video.pause()});
  $("analyzerBack").addEventListener("click",()=>{video.currentTime=Math.max(0,video.currentTime-10);updatePlayer()});
@@ -101,14 +101,14 @@
   $("analyzerSummary").textContent=tr("Video çözümlendi ve "+report.visualSamples+" zaman damgalı görüntü Gemini'ye gönderildi. Ayrıntılı oyun değerlendirmesi koç sohbetinde otomatik hazırlanıyor.","Video decoded and "+report.visualSamples+" timestamped images were sent to Gemini. Your detailed gameplay review is being generated in the coach chat.");
   $("analyzerDuration").textContent=fmtTime(report.duration);
   setupActivity(report);
-  $("analyzerPovList").innerHTML='<div class="small">'+tr("Gemini gerçek oyun anlarını inceliyor; çatışma grafiği analiz tamamlanınca oluşacak.","Gemini is reviewing gameplay; the combat graph will appear when analysis is complete.")+'</div>';
+  $("analyzerPovList").innerHTML='<div class="small">'+tr("Gemini hareket, pozisyon, nişangâh, peek, takım oyunu ve çatışma kararlarını inceliyor; değerlendirme tamamlanınca burada görünecek.","Gemini is reviewing movement, positioning, crosshair, peeks, teamwork and fight decisions; findings will appear here when ready.")+'</div>';
  }
  window.setMatchAIActivity=(activity,moments)=>{
   if(!lastReport)return;
   lastReport.activity=Array.isArray(activity)?activity:[];
   lastReport.aiMoments=Array.isArray(moments)?moments:[];
   window.matchAnalyzerReport=lastReport;setupActivity(lastReport);
-  $("analyzerPovList").innerHTML=lastReport.aiMoments.length?lastReport.aiMoments.map(m=>'<div class="analyzer-event"><span><b>'+fmtTime(m.time)+'</b> · '+m.label+' <small>('+m.intensity+'%)</small></span><button type="button" data-jump="'+m.time+'">'+tr("İzle","Review")+'</button></div>').join(""):'<div class="small">'+tr("Yapay zekâ belirgin bir çatışma anı doğrulayamadı. Örneklenen görüntülerde yeterli kanıt bulunmamış olabilir.","AI could not confirm a clear combat moment. The sampled frames may not contain enough evidence.")+'</div>';
+  $("analyzerPovList").innerHTML=lastReport.aiMoments.length?lastReport.aiMoments.map(m=>'<div class="analyzer-event"><span><b>'+fmtTime(m.time)+'</b> · '+m.label+' <small>('+m.intensity+'% · '+(m.category||'review')+')</small></span><button type="button" data-jump="'+m.time+'">'+tr("İzle","Review")+'</button></div>').join(""):'<div class="small">'+tr("Örneklenen görüntülerde güvenilir bir gelişim noktası doğrulanamadı. Bu, maçta hata olmadığı anlamına gelmez; görüntü aralığı yeterli kanıt sunmamış olabilir.","No reliable coaching moment could be confirmed from the sampled frames. This does not prove there were no mistakes; the samples may not contain enough evidence.")+'</div>';
   $("analyzerPovList").querySelectorAll("[data-jump]").forEach(btn=>btn.addEventListener("click",()=>{video.currentTime=Number(btn.dataset.jump);video.play().catch(()=>{})}));
  };
  $("analyzeMatchButton").addEventListener("click",scanVideo);
