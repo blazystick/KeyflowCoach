@@ -198,31 +198,27 @@
 </section>
 
 <section class="page" id="lineups">
- <div class="heading"><h1 data-tr="Lineup Kütüphanesi" data-en="Lineup Library">Lineup Library</h1><p data-tr="Ajan, harita ve taraf seçerek lineup'ları bul; sonuçları sırala ve videolarını izle." data-en="Find lineups by agent, map and side, sort the results and watch the clips.">Find lineups by agent, map and side, sort the results and watch the clips.</p></div>
- <div class="card lineup-intro">
-  <div class="lineup-stat"><strong>5,503</strong><span data-tr="Topluluk lineupu" data-en="Community lineups">Community lineups</span></div>
-  <div class="lineup-stat"><strong>13</strong><span data-tr="Harita" data-en="Maps">Maps</span></div>
-  <div class="lineup-stat"><strong>Attack / Defense</strong><span data-tr="Taraf filtreleri" data-en="Side filters">Side filters</span></div>
-  <p class="small" data-tr="Filtreler, sıralama, harita üzerindeki başlangıç/hedef noktaları ve lineup videoları aşağıdaki kütüphanede bulunur." data-en="Use the filters, sorting, start/landing markers and lineup clips in the library below.">Use the filters, sorting, start/landing markers and lineup clips in the library below.</p>
-  <a class="primary lineup-open-link" href="https://valorantscout.com/valorant-lineups" target="_blank" rel="noopener noreferrer" data-tr="Kütüphaneyi yeni sekmede aç" data-en="Open library in a new tab">Open library in a new tab</a>
+ <div class="heading"><h1 data-tr="Lineup Kütüphanesi" data-en="Lineup Library">Lineup Library</h1><p data-tr="Kendi lineup arşivimiz. Harita, ajan, yetenek ve tarafa göre filtrele." data-en="Our own lineup archive. Filter by map, agent, ability and side.">Our own lineup archive. Filter by map, agent, ability and side.</p></div>
+ <div class="lineup-summary">
+  <div><strong id="lineupTotal">0</strong><span data-tr="Kayıtlı lineup" data-en="Saved lineups">Saved lineups</span></div>
+  <div><strong id="lineupMapCount">0</strong><span data-tr="Harita" data-en="Maps">Maps</span></div>
+  <div><strong id="lineupAgentCount">0</strong><span data-tr="Ajan" data-en="Agents">Agents</span></div>
  </div>
- <div class="lineup-embed-shell lineup-external-shell">
-  <div class="lineup-embed-top"><strong data-tr="VALORANT LINEUP DATABASE" data-en="VALORANT LINEUP DATABASE">VALORANT LINEUP DATABASE</strong><span data-tr="Harita · Ajan · Saldıran/Savunan · Sıralama" data-en="Map · Agent · Attack/Defense · Sorting">Map · Agent · Attack/Defense · Sorting</span></div>
-  <div class="lineup-external-content">
-   <div class="lineup-external-mark">LINEUP <b>LAB</b></div>
-   <h2 data-tr="Lineup'ları filtrele ve öğren" data-en="Filter lineups and learn">Filter lineups and learn</h2>
-   <p data-tr="Scout'un lineup sayfası başka sitelerin içine gömülmeye izin vermediği için burada iframe olarak açılamıyor. Filtrelerin ve videoların sorunsuz çalışması için doğrudan kendi sayfasında aç." data-en="Scout does not allow its lineup page to be embedded in other websites, so it cannot load here as an iframe. Open its own page so the filters and clips work correctly.">Scout does not allow its lineup page to be embedded in other websites, so it cannot load here as an iframe. Open its own page so the filters and clips work correctly.</p>
-   <a class="primary lineup-open-link" href="https://valorantscout.com/valorant-lineups" target="_blank" rel="noopener noreferrer" data-tr="Lineup kütüphanesini aç" data-en="Open lineup library">Open lineup library</a>
-   <div class="lineup-quick-maps"><span data-tr="Hızlı harita bağlantıları:" data-en="Quick map links:">Quick map links:</span>
-    <a href="https://valorantscout.com/valorant-lineups?map=Ascent" target="_blank" rel="noopener noreferrer">Ascent</a>
-    <a href="https://valorantscout.com/valorant-lineups?map=Bind" target="_blank" rel="noopener noreferrer">Bind</a>
-    <a href="https://valorantscout.com/valorant-lineups?map=Haven" target="_blank" rel="noopener noreferrer">Haven</a>
-    <a href="https://valorantscout.com/valorant-lineups?map=Icebox" target="_blank" rel="noopener noreferrer">Icebox</a>
-    <a href="https://valorantscout.com/valorant-lineups?map=Lotus" target="_blank" rel="noopener noreferrer">Lotus</a>
-    <a href="https://valorantscout.com/valorant-lineups?map=Sunset" target="_blank" rel="noopener noreferrer">Sunset</a>
-   </div>
+ <div class="card lineup-filter-panel">
+  <div class="lineup-filter-heading"><div><h3 data-tr="Lineup ara" data-en="Find a lineup">Find a lineup</h3><p class="small" data-tr="Filtreleri birleştirerek istediğin atışı bul." data-en="Combine filters to find the exact utility setup.">Combine filters to find the exact utility setup.</p></div><button type="button" id="lineupReset" class="lineup-reset" data-tr="Filtreleri temizle" data-en="Clear filters">Clear filters</button></div>
+  <div class="lineup-filters">
+   <label><span data-tr="Harita" data-en="Map">Map</span><select id="lineupMap"><option value="all" data-tr="Tüm haritalar" data-en="All maps">All maps</option></select></label>
+   <label><span data-tr="Ajan" data-en="Agent">Agent</span><select id="lineupAgent"><option value="all" data-tr="Tüm ajanlar" data-en="All agents">All agents</option></select></label>
+   <label><span data-tr="Taraf" data-en="Side">Side</span><select id="lineupSide"><option value="all" data-tr="Hepsi" data-en="Any side">Any side</option><option value="Attack" data-tr="Saldırı" data-en="Attack">Attack</option><option value="Defense" data-tr="Savunma" data-en="Defense">Defense</option></select></label>
+   <label><span data-tr="Yetenek" data-en="Ability">Ability</span><select id="lineupAbility"><option value="all" data-tr="Tüm yetenekler" data-en="All abilities">All abilities</option></select></label>
+   <label><span data-tr="Zorluk" data-en="Difficulty">Difficulty</span><select id="lineupDifficulty"><option value="all" data-tr="Tümü" data-en="Any">Any</option><option value="Easy" data-tr="Kolay" data-en="Easy">Easy</option><option value="Medium" data-tr="Orta" data-en="Medium">Medium</option><option value="Hard" data-tr="Zor" data-en="Hard">Hard</option><option value="Pro">Pro</option></select></label>
+   <label><span data-tr="Sıralama" data-en="Sort by">Sort by</span><select id="lineupSort"><option value="newest" data-tr="Önerilen" data-en="Recommended">Recommended</option><option value="easy" data-tr="Kolaydan zora" data-en="Easiest first">Easiest first</option><option value="hard" data-tr="Zordan kolaya" data-en="Hardest first">Hardest first</option><option value="az" data-tr="Ajan A-Z" data-en="Agent A-Z">Agent A-Z</option></select></label>
+   <label class="lineup-search-label"><span data-tr="İsim veya bölge ara" data-en="Search name or location">Search name or location</span><input id="lineupSearch" type="search" placeholder="e.g. B Main, Default, Retake" data-tr-placeholder="Örn. B Main, Default, Retake" data-en-placeholder="e.g. B Main, Default, Retake"></label>
   </div>
  </div>
+ <div class="lineup-results-head"><strong id="lineupResultCount">0 results</strong><span data-tr="Kartı açarak adım adım uygulamayı gör." data-en="Open a card to see the step-by-step lineup.">Open a card to see the step-by-step lineup.</span></div>
+ <div id="lineupGrid" class="lineup-grid" aria-live="polite"></div>
+ <div class="lineup-disclaimer small" data-tr="Not: Bu ilk yerel arşiv sürümüdür. Kesin piksel hizaları ve oyun içi görüntüler, doğrulanmadan eklenmez. Her lineup için kaynak bağlantısı bulunur." data-en="Note: This is the first local archive release. Exact pixel lineups and in-game images are only added after verification. Each entry includes a source link.">Note: This is the first local archive release. Exact pixel lineups and in-game images are only added after verification. Each entry includes a source link.</div>
 </section>
 
 <section class="page" id="matchAnalyzer">
