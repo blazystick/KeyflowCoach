@@ -937,3 +937,10 @@ body.theme-sakura button:hover{box-shadow:0 0 22px #ff9fc855}
 @media(max-width:650px){.analyzer-notice{margin-top:4px;padding:14px}.analyzer-notice p{font-size:11px}}
 
 .coach-messages[hidden]{display:none}
+
+/* Match Coach rich-text typography */
+.coach-message p{margin:0 0 9px}.coach-message p:last-child{margin-bottom:0}
+.coach-message h2,.coach-message h3,.coach-message h4{margin:12px 0 7px;line-height:1.35;color:var(--accent);font-weight:900}
+.coach-message h2{font-size:16px}.coach-message h3{font-size:14px}.coach-message h4{font-size:13px}
+.coach-message ol,.coach-message ul{margin:7px 0 10px;padding-left:22px}.coach-message li{margin:5px 0;padding-left:2px}.coach-message li::marker{color:var(--accent);font-weight:800}
+.coach-message strong{color:#fff;font-weight:900}
