@@ -1052,3 +1052,11 @@ body.theme-sakura button:hover{box-shadow:0 0 22px #ff9fc855}
 .admin-announcement-row p{margin:4px 0;color:var(--muted);font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}
 .admin-announcement-row small{font-size:9px;color:var(--muted)}.admin-announcement-row button{flex:0 0 auto;font-size:10px;padding:6px 9px}
 @media(max-width:600px){.site-announcement{margin:0 10px 12px;padding:10px}.admin-announcement-row{gap:6px}}
+
+/* Account ban screen */
+.account-ban-screen{position:fixed;inset:0;z-index:100000;background:rgba(4,7,13,.97);display:grid;place-items:center;padding:22px;backdrop-filter:blur(16px)}
+.account-ban-screen[hidden]{display:none}.account-ban-card{width:min(480px,100%);padding:34px 28px;border:1px solid #df5967;border-radius:22px;background:var(--panel);box-shadow:0 25px 100px #000b;text-align:center}
+.account-ban-icon{font-size:48px;margin-bottom:12px}.account-ban-card h1{font-size:clamp(25px,5vw,34px);margin:0 0 24px;color:#ff7180}
+.account-ban-detail{text-align:left;padding:14px 16px;margin:12px 0;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+.account-ban-detail b{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.account-ban-detail p{margin:7px 0 0;line-height:1.5;overflow-wrap:anywhere}
+.account-ban-note{font-size:13px;color:var(--muted);line-height:1.6;margin:20px 0 0}.admin-ban-reason-label{display:block;text-align:left;font-size:12px;color:var(--muted);margin:16px 0 7px}#adminBanReason{width:100%;resize:vertical;min-height:72px}
