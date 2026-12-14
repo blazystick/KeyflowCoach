@@ -979,3 +979,34 @@ body.theme-sakura button:hover{box-shadow:0 0 22px #ff9fc855}
 #analyzerPlayer:fullscreen #matchVideoPreview{max-height:calc(100vh - 190px);flex:1;min-height:0}
 #analyzerPlayer:fullscreen .analyzer-player-ui{width:100%}
 @media(max-width:600px){.analyzer-player-controls{align-items:flex-start}.analyzer-control-group{flex-wrap:wrap}.analyzer-volume input{width:55px}.analyzer-player-ui{padding:8px}.analyzer-activity-wrap{height:60px}}
+
+
+/* Responsive coach history: no sideways scrolling */
+.coach-layout{grid-template-columns:minmax(225px,clamp(225px,26vw,320px)) minmax(0,1fr)}
+.coach-history{width:100%;min-width:0;overflow:hidden}
+.coach-chat-list{overflow-x:hidden;overscroll-behavior:contain}
+.coach-chat-item{min-width:0;width:100%}
+.coach-chat-open{min-width:0}
+.coach-chat-open strong{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.coach-chat-open span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;overflow-wrap:anywhere;line-height:1.35}
+@media(max-width:700px){
+ .coach-layout{grid-template-columns:minmax(0,1fr)}
+ .coach-history{order:2}
+ .coach-chat-list{display:grid;grid-template-columns:minmax(0,1fr);overflow-x:hidden;overflow-y:auto;max-height:300px}
+ .coach-chat-item{width:100%;max-width:none;min-width:0}
+}
+.admin-user-row{display:grid;grid-template-columns:minmax(0,1fr);padding:12px!important}
+.admin-user-main{min-width:0}
+.admin-xp-current{display:flex;gap:8px;align-items:center;margin-top:7px}
+.admin-xp-current b{color:var(--accent);font-size:14px}
+.admin-xp-current span{padding:3px 7px;border:1px solid var(--border);border-radius:20px;font-size:10px;font-weight:900}
+.admin-progress-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:end;width:min(100%,430px)}
+.admin-progress-tools label{display:grid;gap:4px;color:var(--muted);font-size:10px;font-weight:800}
+.admin-progress-tools input{width:100%;min-width:0;box-sizing:border-box}
+.admin-progress-tools small{grid-column:1/-1;color:var(--muted);font-size:10px}
+.admin-ban-tools{gap:6px}
+#sakuraPetals{position:fixed;inset:0;z-index:45;overflow:hidden;pointer-events:none;contain:layout paint}
+.sakura-petal{position:absolute;top:-28px;width:12px;height:17px;border-radius:90% 12% 85% 15%;background:linear-gradient(145deg,#fff0f6 0%,#ffb7d2 48%,#e879aa 100%);box-shadow:0 1px 8px #f7a8ce66;animation:sakuraFall linear infinite;will-change:transform}
+.sakura-petal:nth-child(3n){width:9px;height:13px;background:linear-gradient(145deg,#fff4f8,#f3a6c7)}
+.sakura-petal:nth-child(4n){border-radius:12% 90% 15% 85%;background:linear-gradient(145deg,#ffeaf2,#ff9fc4)}
+@keyframes sakuraFall{0%{transform:translate3d(0,-5vh,0) rotate(0deg)}45%{transform:translate3d(var(--sway),48vh,0) rotate(210deg)}100%{transform:translate3d(var(--drift),110vh,0) rotate(520deg)}}
