@@ -1010,3 +1010,30 @@ body.theme-sakura button:hover{box-shadow:0 0 22px #ff9fc855}
 .sakura-petal:nth-child(3n){width:9px;height:13px;background:linear-gradient(145deg,#fff4f8,#f3a6c7)}
 .sakura-petal:nth-child(4n){border-radius:12% 90% 15% 85%;background:linear-gradient(145deg,#ffeaf2,#ff9fc4)}
 @keyframes sakuraFall{0%{transform:translate3d(0,-5vh,0) rotate(0deg)}45%{transform:translate3d(var(--sway),48vh,0) rotate(210deg)}100%{transform:translate3d(var(--drift),110vh,0) rotate(520deg)}}
+
+
+/* Admin panel layout and moderation tools */
+.admin-workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(245px,.72fr);gap:18px;align-items:start;margin-top:18px}
+.admin-users-panel{min-width:0}.admin-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.admin-panel-heading h3{margin:0 0 5px}.admin-panel-heading .small{margin:0}
+.admin-search-label,.admin-tool-card label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin:12px 0 6px}
+.admin-users-panel>input,.admin-tool-card input{width:100%;box-sizing:border-box}
+.admin-user-row{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:18px;align-items:center;margin:0 0 13px!important;padding:15px!important;border:1px solid var(--border);border-radius:13px}
+.admin-user-main{min-width:0}.admin-user-heading{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.admin-user-heading>b{font-size:16px;overflow-wrap:anywhere}
+.admin-role{font-size:9px;letter-spacing:1px;font-weight:900;color:var(--accent);padding:3px 7px;border:1px solid var(--border);border-radius:20px}
+.admin-user-main>.small{margin-top:5px;overflow-wrap:anywhere}.admin-xp-current{display:flex;align-items:center;gap:9px;margin-top:10px}
+.admin-xp-current b{font-size:14px;color:var(--accent)}.admin-xp-current span{font-size:10px;font-weight:900;padding:4px 8px;border:1px solid var(--border);border-radius:20px}
+.admin-user-actions{display:flex;flex-direction:column;gap:10px;min-width:0}.admin-user-actions button{width:100%;min-height:36px;white-space:nowrap}
+.admin-user-actions .admin-ban-button{border-color:#df5967;color:#ff7180}
+.admin-side-tools{display:flex;flex-direction:column;gap:16px;position:sticky;top:18px}
+.admin-tool-card{display:flex;flex-direction:column;gap:3px}.admin-tool-card h3{margin:3px 0}.admin-tool-card p{margin:0 0 7px}
+.admin-tool-card button{width:100%;margin-top:13px}.admin-tool-card>small{color:var(--muted);font-size:10px;margin-top:8px}
+.admin-tool-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-size:19px}
+.admin-footer-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1px solid var(--border)}
+.admin-modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,7,12,.48);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
+.admin-modal.open{opacity:1;visibility:visible}.admin-modal-card{position:relative;width:min(100%,390px);padding:27px;border:1px solid var(--border);border-radius:18px;background:var(--panel);box-shadow:0 24px 80px #0008;text-align:center;transform:translateY(10px) scale(.98);transition:transform .2s ease}
+.admin-modal.open .admin-modal-card{transform:translateY(0) scale(1)}.admin-modal-close{position:absolute;right:12px;top:10px;border:0;background:transparent;font-size:24px}
+.admin-modal-icon{font-size:30px;margin-bottom:8px}.admin-modal-card h3{margin:0 0 8px}.admin-modal-card p{color:var(--muted);font-size:13px;line-height:1.5}
+.admin-ban-options{display:grid;gap:10px;margin:20px 0 12px}.admin-ban-options button{min-height:43px}.admin-ban-options .danger{border-color:#df5967;color:#ff7180}.admin-modal-cancel{width:100%}
+@media(max-width:950px){.admin-workspace{grid-template-columns:minmax(0,1fr)}.admin-side-tools{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media(max-width:600px){.admin-user-row{grid-template-columns:minmax(0,1fr) 96px;gap:10px;padding:11px!important}.admin-user-actions{gap:8px}.admin-user-actions button{padding:7px 5px;font-size:11px}.admin-side-tools{grid-template-columns:minmax(0,1fr)}.admin-panel-heading{align-items:center}.admin-footer-actions>*{flex:1}}
