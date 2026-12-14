@@ -508,7 +508,10 @@ function makeAscentScenario(base){
  const description=base.desc[lang==="tr"?0:1]||base.desc[1];
  const planted=/spike.{0,30}(planted|plant(ed)?|kurulu|kuruldu)|(?:planted|kurulu|kuruldu).{0,30}spike/i.test(description+" "+base.round);
  const dropped=/spike.{0,35}(down|yerde|dropped)|(?:down|yerde|dropped).{0,35}spike/i.test(description);
- const carrierMatch=(description+" "+base.round).match(/(?:spike (?:is )?(?:with|on) |spike sende|spike takım arkadaşında|spike taşıyan(?: oyuncu)?[: ]+)([A-Z][a-z]+)/i);
+ const carrierText=description+" "+base.round;
+ const carrierMatch=carrierText.match(/(?:spike (?:is )?(?:with|on) |spike sende|spike taşıyan(?: oyuncu)?[: ]+)([A-Z][a-z]+)/i);
+ const selfCarries=/spike sende|you (?:have|carry) the spike|with the spike/i.test(carrierText);
+ const teammateCarries=/spike takım arkadaşında|your teammate has the spike|teammate carries the spike/i.test(carrierText);
  return {
   map:"Ascent",agent:base.agent,role:base.role,abilities:base.abilities,site:base.site,round:base.round,
   title:{tr:base.title[0],en:base.title[1]},desc:{tr:base.desc[0],en:base.desc[1]},
@@ -516,7 +519,7 @@ function makeAscentScenario(base){
   mapPoints:base.mapPoints||{},
   spikeState:planted?"planted":dropped?"dropped":"carried",
   spikeSite:planted?base.site:null,
-  spikeCarrier:carrierMatch?.[1]||null,
+  spikeCarrier:carrierMatch?.[1]||(selfCarries?(lang==="tr"?"Sen":base.agent):teammateCarries?(lang==="tr"?"Takım arkadaşı":"Teammate"):(lang==="tr"?"Belirtilmemiş":"Not specified")),
   spikeLocation:dropped?(String(description).match(/A Main|B Main|Mid|Market|Tree|Heaven|Generator|Boathouse/i)||[])[0]||null:null
  };
 }
@@ -620,7 +623,8 @@ function drawScenarioMap(item,mapData){
 function renderScenarioAgent(agentName,abilityNames){
  const agent=scenarioGameData.agents.find(a=>a.displayName.toLowerCase()===String(agentName||"").toLowerCase());
  $("scenarioAgentInfo").innerHTML=agent?'<img src="'+(agent.displayIcon||agent.fullPortrait)+'" alt="'+agent.displayName+'"><div><strong>'+agent.displayName+'</strong><span>'+(agent.role?.displayName||"VALORANT AGENT")+'</span></div>':'<strong>'+agentName+'</strong>';
- const abilities=(agent?.abilities||[]).filter(a=>a.displayName&&a.slot!=="Passive");
+ const wanted=(abilityNames||[]).map(n=>String(n).toLowerCase());
+ const abilities=(agent?.abilities||[]).filter(a=>a.displayName&&a.slot!=="Passive"&&wanted.some(n=>a.displayName.toLowerCase()===n||a.displayName.toLowerCase().includes(n)||n.includes(a.displayName.toLowerCase())));
  const statusText=(state)=>lang==="tr"?({ready:"HAZIR",held:"ELİNDE",used:"KULLANILDI"}[state]):({ready:"READY",held:"EQUIPPED",used:"USED"}[state]);
  $("scenarioAbilities").innerHTML=abilities.map((a,i)=>'<div class="scenario-ability replay-ability" data-ability-index="'+i+'">'+(a.displayIcon?'<img src="'+a.displayIcon+'" alt="">':"")+'<div><strong>'+a.displayName+'</strong><span>'+statusText("ready")+'</span></div></div>').join("");
  if(!abilities.length)$("scenarioAbilities").innerHTML='<div class="small">'+(lang==="tr"?"Yetenek bilgisi yüklenemedi.":"Ability data unavailable.")+'</div>';
