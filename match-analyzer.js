@@ -39,9 +39,9 @@
  function drawActivity(){
   if(!activityCanvas)return;const rect=activityCanvas.getBoundingClientRect(),w=Math.max(1,Math.floor(rect.width)),h=54,dpr=window.devicePixelRatio||1;
   activityCanvas.width=w*dpr;activityCanvas.height=h*dpr;const c=activityCanvas.getContext("2d");c.scale(dpr,dpr);c.clearRect(0,0,w,h);
-  if(!activityValues.length)return;const max=Math.max(.04,...activityValues.map(x=>x.value));
+  if(!activityValues.length)return;
   const step=w/activityValues.length;c.fillStyle="#26394d";c.fillRect(0,h-1,w,1);
-  activityValues.forEach((p,i)=>{const bh=Math.max(2,(p.value/max)*(h-8));c.fillStyle=p.value/max>.72?"#ff6b75":p.value/max>.42?"#ffb454":"#38b8d8";c.globalAlpha=.38+(p.value/max)*.62;c.fillRect(i*step,h-bh,Math.max(1,step-1),bh)});c.globalAlpha=1;
+  activityValues.forEach((p,i)=>{const intensity=Math.max(0,Math.min(1,p.value)),bh=Math.max(1,intensity*(h-8));c.fillStyle=p.type==="edit"?"#68788b":p.type==="combat"?"#ff596f":intensity>.45?"#ffb454":"#38b8d8";c.globalAlpha=.3+intensity*.7;c.fillRect(i*step,h-bh,Math.max(1,step-1),bh)});c.globalAlpha=1;
  }
  function renderMarkers(){
   markerLayer.innerHTML="";const d=video.duration||1;
