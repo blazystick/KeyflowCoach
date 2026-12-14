@@ -34,7 +34,7 @@
 
  const player=$("analyzerPlayer"),seek=$("analyzerSeek"),clock=$("analyzerClock"),playBtn=$("analyzerPlay"),timeline=$("analyzerTimeline"),markerLayer=$("analyzerMarkers"),activityCanvas=$("analyzerActivity"),activityTip=$("analyzerActivityTip");
  let playerMarkers=[],activityValues=[],dragMarker=null;
- const fmtClock=t=>fmtTime(t);
+ const fmtClock=t=>fmtTime(t);\n const categoryLabel=key=>({combat:tr("Çatışma","Combat"),movement:tr("Hareket","Movement"),positioning:tr("Pozisyon","Positioning"),crosshair:tr("Nişangâh","Crosshair"),peek:tr("Peek","Peek"),utility:tr("Yetenek","Utility"),teamplay:tr("Takım oyunu","Teamplay"),good_play:tr("İyi karar","Good play")}[key]||tr("Oyun anı","Gameplay"));
  function updatePlayer(){if(!Number.isFinite(video.duration))return;const d=video.duration,t=video.currentTime;seek.max=1000;seek.value=Math.round(t/d*1000);clock.textContent=fmtClock(t)+" / "+fmtClock(d);timeline.style.setProperty("--played",(t/d*100)+"%");playBtn.textContent=video.paused?"▶":"Ⅱ"}
  function drawActivity(){
   if(!activityCanvas)return;const rect=activityCanvas.getBoundingClientRect(),w=Math.max(1,Math.floor(rect.width)),h=54,dpr=window.devicePixelRatio||1;
