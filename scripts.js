@@ -774,7 +774,6 @@ async function playScenario3DReplay(item,mapData){
    units.push(unit);if(spec.kind==="player")playerUnit=unit;
   }
   if(!playerUnit&&units.length)playerUnit=units[0];
-  drawMiniMap();
   const miniCanvas=$("scenarioMiniMapCanvas"),miniCtx=miniCanvas.getContext("2d");
   const drawMiniMap=()=>{
    if(!miniCtx)return;
@@ -790,6 +789,7 @@ async function playScenario3DReplay(item,mapData){
    if(playerUnit){miniCtx.beginPath();miniCtx.arc((playerUnit.start.x/19+.5)*220,(playerUnit.start.z/19+.5)*220,7,0,Math.PI*2);miniCtx.strokeStyle="#fff";miniCtx.lineWidth=2;miniCtx.stroke();}
   };
   $("scenarioMiniMapImage").onload=drawMiniMap;
+  drawMiniMap();
   const spike=new THREE.Group();
   const spikeBody=new THREE.Mesh(new THREE.BoxGeometry(.28,.38,.22),new THREE.MeshStandardMaterial({color:0xf5bf4b,emissive:0x6b3c05,emissiveIntensity:.45}));spikeBody.position.y=.22;spike.add(spikeBody);
   const spikeLabel=replayLabelSprite(THREE,"SPIKE","#f5bf4b");spikeLabel.position.y=1.05;spike.add(spikeLabel);
