@@ -11,7 +11,7 @@
  function active(){return chats.find(c=>c.id===activeId)}
  function newChat(save=true){const c={id:id(),title:tr("Yeni sohbet","New chat"),createdAt:now(),messages:[]};chats.unshift(c);activeId=c.id;if(save)persist();render();return c}
  function setLock(state){videoReady=!state;input.disabled=state||busy;sendButton.disabled=state||busy;if(locked)locked.hidden=!state;$("coachChatForm").classList.toggle("is-locked",state)}
- function formatContent(value){let html=esc(value);html=html.replace(/\*\*(.+?)\*\*/gs,"<strong>$1</strong>");html=html.replace(/^### (.+)$/gm,"<strong class=""coach-heading"">$1</strong>");html=html.replace(/^[-•] (.+)$/gm,"<span class=""coach-bullet"">• $1</span>");return html}
+ function formatContent(value){return esc(value).replace(/\*\*(.+?)\*\*/gs,"<strong>$1</strong>")}
  function render(){
   const c=active();$("coachMessages").innerHTML=(c?.messages||[]).map(m=>'<div class="coach-message '+(m.role==="user"?"user":"assistant")+'">'+formatContent(m.content)+'<small>'+new Date(m.at||now()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+'</small></div>').join("");
   if(busy)$("coachMessages").insertAdjacentHTML("beforeend",'<div class="coach-message assistant coach-typing"><span></span><span></span><span></span><em>'+tr("Koç inceliyor…","Coach is thinking…")+'</em></div>');
