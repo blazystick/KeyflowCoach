@@ -68,7 +68,8 @@ const LINEUP_MAP_ASSETS={
  Lotus:"https://media.valorant-api.com/maps/2fe4ed3a-450a-948b-6d6b-e89c9e0d4dba/displayicon.png",
  Sunset:"https://media.valorant-api.com/maps/92584fbe-486a-b1b2-9faa-39b0f486b498/displayicon.png",
  Abyss:"https://media.valorant-api.com/maps/224b0a95-48b9-f703-1bd8-67aca101a61f/displayicon.png",
- Corrode:"https://media.valorant-api.com/maps/08e5a48b-4c9e-5f83-8f7b-8f8e4f9f6e6b/displayicon.png"
+ Corrode:"",
+ Summit:""
 };
 
 const LINEUP_MAP_BACKGROUNDS={
@@ -83,7 +84,8 @@ const LINEUP_MAP_BACKGROUNDS={
  Lotus:"https://media.valorant-api.com/maps/2fe4ed3a-450a-948b-6d6b-e89c9e0d4dba/splash.png",
  Sunset:"https://media.valorant-api.com/maps/92584fbe-486a-b1b2-9faa-39b0f486b498/splash.png",
  Abyss:"https://media.valorant-api.com/maps/224b0a95-48b9-f703-1bd8-67aca101a61f/splash.png",
- Corrode:"https://media.valorant-api.com/maps/08e5a48b-4c9e-5f83-8f7b-8f8e4f9f6e6b/splash.png"
+ Corrode:"",
+ Summit:""
 };
 function lineupIsTR(){return typeof lang!=="undefined"&&lang==="tr"}
 function lineupText(tr,en){return lineupIsTR()?tr:en}
@@ -95,7 +97,7 @@ async function loadLineupMapArtwork(){try{const response=await fetch("https://va
 function lineupAgents(map){return [...new Set(LINEUP_DATA.filter(x=>!map||x.map===map).map(x=>x.agent))].sort((a,b)=>a.localeCompare(b))}
 function lineupRouteLabel(x){return {from:lineupIsTR()?x.fromTr:x.fromEn,to:lineupIsTR()?x.toTr:x.toEn}}
 function lineupDifficultyLabel(level){return ({Easy:lineupText("Kolay","Easy"),Medium:lineupText("Orta","Medium"),Hard:lineupText("Zor","Hard"),Pro:"Pro"})[level]||level}
-function lineupAbilityName(ability){return ability==="Incendiary"?lineupText("Yakıcı ateş mermisi","Incendiary fire molly"):ability==="Recon Bolt"?lineupText("Keşif Oku","Recon Bolt"):lineupText("Şok Oku","Shock Bolt")}
+function lineupAbilityName(ability){return ability==="Incendiary"?lineupText("Yakıcı ateş mermisi","Incendiary fire molly"):ability==="Recon Bolt"?lineupText("Keşif Oku","Recon Bolt"):ability==="Haunt"?lineupText("Pusu Küresi","Haunt"):lineupText("Şok Oku","Shock Bolt")}
 function lineupSelectedMap(){return document.getElementById("lineupMapPicker")?.dataset.selectedMap||""}
 function lineupSelectedAgent(){return document.getElementById("lineupAgentPicker")?.dataset.selectedAgent||""}
 function lineupSide(){return document.getElementById("lineupSideToggle")?.getAttribute("aria-checked")==="true"?"Defense":"Attack"}
