@@ -222,61 +222,44 @@ async function adminUsersRequest(action="list",extra={}){
 function escapeAdminText(value){
  return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
+let pendingBanUserId=null;
+async function runAdminUserAction(action,userId,extra={}){
+ const user=adminUsersCache.find(x=>x.id===userId);if(!user)return;
+ if(action==="delete"&&!confirm(lang==="tr"?"'"+user.username+"' hesabını kalıcı olarak silmek istiyor musun?":"Permanently delete '"+user.username+"'?"))return;
+ if(["delete","ban"].includes(action)&&typeof currentUser!=="undefined"&&currentUser?.id===userId){toast(lang==="tr"?"Kendi hesabına bu işlemi uygulayamazsın.":"You cannot apply this action to your own account.");return}
+ try{await adminUsersRequest(action,{userId,...extra});toast(action==="delete"?(lang==="tr"?"Hesap silindi.":"Account deleted."):action==="ban"?(lang==="tr"?"Ban uygulandı.":"User banned."):(lang==="tr"?"Ban kaldırıldı.":"Ban removed."));await renderAdminUsers(true)}catch(err){toast(err.message)}
+}
+function openBanModal(userId){const user=adminUsersCache.find(x=>x.id===userId);if(!user)return;pendingBanUserId=userId;$("adminBanTarget").textContent=user.username;const modal=$("adminBanModal");modal.classList.add("open");modal.setAttribute("aria-hidden","false")}
+function closeBanModal(){const modal=$("adminBanModal");if(!modal)return;modal.classList.remove("open");modal.setAttribute("aria-hidden","true");pendingBanUserId=null}
+async function applyAdminProgress(kind){
+ const username=$(kind==="xp"?"adminXpUsername":"adminLevelUsername")?.value.trim().toLowerCase(),field=$(kind==="xp"?"adminXpValue":"adminLevelValue"),value=Number(field?.value);
+ if(!username){toast(lang==="tr"?"Önce kullanıcı adını gir.":"Enter a username first.");return}
+ const user=adminUsersCache.find(x=>String(x.username).toLowerCase()===username);if(!user){toast(lang==="tr"?"Bu kullanıcı bulunamadı.":"User not found.");return}
+ if(!Number.isInteger(value)||value<(kind==="xp"?0:1)||value>(kind==="xp"?10000000:40001)){toast(lang==="tr"?"Geçerli bir tam sayı gir.":"Enter a valid whole number.");return}
+ try{const result=await adminUsersRequest(kind==="xp"?"set-xp":"set-level",{userId:user.id,[kind]:value});if(typeof currentUser!=="undefined"&&currentUser?.id===user.id){data.xp=result.xp;save()}toast((lang==="tr"?"Güncellendi: ":"Updated: ")+user.username+" · "+result.xp+" XP · Level "+result.level);await renderAdminUsers(true)}catch(err){toast(err.message)}
+}
 async function renderAdminUsers(force=false){
  const root=$("adminUsers");
  if(!adminUsersEventsBound){
   adminUsersEventsBound=true;
-  root.addEventListener("click",async e=>{
-   const button=e.target.closest("[data-admin-action]");
-   if(!button)return;
-   const action=button.dataset.adminAction,id=button.dataset.userId;
-   const user=adminUsersCache.find(x=>x.id===id);
-   if(!user)return;
-   if(action==="delete"&&!confirm((lang==="tr"?"'"+user.username+"' hesabını kalıcı olarak silmek istiyor musun?":"Permanently delete '"+user.username+"'?")))return;
-   let extra={userId:id,duration:button.dataset.duration};
-   if(action==="set-xp"||action==="set-level"){
-    const field=root.querySelector(action==="set-xp"?'[data-xp-input="'+id+'"]':'[data-level-input="'+id+'"]');
-    const value=Number(field?.value);
-    if(!Number.isInteger(value)||value<(action==="set-xp"?0:1)){toast(lang==="tr"?"Geçerli bir tam sayı gir.":"Enter a valid whole number.");return}
-    extra[action==="set-xp"?"xp":"level"]=value;
-   }
-   button.disabled=true;
-   try{
-    const result=await adminUsersRequest(action,extra);
-    if((action==="set-xp"||action==="set-level")&&typeof currentUser!=="undefined"&&currentUser?.id===id){data.xp=result.xp;save()}
-    toast(action==="set-xp"||action==="set-level"?(lang==="tr"?"Güncellendi: ":"Updated: ")+result.xp+" XP · Level "+result.level:action==="delete"?"User deleted.":action==="ban"?"User banned.":"Ban removed.");
-    await renderAdminUsers(true);
-   }catch(err){toast(err.message);button.disabled=false}
+  $("adminContent").addEventListener("click",async e=>{
+   const button=e.target.closest("[data-admin-action],[data-admin-global-action],[data-ban-duration]");if(!button)return;
+   if(button.dataset.adminAction){const id=button.dataset.userId;if(button.dataset.adminAction==="ban")openBanModal(id);else await runAdminUserAction(button.dataset.adminAction,id);return}
+   if(button.dataset.adminGlobalAction){await applyAdminProgress(button.dataset.adminGlobalAction);return}
+   if(button.dataset.banDuration&&pendingBanUserId){const id=pendingBanUserId,duration=button.dataset.banDuration;closeBanModal();await runAdminUserAction("ban",id,{duration})}
   });
+  $("adminBanModal")?.addEventListener("click",e=>{if(e.target===$("adminBanModal")||e.target.closest("[data-ban-close]"))closeBanModal()});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeBanModal()});
  }
- if(!adminUsersCache.length||force){
-  root.textContent=lang==="tr"?"Kullanıcılar yükleniyor...":"Loading users...";
-  try{
-   const result=await adminUsersRequest("list");
-   adminUsersCache=Array.isArray(result.users)?result.users:[];
-  }catch(err){
-   root.textContent=(lang==="tr"?"Kullanıcılar yüklenemedi: ":"Could not load users: ")+err.message;
-   $("adminUserCount").textContent="—";
-   return;
-  }
- }
- const browserAccounts=getBrowserAccountHistory();
- const browserAccountIds=new Set(browserAccounts.map(x=>x.id));
- const multiAccountCount=browserAccounts.length;
- const query=($("adminUserSearch")?.value||"").trim().toLowerCase();
- const users=adminUsersCache.filter(u=>String(u.username).toLowerCase().includes(query));
- $("adminUserCount").textContent=adminUsersCache.length;
- const multiInfo=$("adminMultiAccountInfo");if(multiInfo)multiInfo.textContent=(lang==="tr"?"Bu tarayıcıda görülen hesap: ":"Accounts seen in this browser: ")+multiAccountCount+(multiAccountCount>1?(lang==="tr"?" · olası çoklu hesap":" · possible multi-account"):"");
+ if(!adminUsersCache.length||force){root.textContent=lang==="tr"?"Kullanıcılar yükleniyor...":"Loading users...";try{const result=await adminUsersRequest("list");adminUsersCache=Array.isArray(result.users)?result.users:[]}catch(err){root.textContent=(lang==="tr"?"Kullanıcılar yüklenemedi: ":"Could not load users: ")+err.message;$("adminUserCount").textContent="—";return}}
+ const browserAccounts=getBrowserAccountHistory(),browserAccountIds=new Set(browserAccounts.map(x=>x.id)),multiAccountCount=browserAccounts.length,query=($("adminUserSearch")?.value||"").trim().toLowerCase(),users=adminUsersCache.filter(u=>String(u.username).toLowerCase().includes(query));
+ $("adminUserCount").textContent=adminUsersCache.length;const multiInfo=$("adminMultiAccountInfo");if(multiInfo)multiInfo.textContent=(lang==="tr"?"Bu tarayıcıda görülen hesap: ":"Accounts seen in this browser: ")+multiAccountCount+(multiAccountCount>1?(lang==="tr"?" · olası çoklu hesap":" · possible multi-account"):"");
  if(!users.length){root.textContent=lang==="tr"?"Kullanıcı bulunamadı.":"No users found.";return}
  root.innerHTML=users.map(u=>{
-  const banned=!!u.banned_until&&new Date(u.banned_until)>new Date();
-  const created=u.created_at?new Date(u.created_at).toLocaleDateString(lang==="tr"?"tr-TR":"en-US"):"—";
-  const multiTag=multiAccountCount>1&&browserAccountIds.has(u.id)?(lang==="tr"?" · BU TARAYICIDA ÇOKLU HESAP":" · MULTI-ACCOUNT ON THIS BROWSER"):"";
-  const safeId=escapeAdminText(u.id),xp=Math.max(0,Math.floor(Number(u.xp)||0)),lvl=Math.floor(xp/250)+1;
-  return '<div class="stat admin-user-row" style="margin:8px 0;gap:10px"><div class="admin-user-main"><b>'+escapeAdminText(u.username)+'</b><div class="small">'+(u.role==="admin"?"ADMIN":"USER")+' · '+created+(banned?' · BANNED':'')+multiTag+'</div><div class="admin-xp-current"><b>'+xp+' XP</b><span>LEVEL '+lvl+'</span></div></div><div class="admin-progress-tools"><label>XP<input type="number" min="0" max="10000000" step="1" value="'+xp+'" data-xp-input="'+safeId+'"></label><button data-admin-action="set-xp" data-user-id="'+safeId+'">'+(lang==="tr"?"XP uygula":"Set XP")+'</button><label>Level<input type="number" min="1" max="40001" step="1" value="'+lvl+'" data-level-input="'+safeId+'"></label><button data-admin-action="set-level" data-user-id="'+safeId+'">'+(lang==="tr"?"Level uygula":"Set level")+'</button><small>'+(lang==="tr"?"Her seviye 250 XP. Level değişince XP otomatik ayarlanır.":"Each level is 250 XP. Changing level automatically adjusts XP.")+'</small></div><div class="row admin-ban-tools" style="flex-wrap:wrap"><button data-admin-action="ban" data-duration="1d" data-user-id="'+safeId+'">1 day</button><button data-admin-action="ban" data-duration="7d" data-user-id="'+safeId+'">7 days</button><button data-admin-action="ban" data-duration="permanent" data-user-id="'+safeId+'">Permanent</button><button data-admin-action="unban" data-user-id="'+safeId+'">Unban</button><button class="danger" data-admin-action="delete" data-user-id="'+safeId+'">Delete</button></div></div>';
+  const banned=!!u.banned_until&&new Date(u.banned_until)>new Date(),created=u.created_at?new Date(u.created_at).toLocaleDateString(lang==="tr"?"tr-TR":"en-US"):"—",multiTag=multiAccountCount>1&&browserAccountIds.has(u.id)?(lang==="tr"?" · BU TARAYICIDA ÇOKLU HESAP":" · MULTI-ACCOUNT ON THIS BROWSER"):"",safeId=escapeAdminText(u.id),xp=Math.max(0,Math.floor(Number(u.xp)||0)),lvl=Math.floor(xp/250)+1,self=typeof currentUser!=="undefined"&&currentUser?.id===u.id;
+  return '<article class="stat admin-user-row"><div class="admin-user-main"><div class="admin-user-heading"><b>'+escapeAdminText(u.username)+'</b><span class="admin-role">'+(u.role==="admin"?"ADMIN":"USER")+'</span></div><div class="small">'+created+(banned?' · '+(lang==="tr"?"BANLI":"BANNED"):'')+multiTag+'</div><div class="admin-xp-current"><b>'+xp+' XP</b><span>LEVEL '+lvl+'</span></div></div><div class="admin-user-actions"><button class="admin-ban-button" data-admin-action="ban" data-user-id="'+safeId+'" '+(self?'disabled':'')+'>'+(lang==="tr"?"Banla":"Ban")+'</button><button data-admin-action="unban" data-user-id="'+safeId+'">'+(lang==="tr"?"Banı Kaldır":"Unban")+'</button><button class="danger" data-admin-action="delete" data-user-id="'+safeId+'" '+(self?'disabled':'')+'>'+(lang==="tr"?"Sil":"Delete")+'</button></div></article>';
  }).join("");
 }
-
 function sound(bad=false){
  if(!data.settings.sound)return;
  try{let c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=bad?160:600;g.gain.value=.04;o.start();o.stop(c.currentTime+.07)}catch{}
