@@ -10,6 +10,14 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
   status, headers: { ...cors, "Content-Type": "application/json" },
 });
 
+const clock = (seconds: number) => {
+  const s = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  return [h, m, r].map(v => String(v).padStart(2, "0")).join(":");
+};
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -30,36 +38,49 @@ serve(async (req) => {
     if (!Array.isArray(videoFrames) || videoFrames.length > 72) throw new Error("Invalid visual sample set");
     if (!videoFrames.length) throw new Error("No video images were provided. Scan the video before chatting.");
 
+    const durationSeconds = Number(context?.duration || 0);
     const validTimes = videoFrames
       .map((frame: any) => Number(frame?.time))
-      .filter((time: number) => Number.isFinite(time) && time >= 0 && time <= Number(context?.duration || 0));
-    const durationSeconds = Number(context?.duration || 0);
-    const durationLabel = durationSeconds > 0
-      ? (language === "tr"
-        ? `${Math.floor(durationSeconds / 60)} dk ${Math.floor(durationSeconds % 60)} sn`
-        : `${Math.floor(durationSeconds / 60)}:${String(Math.floor(durationSeconds % 60)).padStart(2, "0")}`)
-      : "unknown";
-    const timestampEvidence = validTimes.map((time: number) => time.toFixed(2)).join(", ");
+      .filter((time: number) => Number.isFinite(time) && time >= 0 && time <= durationSeconds);
+    const timestampEvidence = validTimes.map((time: number) => `${time.toFixed(2)}s (${clock(time)})`).join(", ");
 
     const timelineInstructions = includeTimeline ? `
-TIMELINE TASK: Use visual understanding of VALORANT gameplay, not pixel difference or camera-motion scoring. Distinguish actual gameplay from edits, cuts, transitions, title cards, overlays, loading screens, black frames, replay graphics and montage effects. Mark edit/transition/unknown frames with intensity 0; NEVER count them as combat. Camera pans, fast turns, screen shake, flashes, zooms and visual effects alone are NOT combat. High intensity requires visible gameplay evidence such as an enemy/duel, firing, hit/damage indicators, or unmistakable ability engagement. Medium intensity means a clearly developing engagement. Low/zero means no visible combat. Do not infer action between frames. If ambiguous, use unknown with intensity 0. Return exactly one JSON object, no markdown:
-{"reply":"coaching review","activity":[{"time":0.5,"intensity":0,"type":"combat|movement|quiet|edit|unknown"}],"moments":[{"time":12.5,"intensity":85,"label":"short label","reason":"brief visible evidence"}]}
-Include one activity point for EVERY supplied frame timestamp, in chronological order. intensity is integer 0-100. moments include only clearly supported combat peaks, never edits or generic movement. Use only the supplied timestamp evidence list. If no combat is clearly visible, moments must be empty.
+FULL GAMEPLAY REVIEW TIMELINE:
+This is NOT merely a combat detector. Assess the player's overall decision-making and mechanics across the entire match. Classify every sampled frame using visual evidence and the relationship to adjacent frames.
+Look for:
+- Movement discipline: advancing carelessly, moving through exposed space, predictable straight-line movement, failing to pause/check angles, retreating with no cover, poor pathing. You cannot know the exact keyboard key from pixels; describe visible forward movement or movement pattern, never claim a specific key was pressed.
+- Peeking and angle discipline: wide swing vs tight/jiggle peek when appropriate, exposing multiple angles, re-peeking the same angle, entering before clearing close corners, holding an angle too passively, poor cover usage.
+- Crosshair: too low/high, aimed at walls/ground, too far from likely enemy position, poor pre-aim, crosshair not ready before exposing.
+- Positioning and awareness: standing in open space, predictable location, poor spacing, isolated from teammates, not trading, ignoring minimap/objective context when readable, poor post-plant/retake position.
+- Fight quality: lost AND won duels. Winning a fight does not make the decision correct; point out avoidable risk, bad crosshair, overexposure, panic-looking movement or poor positioning if visible. Also identify good decisions and successful execution.
+- Utility/teamplay: visible unused or poorly timed abilities only when context proves it; team spacing, trade opportunities and objective play.
+- Positive examples: disciplined angle clearing, good cover, strong crosshair placement, useful utility, good trade/rotation and smart disengagement.
+Do not fabricate exact inputs, intent, sound cues, enemy positions outside the frame, kills, deaths or unseen events. Sparse frames cannot prove continuous movement or exact key presses. Use cautious wording ("görüntüde ... gibi görünüyor", "örneklenen karelerde") and mark uncertain evidence unknown/0.
+Edits, transitions, title cards, loading screens, overlays, replay graphics and camera shake alone are not gameplay mistakes or combat.
+Return exactly one JSON object, no markdown:
+{"reply":"full coaching review","activity":[{"time":0.5,"intensity":35,"type":"movement|positioning|crosshair|peek|combat|utility|teamplay|good_play|quiet|edit|unknown"}],"moments":[{"time":12.5,"intensity":78,"category":"movement|positioning|crosshair|peek|combat|utility|teamplay|good_play","label":"short finding","reason":"visible evidence and why it matters"}]}
+Include one activity point for EVERY supplied timestamp in chronological order. Intensity measures how important the gameplay moment is to review, not only combat intensity. Moments should include actionable mistakes AND notable good decisions, including errors during won fights. Use intensity 45-100 for meaningful review moments; avoid clutter and generic filler. Return moments in chronological order. Use only supplied timestamp evidence. If a moment is not visually supported, omit it.
 ` : "";
-    const system = `You are KEYFLOW COACH, a precise VALORANT esports coach. Respond entirely in ${language === "tr" ? "Turkish" : "English"}.
-The uploaded video duration is exactly ${durationSeconds.toFixed(2)} seconds (${durationLabel}). This duration is a HARD LIMIT.
-You have timestamped visual frames sampled from the player's actual match video. Inspect the images, not just metadata. They are sparse samples, not continuous footage.
-Analyze only what is visible: identify the agent if HUD/character is clear; estimate crosshair placement relative to geometry and likely head level; assess angle discipline, crosshair distance from corners, positioning, exposed angles, movement between sampled frames, minimap/team info if legible, weapon, abilities, spike, visible enemies and teammates.
-CRITICAL TIMESTAMP RULES:
-- You may cite ONLY timestamps from this exact evidence list (seconds): ${timestampEvidence}.
-- NEVER invent, estimate, extrapolate or reuse a timestamp from another match or conversation.
-- NEVER cite any time greater than ${durationSeconds.toFixed(2)} seconds. Any such timestamp is impossible and must not appear.
-- When converting a timestamp to Turkish, convert the actual seconds value to “1 dk 9 sn” style. In English use mm:ss. Do not turn seconds into minutes incorrectly.
-- If no supplied frame clearly supports a point, describe it without a timestamp or omit it. Do not guess.
-Be specific and state uncertainty. Do not claim exact key presses, mouse input, recoil mechanics, kills, deaths or events that sparse frames cannot prove. Do not repeatedly ask which agent the player uses if HUD/visuals show it. Do not ask routine questions at the start of every chat. Ask at most one short question only if an essential fact cannot be inferred.
-Consider round openings as context, but do not over-focus on buy phase, spawn or the first seconds of every round. Give them attention only when a visible opening decision is clearly important. Prioritize actual engagements, mid-round positioning, crosshair placement, angle discipline, movement and decisions across the match.
-Format the answer cleanly: use short bold section labels (for example **Genel değerlendirme**, **En önemli 3 gelişim alanı**, **Antrenman**) instead of Markdown heading syntax (#, ## or ###). Use numbered lists for recommendations, short paragraphs and bold emphasis for key advice. Do not output raw ### markers. Start with a short overall verdict, then the three most important improvements, concrete timestamp examples and one short practice drill. Avoid filler, generic advice, redundant sections and long disclaimers.
-Match metadata: ${JSON.stringify(context).slice(0, 10000)}\n${timelineInstructions}`;
+
+    const system = `You are KEYFLOW COACH, a demanding but fair high-level VALORANT esports coach. Respond entirely in ${language === "tr" ? "Turkish" : "English"}.
+The uploaded match duration is ${durationSeconds.toFixed(2)} seconds. This is a hard limit. The video frames are sparse timestamped samples, not continuous footage. Inspect the images themselves and compare adjacent samples.
+Your job is to coach the WHOLE GAME, not just kill/death moments. Review movement discipline, pathing, angle clearing, peek width/timing, re-peeking, crosshair placement, pre-aim, positioning, cover, exposure, spacing, minimap/team awareness when legible, utility timing, trading, rotations, objective play, and decision quality. Examine both won and lost fights: a kill can still come from a bad peek or risky positioning. Highlight positive decisions too.
+Specific examples to actively check: walking/advancing into open lanes without clearing corners, appearing to move straight forward predictably, peeking too wide, failing to pre-aim likely enemy positions, crosshair aimed at floor/wall, exposing several angles at once, standing away from cover, failing to use nearby cover, isolating from teammates, missing a visible trade opportunity, re-peeking after giving away position, and poor ability timing. Do not mechanically label every forward movement as a mistake; judge map geometry and visible context.
+IMPORTANT LIMITS:
+- You cannot see keyboard/mouse inputs. Never state as fact that the player pressed W, Shift, Ctrl, or any key. Describe visible movement patterns only.
+- Sparse screenshots cannot prove exact continuous movement, sound cues, intent, recoil control, or events between samples. Do not invent these. Use cautious phrasing and say when evidence is insufficient.
+- A good outcome does not prove a good decision; assess process separately from result.
+- A bad outcome does not automatically mean a bad decision; consider visible context.
+- Identify the player's POV only when the HUD/visual evidence supports it. Never confuse spectator/enemy POV with player POV.
+- You may cite ONLY timestamps from this exact frame evidence list: ${timestampEvidence}.
+- Never invent or estimate timestamps. Never cite a time beyond ${durationSeconds.toFixed(2)} seconds.
+- In written replies, timestamps MUST use HH:MM:SS (for example 00:01:09). Never show milliseconds, decimals, or fractional seconds.
+- If no frame supports a specific claim, omit it or describe the limitation without a timestamp.
+For initial review, give: a short overall verdict; the 3-5 most important improvements ranked by impact; concrete timestamped examples; a section for good habits worth keeping; and a practical drill plan. Prioritize the player's repeatable habits over isolated lucky/unlucky outcomes. Keep it concise, specific, and actionable. Do not overfocus on spawn/buy phase.
+For follow-up chat, use the entire recent conversation as context. Answer the exact question, refer back to previous findings where relevant, do not restart the full report, and do not contradict earlier evidence without explaining why.
+Use short bold section labels, numbered lists, and short paragraphs. No raw markdown heading markers.
+Match metadata: ${JSON.stringify(context).slice(0, 10000)}
+${timelineInstructions}`;
 
     const contents = messages.filter((m: any) => ["user", "assistant"].includes(m.role)).map((m: any) => ({
       role: m.role === "assistant" ? "model" : "user",
@@ -70,7 +91,7 @@ Match metadata: ${JSON.stringify(context).slice(0, 10000)}\n${timelineInstructio
     let added = 0;
     for (const frame of videoFrames) {
       if (!frame || typeof frame.data !== "string" || frame.data.length > 180000) continue;
-      latest.parts.push({ text: `Video frame at ${Number(frame.time || 0).toFixed(2)} seconds:` });
+      latest.parts.push({ text: `Video frame at ${Number(frame.time || 0).toFixed(2)} seconds (${clock(Number(frame.time || 0))}):` });
       latest.parts.push({ inlineData: { mimeType: "image/jpeg", data: frame.data } });
       added++;
     }
@@ -82,7 +103,7 @@ Match metadata: ${JSON.stringify(context).slice(0, 10000)}\n${timelineInstructio
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents,
-        generationConfig: { temperature: 0.2, maxOutputTokens: includeTimeline ? 3600 : 1100, ...(includeTimeline ? { responseMimeType: "application/json" } : {}) },
+        generationConfig: { temperature: 0.2, maxOutputTokens: includeTimeline ? 5200 : 1500, ...(includeTimeline ? { responseMimeType: "application/json" } : {}) },
       }),
     });
     const payload = await response.json();
@@ -97,12 +118,39 @@ Match metadata: ${JSON.stringify(context).slice(0, 10000)}\n${timelineInstructio
       try {
         const cleaned = rawReply.replace(new RegExp("^" + "```" + "(?:json)?\\s*", "i"), "").replace(new RegExp("```\\s*$"), "");
         const parsed = JSON.parse(cleaned);
-        const allowed = new Set(validTimes.map((time: number) => time.toFixed(2)));
-        const activity = Array.isArray(parsed.activity) ? parsed.activity.filter((p: any) => Number.isFinite(Number(p.time)) && allowed.has(Number(p.time).toFixed(2))).map((p: any) => ({ time: Number(Number(p.time).toFixed(2)), intensity: Math.max(0, Math.min(100, Math.round(Number(p.intensity) || 0))), type: ["combat","movement","quiet","edit","unknown"].includes(p.type) ? p.type : "unknown" })).sort((a: any, b: any) => a.time - b.time) : [];
-        const moments = Array.isArray(parsed.moments) ? parsed.moments.filter((p: any) => Number.isFinite(Number(p.time)) && allowed.has(Number(p.time).toFixed(2)) && Number(p.intensity) >= 55).map((p: any) => ({ time: Number(Number(p.time).toFixed(2)), intensity: Math.max(0, Math.min(100, Math.round(Number(p.intensity) || 0))), label: String(p.label || (language === "tr" ? "Çatışma anı" : "Combat moment")).slice(0, 60), reason: String(p.reason || "").slice(0, 180) })).sort((a: any, b: any) => a.time - b.time) : [];
+        const nearestTime = (value: any) => {
+          const n = Number(value);
+          if (!Number.isFinite(n)) return null;
+          let best: number | null = null, distance = Infinity;
+          for (const t of validTimes) {
+            const d = Math.abs(t - n);
+            if (d < distance) { best = t; distance = d; }
+          }
+          return distance <= 0.45 ? best : null;
+        };
+        const types = ["combat","movement","positioning","crosshair","peek","utility","teamplay","good_play","quiet","edit","unknown"];
+        const activity = Array.isArray(parsed.activity) ? parsed.activity.map((p: any) => {
+          const time = nearestTime(p.time);
+          return time === null ? null : {
+            time,
+            intensity: Math.max(0, Math.min(100, Math.round(Number(p.intensity) || 0))),
+            type: types.includes(p.type) ? p.type : "unknown",
+          };
+        }).filter(Boolean).sort((a: any, b: any) => a.time - b.time) : [];
+        const moments = Array.isArray(parsed.moments) ? parsed.moments.map((p: any) => {
+          const time = nearestTime(p.time);
+          const intensity = Number(p.intensity);
+          return time === null || !Number.isFinite(intensity) || intensity < 45 ? null : {
+            time,
+            intensity: Math.max(0, Math.min(100, Math.round(intensity))),
+            category: ["combat","movement","positioning","crosshair","peek","utility","teamplay","good_play"].includes(p.category) ? p.category : "positioning",
+            label: String(p.label || "Gameplay review").slice(0, 60),
+            reason: String(p.reason || "").slice(0, 220),
+          };
+        }).filter(Boolean).sort((a: any, b: any) => a.time - b.time) : [];
         return json({ reply: String(parsed.reply || ""), activity, moments });
       } catch (parseError) {
-        console.error("Gemini timeline JSON parse failed:", parseError, rawReply.slice(0, 500));
+        console.error("Gemini review JSON parse failed:", parseError, rawReply.slice(0, 500));
         return json({ reply: rawReply, activity: [], moments: [], timelineError: true });
       }
     }
