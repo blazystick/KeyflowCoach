@@ -38,6 +38,7 @@
    ?tr("Tarama bitti. "+events.length+" olası görüntü/POV geçişi buldum. İlk aday "+stamp+" civarında. Bu kesin ölüm tespiti değil. O sırada ne oluyordu?","Scan complete. I found "+events.length+" possible scene/POV transitions. The first candidate is around "+stamp+". This is not a confirmed death detection. What was happening?")
    :tr("Tarama tamamlandı ama belirgin POV geçişi adayı bulamadım. Bazı olaylar yine de kaçmış olabilir. Hangi ajanı oynuyordun?","The scan is complete, but I found no clear POV transition candidates. Some events may still have been missed. Which agent were you playing?");
   if(!c.messages.some(x=>x.analysisPrompt===true)){c.messages.push({role:"assistant",content:msg,at:now(),analysisPrompt:true});persist();render()}
+  pendingQuestion=events.length?"death":"agent";
   quick(events.length
    ?tr(["Evet, o anda ölmüştüm.","Hayır, hâlâ hayattaydım.","Başka oyuncuyu spectate ediyordum.","Video editiydi / kesmeydi.","Emin değilim."],["Yes, I had died there.","No, I was still alive.","I was spectating another player.","It was a video edit/cut.","I'm not sure."])
    :tr(["Jett","Reyna","Clove","Sage","Sova","Raze","Diğer"],["Jett","Reyna","Clove","Sage","Sova","Raze","Other"]));
