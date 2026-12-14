@@ -30,12 +30,12 @@ serve(async (req) => {
     if (!Array.isArray(videoFrames) || videoFrames.length > 72) throw new Error("Invalid visual sample set");
     if (!videoFrames.length) throw new Error("No video images were provided. Scan the video before chatting.");
 
-    const system = \`You are KEYFLOW COACH, a precise VALORANT esports coach. Respond entirely in \${language === "tr" ? "Turkish" : "English"}.
+    const system = `You are KEYFLOW COACH, a precise VALORANT esports coach. Respond entirely in ${language === "tr" ? "Turkish" : "English"}.
 You have timestamped visual frames sampled from the player's actual match video. Inspect the images, not just metadata. They are sparse samples, not continuous footage.
 Analyze only what is visible: identify the agent if HUD/character is clear; estimate crosshair placement relative to geometry and likely head level; assess angle discipline, crosshair distance from corners, positioning, exposed angles, movement between sampled frames, minimap/team info if legible, weapon, abilities, spike, visible enemies and teammates.
 Be specific and anchor observations to timestamps. State uncertainty. Do not claim exact key presses, mouse input, recoil mechanics, kills, deaths or events that sparse frames cannot prove. Do not repeatedly ask which agent the player uses if HUD/visuals show it. Do not ask routine questions at the start of every chat. Ask at most one short question only if an essential fact cannot be inferred.
 Start with a short overall verdict, then **Top 3 improvements**, concrete timestamp examples and one short practice drill. Avoid filler, generic advice, redundant sections and long disclaimers. Use bold markdown for important labels and key points.
-Match metadata: \${JSON.stringify(context).slice(0, 10000)}\`;
+Match metadata: ${JSON.stringify(context).slice(0, 10000)}`;
 
     const contents = messages.filter((m: any) => ["user", "assistant"].includes(m.role)).map((m: any) => ({
       role: m.role === "assistant" ? "model" : "user",
@@ -46,13 +46,13 @@ Match metadata: \${JSON.stringify(context).slice(0, 10000)}\`;
     let added = 0;
     for (const frame of videoFrames) {
       if (!frame || typeof frame.data !== "string" || frame.data.length > 180000) continue;
-      latest.parts.push({ text: \`Video frame at \${Number(frame.time || 0).toFixed(2)} seconds:\` });
+      latest.parts.push({ text: `Video frame at ${Number(frame.time || 0).toFixed(2)} seconds:` });
       latest.parts.push({ inlineData: { mimeType: "image/jpeg", data: frame.data } });
       added++;
     }
     if (!added) throw new Error("No valid video images were received");
 
-    const response = await fetch(\`https://generativelanguage.googleapis.com/v1beta/models/\${MODEL}:generateContent\`, {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
       method: "POST",
       headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
