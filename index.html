@@ -237,10 +237,8 @@
  <div class="card analyzer-report-card" id="matchReport" hidden>
   <div class="analyzer-report-head"><div><span class="small" data-tr="MAÇ İNCELEME RAPORU" data-en="MATCH REVIEW REPORT">MATCH REVIEW REPORT</span><h2 data-tr="Gelişim özeti" data-en="Improvement summary">Improvement summary</h2></div><span class="analyzer-local-badge" data-tr="Yerel analiz" data-en="Local analysis">Local analysis</span></div>
   <div id="analyzerSummary" class="analyzer-summary"></div>
-  <div class="grid three analyzer-metrics"><div class="stat"><span data-tr="İncelenen süre" data-en="Reviewed duration">Reviewed duration</span><b id="analyzerDuration">—</b></div><div class="stat"><span data-tr="Görüntü geçişi adayı" data-en="Possible POV/scene changes">Possible POV/scene changes</span><b id="analyzerPovCount">0</b></div><div class="stat"><span data-tr="Kamera hareketi zirvesi" data-en="Camera-motion peaks">Camera-motion peaks</span><b id="analyzerMotionCount">0</b></div></div>
-  <h3 data-tr="Öncelikli gelişim alanları" data-en="Priority improvement areas">Priority improvement areas</h3>
-  <div id="analyzerFindings" class="analyzer-findings"></div>
-  <h3 data-tr="Olası POV değişimleri" data-en="Possible POV changes">Possible POV changes</h3>
+  <div class="analyzer-duration-row"><span data-tr="İncelenen süre" data-en="Reviewed duration">İncelenen süre</span><b id="analyzerDuration">—</b></div>
+  <h3 data-tr="Kontrol edilebilecek sahne değişimleri" data-en="Scene changes to review">Kontrol edilebilecek sahne değişimleri</h3>
   <div id="analyzerPovList" class="analyzer-event-list"></div>
   <h3 data-tr="Bir sonraki maçta uygula" data-en="Apply these in your next match">Apply these in your next match</h3>
   <div id="analyzerDrills" class="analyzer-drills"></div>
@@ -250,7 +248,7 @@
  </div>
   <section class="card analyzer-coach-card" id="matchCoachCard">
    <div class="analyzer-report-head"><div><span class="small" data-tr="KİŞİSEL MAÇ KOÇUN" data-en="YOUR PERSONAL MATCH COACH">YOUR PERSONAL MATCH COACH</span><h2 data-tr="Koçla konuş" data-en="Talk to your coach">Talk to your coach</h2></div><button type="button" id="newCoachChat" data-tr="Yeni sohbet" data-en="New chat">New chat</button></div>
-   <p class="small coach-subtitle" data-tr="Ölüm, spectate ve POV değişimi gibi olayları birlikte doğrulayalım. Emin olmadığımda sana soru sorarım; tahminimi gerçekmiş gibi sunmam." data-en="Let's verify events like deaths, spectating and POV changes together. If I'm unsure, I'll ask instead of presenting a guess as fact.">Let's verify events like deaths, spectating and POV changes together. If I'm unsure, I'll ask instead of presenting a guess as fact.</p>
+   <p class="small coach-subtitle" data-tr="Tarama bitince maç yorumun otomatik hazırlanır. Sonrasında istediğin ayrıntıyı sorabilirsin." data-en="Your match review appears automatically after scanning. Then ask for any extra detail you want.">Tarama bitince maç yorumun otomatik hazırlanır. Sonrasında istediğin ayrıntıyı sorabilirsin.</p>
    <div class="coach-layout">
     <aside class="coach-history"><div class="coach-history-head"><b data-tr="Sohbet geçmişi" data-en="Chat history">Chat history</b><button type="button" id="clearCoachHistory" class="coach-clear" data-tr="Temizle" data-en="Clear">Clear</button></div><div id="coachChatList" class="coach-chat-list"></div></aside>
     <div class="coach-conversation">
@@ -258,7 +256,7 @@
      <div id="coachMessages" class="coach-messages" role="log" aria-live="polite"></div>
      
      <form id="coachChatForm" class="coach-chat-form"><textarea id="coachChatInput" rows="2" maxlength="1200" data-tr-placeholder="Koçuna bir şey sor... (Enter gönderir)" data-en-placeholder="Ask your coach... (Enter to send)" placeholder="Ask your coach... (Enter to send)"></textarea><button type="submit" class="primary" id="coachSendButton" data-tr="Gönder" data-en="Send">Send</button></form>
-     <div class="coach-privacy-note" data-tr="Sohbet geçmişi bu tarayıcıda saklanır. Video görüntüleri Gemini ile analiz edilir." data-en="Chat history is stored in this browser. Video frames are analyzed by Gemini.">Chat history is stored in this browser. The AI coach requires a deployed Supabase Edge Function and OPENAI_API_KEY.</div>
+     <div class="coach-privacy-note" data-tr="Sohbet geçmişi bu tarayıcıda saklanır. Video görüntüleri Gemini ile analiz edilir." data-en="Chat history is stored in this browser. Video frames are analyzed by Gemini.">Chat history is stored in this browser. Video frames are analyzed by Gemini.</div>
     </div>
    </div>
   </section>
