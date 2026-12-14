@@ -492,3 +492,20 @@ nav#nav button .nav-icon{position:relative;z-index:1}
 .ascent-legend span{display:flex;align-items:center;gap:6px}.ascent-legend i{width:11px;height:11px;border-radius:50%;display:inline-block;background:#087cae}
 .ascent-legend i.ally{background:#137a52}.ascent-legend i.enemy{background:#a9223d}.ascent-legend i.spike{background:#e0a52a;border-radius:2px;transform:rotate(45deg)}.ascent-legend i.utility{background:#d6a83c}
 .ascent-custom-wrap .scenario-map-caption{position:static;align-self:flex-end;background:transparent;color:var(--muted);font-size:9px;padding:0}
+
+/* 3D automated tactical replay */
+.scenario-replay-shell{width:100%;border:1px solid #334a61;border-radius:13px;overflow:hidden;background:#08121e;line-height:normal;box-shadow:0 12px 35px #0005}
+.scenario-replay-top,.scenario-replay-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;background:#101e2c;color:#dce8f5;font-size:11px}
+.scenario-replay-top strong{letter-spacing:1.2px;font-size:10px}
+.scenario-replay-top span:last-child{font-variant-numeric:tabular-nums;color:#91a9c0}
+.replay-live-dot{width:8px;height:8px;border-radius:50%;background:#fb536d;box-shadow:0 0 10px #fb536d;display:inline-block;margin-right:7px}
+#scenario3DCanvas{display:block;width:100%;height:auto;min-height:300px;max-height:500px;outline:none}
+.scenario-replay-bottom{border-top:1px solid #26394d}
+.scenario-replay-bottom button{border:1px solid #41566d;background:#1a2b3d;color:#f2f6fa;border-radius:7px;padding:7px 11px;font-size:11px;margin-left:6px;cursor:pointer}
+.scenario-replay-bottom button:disabled{opacity:.45;cursor:default}
+.scenario-replay-fallback{font-size:11px;color:var(--muted);padding:8px;text-align:center}
+.scenario-ability.replay-ability{position:relative;min-width:150px}
+.scenario-ability.replay-ability span{display:inline-flex;margin-top:5px;padding:3px 7px;border-radius:5px;background:#173a30;color:#7ee5b7;font-size:9px;font-weight:900;letter-spacing:.6px}
+.scenario-ability.replay-ability[data-state="held"] span{background:#263b59;color:#9bc8ff}
+.scenario-ability.replay-ability[data-state="used"] span{background:#492a32;color:#ff9aa7}
+@media(max-width:600px){#scenario3DCanvas{min-height:250px}.scenario-replay-top,.scenario-replay-bottom{padding:8px}.scenario-replay-bottom{align-items:flex-start;flex-direction:column}.scenario-replay-bottom button{margin:0 6px 0 0}}
