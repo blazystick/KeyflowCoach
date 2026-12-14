@@ -11,7 +11,7 @@
 <meta property="og:title" content="Keyflow Coach">
 <meta property="og:description" content="Improve your WASD, reflex and FPS training.">
 <title>Keyflow Coach</title>
-<link rel="stylesheet" href="styles.css?v=20261214-ai-coach-v3">
+<link rel="stylesheet" href="styles.css?v=20261214-vision-coach-v1">
 </head>
 <body>
 <header>
@@ -224,7 +224,7 @@
 <div class="card analyzer-upload-card">
   <div class="analyzer-upload-icon">▶</div>
   <h3 data-tr="Maç videosunu yükle" data-en="Upload match video">Upload match video</h3>
-  <p class="small" data-tr="MP4, WebM veya MOV. Video bu tarayıcıda işlenir; sunucuya yüklenmez." data-en="MP4, WebM or MOV. The video is processed in this browser and is not uploaded to a server.">MP4, WebM or MOV. The video is processed in this browser and is not uploaded to a server.</p>
+  <p class="small" data-tr="MP4, WebM veya MOV. Video cihazında kalır; seçilmiş görüntüler tarama sonrası yapay zekâya gönderilir." data-en="MP4, WebM or MOV. The video stays on your device; selected frames are sent to AI after scanning.">MP4, WebM or MOV. The video is processed in this browser and is not uploaded to a server.</p>
   <label class="analyzer-file-label" for="matchVideoInput" data-tr="Video dosyası seç" data-en="Choose video file">Choose video file</label>
   <input id="matchVideoInput" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov">
   <div id="matchFileInfo" class="small analyzer-file-info" data-tr="Henüz video seçilmedi." data-en="No video selected yet.">No video selected yet.</div>
@@ -254,10 +254,11 @@
    <div class="coach-layout">
     <aside class="coach-history"><div class="coach-history-head"><b data-tr="Sohbet geçmişi" data-en="Chat history">Chat history</b><button type="button" id="clearCoachHistory" class="coach-clear" data-tr="Temizle" data-en="Clear">Clear</button></div><div id="coachChatList" class="coach-chat-list"></div></aside>
     <div class="coach-conversation">
+     <div id="coachLocked" class="coach-locked"><strong data-tr="Önce videonu tara" data-en="Scan your video first">Önce videonu tara</strong><span data-tr="Yapay zekâ sohbeti, video görüntüleri analiz edildikten sonra açılır." data-en="AI chat unlocks after the video frames have been analyzed.">Yapay zekâ sohbeti, video görüntüleri analiz edildikten sonra açılır.</span></div>
      <div id="coachMessages" class="coach-messages" role="log" aria-live="polite"></div>
-     <div id="coachQuickReplies" class="coach-quick-replies"></div>
+     
      <form id="coachChatForm" class="coach-chat-form"><textarea id="coachChatInput" rows="2" maxlength="1200" data-tr-placeholder="Koçuna bir şey sor... (Enter gönderir)" data-en-placeholder="Ask your coach... (Enter to send)" placeholder="Ask your coach... (Enter to send)"></textarea><button type="submit" class="primary" id="coachSendButton" data-tr="Gönder" data-en="Send">Send</button></form>
-     <div class="coach-privacy-note" data-tr="Sohbet geçmişi bu tarayıcıda saklanır. Yapay zekâ koçu için Supabase Edge Function ve OPENAI_API_KEY kurulmalıdır." data-en="Chat history is stored in this browser. The AI coach requires a deployed Supabase Edge Function and OPENAI_API_KEY.">Chat history is stored in this browser. The AI coach requires a deployed Supabase Edge Function and OPENAI_API_KEY.</div>
+     <div class="coach-privacy-note" data-tr="Sohbet geçmişi bu tarayıcıda saklanır. Video görüntüleri Gemini ile analiz edilir." data-en="Chat history is stored in this browser. Video frames are analyzed by Gemini.">Chat history is stored in this browser. The AI coach requires a deployed Supabase Edge Function and OPENAI_API_KEY.</div>
     </div>
    </div>
   </section>
@@ -322,7 +323,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="scripts.js?v=20261214-ai-coach-v5"></script>
 <script src="lineups.js?v=20261214-haven-lineups-v24"></script>
-<script src="match-analyzer.js?v=20261214-ai-coach-v3"></script>
-<script src="match-coach.js?v=20261214-ai-coach-v4"></script>
+<script src="match-analyzer.js?v=20261214-vision-coach-v1"></script>
+<script src="match-coach.js?v=20261214-vision-coach-v1"></script>
 </body>
 </html>
