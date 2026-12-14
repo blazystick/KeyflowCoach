@@ -37,7 +37,7 @@
  input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
  $("newCoachChat").addEventListener("click",()=>{const c=newChat();if(videoReady){c.messages.push({role:"user",content:tr("Bu maç videosunu baştan değerlendir. Görüntülerden çıkarabildiğin bilgileri kullan; yalnızca gerçekten gerekliyse soru sor.","Review the scanned match video from the beginning. Use what you can infer from the visuals and ask only if truly necessary."),at:now()});persist();runAI(c.messages,lastVisionFrames)}});
  $("clearCoachHistory").addEventListener("click",()=>{if(!confirm(tr("Bu tarayıcıdaki tüm koç sohbetleri silinsin mi?","Delete all coach chats stored in this browser?")))return;chats=[];newChat()});
- function load(){try{const raw=JSON.parse(localStorage.getItem(storeKey())||"[]");chats=Array.isArray(raw)?raw:[]}catch(e){chats=[]}if(!chats.length)newChat(false);else activeId=chats[0].id}
+ function load(){try{const raw=JSON.parse(localStorage.getItem(storeKey())||localStorage.getItem("keyflow_match_coach_v2_"+userKey())||"[]");chats=Array.isArray(raw)?raw:[]}catch(e){chats=[]}if(!chats.length)newChat(false);else activeId=chats[0].id}
  load();render();setLock(true);window.addEventListener("keyflow:user-ready",()=>{load();render();setLock(!videoReady)});
  window.resetMatchCoachVideo=()=>{videoReady=false;lastVisionFrames=null;setLock(true);render()};
  window.matchCoachOnAnalysis=async(report,frames)=>{
