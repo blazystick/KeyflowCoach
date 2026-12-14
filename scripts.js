@@ -882,7 +882,18 @@ async function nextScenario(languageRefresh=false){
   "Extra rule: Enemy positions are uncertain and one of your abilities is already spent; do not assume a location without info.",
   "Extra rule: The enemy may rotate or fake; weigh spike timing, remaining utility and teammate spacing. The fastest-looking play may be wrong."
  ];
- $("scenarioDescription").textContent=calloutText+scenarioText(item.desc)+" "+difficultyContext[index]+" "+pressure[index];
+ const roundText=String(item.round||"").toLowerCase();
+ const scenarioTextAll=String(item.desc?.en||"")+" "+roundText;
+ const competitivePattern=/spike planted|kurulu|retake|defense|savunma/i.test(scenarioTextAll)
+  ?(lang==="tr"?"Rekabetçi maç prensibi: retake zamanlaması, çapraz ateş ve yetenekleri katmanlı kullanma.":"Competitive match concept: retake timing, crossfires and layered utility.")
+  :/5v4|4v3|3v2|sayı avantaj|numbers advantage/i.test(scenarioTextAll)
+  ?(lang==="tr"?"Rekabetçi maç prensibi: sayı avantajını tekli düellolara çevirmeden trade düzenini koruma.":"Competitive match concept: convert the numbers advantage without giving isolated duels.")
+  :/0:([0-2][0-9])|20 seconds|24 seconds|low time|son saniye/i.test(scenarioTextAll)
+  ?(lang==="tr"?"Rekabetçi maç prensibi: son saniye execute planı ve Spike kurulum süresini yönetme.":"Competitive match concept: late-round execute timing and protecting the plant window.")
+  :/fake|rotate|rotasyon|lur[kc]|flank/i.test(scenarioTextAll)
+  ?(lang==="tr"?"Rekabetçi maç prensibi: fake, lurk ve rotasyon bilgisini birbirinden ayırma.":"Competitive match concept: distinguish a fake, a lurk and a real rotation.")
+  :(lang==="tr"?"Rekabetçi maç prensibi: harita kontrolünü küçük alanlara bölüp takım utility'sini eşzamanlı kullanma.":"Competitive match concept: take map control in layers and synchronize team utility.");
+ $("scenarioDescription").textContent=calloutText+scenarioText(item.desc)+" "+difficultyContext[index]+" "+pressure[index]+" "+competitivePattern;
  renderScenarioAgent(item.agent,item.abilities||[]);
  $("scenarioOptions").innerHTML=item.opts.map((o,i)=>'<button data-scenario-answer="'+i+'"><span class="option-letter">'+String.fromCharCode(65+i)+'</span><span>'+scenarioText(o)+'</span></button>').join("");
  $("scenarioOptions").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>answerScenario(+b.dataset.scenarioAnswer)));
