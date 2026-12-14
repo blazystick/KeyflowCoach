@@ -544,7 +544,7 @@ function drawAscentHandDrawnMap(item){
  return '<div class="scenario-map-wrap custom-map-wrap ascent-custom-wrap">'+svg+legend+'<div class="scenario-map-caption">'+(trMode?"Özgün taktik şeması · oyun içi minimap değildir":"Original tactical schematic · not an in-game minimap")+'</div></div>';
 }
 function drawScenarioMap(item,mapData){
- if(String(item.map).toLowerCase()==="ascent")return drawAscentHandDrawnMap(item);
+ // Use the real top-down VALORANT minimap and map-data callout coordinates for every map.
  if(!mapData?.uuid)return '<div class="scenario-placeholder">'+(lang==="tr"?"Harita yüklenemedi":"Map unavailable")+'</div>';
  const mapId=String(mapData.displayName||item.map).toLowerCase();
  const safeMapId=({abyss:"abyss",ascent:"ascent",bind:"bind",breeze:"breeze",corrode:"corrode",fracture:"fracture",haven:"haven",icebox:"icebox",lotus:"lotus",pearl:"pearl",split:"split",summit:"summit",sunset:"sunset"})[mapId]||"ascent";
