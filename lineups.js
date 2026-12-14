@@ -41,8 +41,8 @@ function lineupSelectedAgent(){return document.getElementById("lineupAgentPicker
 function lineupSide(){return document.getElementById("lineupSideToggle")?.getAttribute("aria-checked")==="true"?"Defense":"Attack"}
 function renderLineupMapPicker(){
  const host=document.getElementById("lineupMapPicker");if(!host)return;
- const selected=lineupSelectedMap(),maps=lineupMaps();
- host.innerHTML=maps.map((map,index)=>{
+ const selected=lineupSelectedMap(),maps=lineupMaps(),visibleMaps=selected?[selected]:maps;
+ host.innerHTML=visibleMaps.map((map,index)=>{
   const active=map===selected,bg=LINEUP_MAP_BACKGROUNDS[map]||LINEUP_MAP_ASSETS[map]||"";
   return '<button type="button" class="lineup-map-tile'+(active?' is-selected':'')+'" data-map="'+lineupEscape(map)+'" style="--map-art:url(&quot;'+bg+'&quot;)" aria-pressed="'+active+'"><span class="lineup-map-bracket bracket-tl"></span><span class="lineup-map-bracket bracket-tr"></span><span class="lineup-map-bracket bracket-bl"></span><span class="lineup-map-bracket bracket-br"></span><img src="'+(LINEUP_MAP_ASSETS[map]||"")+'" alt="" loading="lazy"><span class="lineup-map-title">'+lineupEscape(map)+'</span><span class="lineup-map-underline"></span></button>';
  }).join("");
