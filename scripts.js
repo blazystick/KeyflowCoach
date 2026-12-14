@@ -495,6 +495,24 @@ function makeScenarioQuestion(base,variantIndex){
  return item;
 }
 function makeAscentScenario(base){
+ // Accept both the authored tuple format and object-shaped choices so one
+ // malformed/older scenario cannot crash the entire exam.
+ const rawChoices=Array.isArray(base?.choices)?base.choices:[];
+ const normalizedChoices=rawChoices.map(choice=>{
+  if(Array.isArray(choice)) return choice;
+  if(choice&&typeof choice==="object") return [
+   choice.tr||choice.textTr||choice.text?.tr||"",
+   choice.en||choice.textEn||choice.text?.en||"",
+   choice.whyTr||choice.why?.tr||"",
+   choice.whyEn||choice.why?.en||""
+  ];
+  return ["","","",""];
+ }).filter(choice=>choice[0]||choice[1]);
+ if(normalizedChoices.length!==4||!Number.isInteger(base.correct)||base.correct<0||base.correct>=normalizedChoices.length){
+  console.warn("Skipping invalid Ascent scenario:",base?.id||"unknown");
+  return null;
+ }
+ base={...base,choices:normalizedChoices};
  const order=base.choices.map((_,i)=>i);
  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
  const opts=order.map(i=>({
