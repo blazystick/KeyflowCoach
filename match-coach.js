@@ -10,7 +10,7 @@
  function persist(){try{localStorage.setItem(storeKey(),JSON.stringify(chats))}catch(e){console.warn("Coach history could not be saved",e)}}
  function active(){return chats.find(c=>c.id===activeId)}
  function newChat(save=true){const c={id:id(),title:tr("Yeni sohbet","New chat"),createdAt:now(),messages:[]};chats.unshift(c);activeId=c.id;if(save)persist();render();return c}
- function setLock(state){videoReady=!state;input.disabled=state||busy;sendButton.disabled=state||busy;if(locked)locked.hidden=!state;$("coachChatForm").classList.toggle("is-locked",state)}
+ function setLock(state){videoReady=!state;input.disabled=state||busy;sendButton.disabled=state||busy;if(locked)locked.hidden=!state;$("coachMessages").hidden=state;$("coachChatForm").classList.toggle("is-locked",state)}
  function formatContent(value){return esc(value).replace(/\*\*(.+?)\*\*/gs,"<strong>$1</strong>")}
  function render(){
   const c=active();$("coachMessages").innerHTML=(c?.messages||[]).map(m=>'<div class="coach-message '+(m.role==="user"?"user":"assistant")+'">'+formatContent(m.content)+'<small>'+new Date(m.at||now()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+'</small></div>').join("");
@@ -41,7 +41,7 @@
  load();render();setLock(true);window.addEventListener("keyflow:user-ready",()=>{load();render();setLock(!videoReady)});
  window.resetMatchCoachVideo=()=>{videoReady=false;lastVisionFrames=null;setLock(true);render()};
  window.matchCoachOnAnalysis=async(report,frames)=>{
-  lastVisionFrames=frames;videoReady=true;setLock(false);const c=active()||newChat(false);
+  lastVisionFrames=frames;videoReady=true;const c=newChat(false);c.title=(report.filename||tr("Maç analizi","Match review")).slice(0,34);setLock(false);
   c.messages.push({role:"user",content:tr("Yüklediğim VALORANT maç videosunu görüntülerden analiz et. Ajanımı, nişangah yerleşimimi, açı tutuşumu, pozisyonumu, hareketimi, çatışma kararlarımı, takım ve yetenek kullanımımı yalnızca görüntüde kanıt varsa değerlendir. En önemli gelişim alanlarımı önceliklendir. Gereksiz soru sorma; görüntüden anlayabildiğini kendin çıkar. **Kısa, net ve uygulanabilir bir gelişim özeti hazırla.**","Analyze my uploaded VALORANT match video from its visual frames. Evaluate my agent, crosshair placement, angle discipline, positioning, movement, duel decisions, teamwork and utility only where the visuals support it. Prioritize the most important improvements. Avoid unnecessary questions; infer what you can from the visuals. **Give me a concise, practical improvement summary.**"),at:now()});
   persist();await runAI(c.messages,frames)
  };
