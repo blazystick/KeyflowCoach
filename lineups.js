@@ -1,5 +1,5 @@
 /* KEYFLOW COACH — researched video-first VALORANT Lineup Library */
-const LINEUP_DATA = [[
+const LINEUP_DATA = [
  {
   "id": "sova-ascent-b-lobby-stairs",
   "map": "Ascent",
@@ -12296,7 +12296,6 @@ const LINEUP_DATA = [[
   "purposeEn": "Keşif Oku lineup targeting B Tree. Exact positioning and timing are shown in the source guide video.",
   "source": "https://tricks.gg/lineups/fracture/sova"
  }
-]
 ];
 const LINEUP_ASSETS={
  Sova:{portrait:"https://media.valorant-api.com/agents/320b2a48-4d9b-a075-30f1-1f93a9b638fa/fullportrait.png",icon:"https://media.valorant-api.com/agents/320b2a48-4d9b-a075-30f1-1f93a9b638fa/displayicon.png"},
