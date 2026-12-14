@@ -755,3 +755,10 @@ nav#nav button .nav-icon{position:relative;z-index:1}
 @media(max-width:760px){.lineup-refine-row{grid-template-columns:1fr}.lineup-sort-control{grid-template-columns:1fr 1fr}.lineup-map-tile{flex-basis:calc(50% - 7px)}.lineup-map-tile.is-selected{flex-basis:100%}}
 @media(max-width:480px){.lineup-map-section,.lineup-agent-panel.is-open{padding:13px}.lineup-map-tile{flex-basis:100%;min-height:110px}.lineup-section-heading,.lineup-agent-panel-head{align-items:flex-start}.lineup-side-control{flex-wrap:wrap}.lineup-sort-control{grid-template-columns:1fr}.lineup-switch{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.lineup-map-tile,.lineup-map-tile:before,.lineup-map-bracket,.lineup-map-underline,.lineup-agent-panel,.lineup-agent-choice,.lineup-switch-knob{animation:none!important;transition:none!important}}
+
+/* Ascent map palette */
+.lineup-map-tile{--map-tint:#e5ad68}
+.lineup-map-bracket{border-color:var(--map-tint)}
+.lineup-map-tile:hover,.lineup-map-tile.is-selected{border-color:var(--map-tint)}
+.lineup-map-underline{background:var(--map-tint);box-shadow:0 0 12px color-mix(in srgb,var(--map-tint) 65%,transparent)}
+.lineup-map-tile:hover .lineup-map-underline,.lineup-map-tile.is-selected .lineup-map-underline{box-shadow:0 0 18px color-mix(in srgb,var(--map-tint) 75%,transparent)}
