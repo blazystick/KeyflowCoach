@@ -842,3 +842,13 @@ nav#nav button .nav-icon{position:relative;z-index:1}
 .analyzer-guide-warning b{color:#ffc477}
 .lineup-source-link{display:inline-flex;margin-top:12px;color:var(--accent);font-weight:800;text-decoration:none}
 @media(max-width:760px){.analyzer-guide-list{grid-template-columns:1fr}}
+
+
+/* Lineup map picker: radial map reveal and compact map emblem */
+.lineup-map-picker{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;perspective:900px}
+.lineup-map-tile{transform-origin:center;will-change:transform,opacity,filter}
+.lineup-map-tile.is-selected{grid-column:1/-1}
+.lineup-map-tile:focus-visible{outline:2px solid var(--map-tint);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+ .lineup-map-tile{will-change:auto}
+}
