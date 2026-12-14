@@ -10,7 +10,7 @@ const LINEUP_DATA = [
  {id:"brim-ascent-b-lobby-default",map:"Ascent",agent:"Brimstone",ability:"Incendiary",side:"Attack",difficulty:"Easy",titleTr:"B girişinden B Default spike noktasına ateş mermisi",titleEn:"B Lobby → B Default plant molly",fromTr:"B Lobby — B Main öncesindeki B saldırı alanı",fromEn:"B Lobby — the B attacker area before B Main",toTr:"B Default — B Site'taki kutuların önündeki yaygın spike kurma noktası",toEn:"B Default — the common plant spot in front of the boxes on B",purposeTr:"B Default'a kurulan spike'ı çözmeye çalışan rakibi Brimstone'un ateş mermisiyle durdur.",purposeEn:"Stop an enemy defusing at B Default with Brimstone's Incendiary.",video:"pPmBEfqKAbo",source:"https://tricks.gg/lineups/ascent/brimstone/cm6qg49sn000rjet13ez4wilh"},
  {id:"brim-ascent-wine-a-default",map:"Ascent",agent:"Brimstone",ability:"Incendiary",side:"Attack",difficulty:"Easy",titleTr:"A Wine'dan A Default spike noktasına ateş mermisi",titleEn:"A Wine → A Default plant molly",fromTr:"A Wine — A Site'a bağlanan şarap mahzeni geçidi",fromEn:"A Wine — the wine-cellar passage connected to A Site",toTr:"A Default — A Site jeneratörünün yanındaki yaygın spike noktası",toEn:"A Default — the common plant spot beside the A Site generator",purposeTr:"A Wine tarafında güvenli kalıp spike kurulduktan sonra A Default'a ateş mermisi gönder.",purposeEn:"Stay safe near A Wine and send Incendiary to A Default after the plant.",video:"t9kw9RPD93Q",source:"https://tricks.gg/lineups/ascent/brimstone/cm6qgmu73001bjet1xybtqx8n"},
  {id:"brim-ascent-bmain-default-far",map:"Ascent",agent:"Brimstone",ability:"Incendiary",side:"Attack",difficulty:"Easy",titleTr:"B Main'den uzak B Default atışı",titleEn:"B Main → B Default long-range molly",fromTr:"B Main — B Site girişinden önceki uzun koridor",fromEn:"B Main — the long corridor before entering B Site",toTr:"B Default — B Site kutularının önündeki standart spike kurma noktası",toEn:"B Default — the standard plant spot in front of the B Site boxes",purposeTr:"B Main'den daha geride kalarak B Default'a ateş mermisi gönder; spike çözülmesini geciktir.",purposeEn:"Throw from farther back in B Main to delay a defuse at B Default.",video:"OQQjll7mywI",source:"https://tricks.gg/lineups/ascent/brimstone/cm6qgcpi2000zjet1lghw8jvs"}
-];
+].filter(item=>item.map==="Ascent");
 const LINEUP_ASSETS={
  Sova:{portrait:"https://media.valorant-api.com/agents/320b2a48-4d9b-a075-30f1-1f93a9b638fa/fullportrait.png",icon:"https://media.valorant-api.com/agents/320b2a48-4d9b-a075-30f1-1f93a9b638fa/displayicon.png"},
  Brimstone:{portrait:"https://media.valorant-api.com/agents/9f0d8ba9-4140-b941-57d3-a7ad57c6b417/fullportrait.png",icon:"https://media.valorant-api.com/agents/9f0d8ba9-4140-b941-57d3-a7ad57c6b417/displayicon.png"}
@@ -24,53 +24,68 @@ const LINEUP_MAP_ASSETS={
  Ascent:"https://media.valorant-api.com/maps/7eaecc1b-4337-bbf6-6ab9-04b8f06b3319/displayicon.png",
  Bind:"https://media.valorant-api.com/maps/2c9d57ec-4431-9c5e-2939-8f9ef6dd5cba/displayicon.png"
 };
+
+const LINEUP_MAP_BACKGROUNDS={
+ Ascent:"https://media.valorant-api.com/maps/7eaecc1b-4337-bbf6-6ab9-04b8f06b3319/splash.png"
+};
 function lineupIsTR(){return typeof lang!=="undefined"&&lang==="tr"}
 function lineupText(tr,en){return lineupIsTR()?tr:en}
 function lineupEscape(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
-function lineupFillSelect(id,values,allTR,allEN){
- const el=document.getElementById(id);if(!el)return;
- const old=el.value||"all";
- el.innerHTML='<option value="all">'+lineupEscape(lineupText(allTR,allEN))+'</option>'+values.map(v=>'<option value="'+lineupEscape(v)+'">'+lineupEscape(v)+'</option>').join("");
- if(values.includes(old))el.value=old;
-}
-function initLineupFilters(){
- lineupFillSelect("lineupMap",["Ascent","Bind"],"Tüm haritalar","All maps");
- lineupFillSelect("lineupAgent",["Brimstone","Sova"],"Tüm ajanlar","All agents");
- const side=document.getElementById("lineupSide");
- if(side){const old=side.value||"all";side.innerHTML='<option value="all">'+lineupText("Tüm taraflar","Any side")+'</option><option value="Attack">'+lineupText("Saldırı","Attack")+'</option><option value="Defense">'+lineupText("Savunma","Defense")+'</option>';side.value=old}
- const difficulty=document.getElementById("lineupDifficulty");
- if(difficulty){const old=difficulty.value||"all";difficulty.innerHTML='<option value="all">'+lineupText("Tüm zorluklar","Any difficulty")+'</option><option value="Easy">'+lineupText("Kolay","Easy")+'</option><option value="Medium">'+lineupText("Orta","Medium")+'</option><option value="Hard">'+lineupText("Zor","Hard")+'</option><option value="Pro">Pro</option>';difficulty.value=old}
- const sort=document.getElementById("lineupSort");
- if(sort){const old=sort.value||"recommended";sort.innerHTML='<option value="recommended">'+lineupText("Önerilen","Recommended")+'</option><option value="easy">'+lineupText("Kolaydan zora","Easiest first")+'</option><option value="hard">'+lineupText("Zordan kolaya","Hardest first")+'</option><option value="az">'+lineupText("Ajan A–Z","Agent A–Z")+'</option>';sort.value=old}
-}
+function lineupMaps(){return [...new Set(LINEUP_DATA.map(x=>x.map))]}
+function lineupAgents(map){return [...new Set(LINEUP_DATA.filter(x=>!map||x.map===map).map(x=>x.agent))].sort((a,b)=>a.localeCompare(b))}
+function lineupRouteLabel(x){return {from:lineupIsTR()?x.fromTr:x.fromEn,to:lineupIsTR()?x.toTr:x.toEn}}
 function lineupDifficultyLabel(level){return ({Easy:lineupText("Kolay","Easy"),Medium:lineupText("Orta","Medium"),Hard:lineupText("Zor","Hard"),Pro:"Pro"})[level]||level}
-function lineupAbilityName(ability){
- return ability==="Incendiary"?lineupText("Yakıcı ateş mermisi","Incendiary fire molly"):ability==="Recon Bolt"?lineupText("Keşif Oku","Recon Bolt"):lineupText("Şok Oku","Shock Bolt");
+function lineupAbilityName(ability){return ability==="Incendiary"?lineupText("Yakıcı ateş mermisi","Incendiary fire molly"):ability==="Recon Bolt"?lineupText("Keşif Oku","Recon Bolt"):lineupText("Şok Oku","Shock Bolt")}
+function lineupSelectedMap(){return document.getElementById("lineupMapPicker")?.dataset.selectedMap||""}
+function lineupSelectedAgent(){return document.getElementById("lineupAgentPicker")?.dataset.selectedAgent||""}
+function lineupSide(){return document.getElementById("lineupSideToggle")?.getAttribute("aria-checked")==="true"?"Defense":"Attack"}
+function renderLineupMapPicker(){
+ const host=document.getElementById("lineupMapPicker");if(!host)return;
+ const selected=lineupSelectedMap(),maps=lineupMaps();
+ host.innerHTML=maps.map((map,index)=>{
+  const active=map===selected,bg=LINEUP_MAP_BACKGROUNDS[map]||LINEUP_MAP_ASSETS[map]||"";
+  return '<button type="button" class="lineup-map-tile'+(active?' is-selected':'')+'" data-map="'+lineupEscape(map)+'" style="--map-art:url(&quot;'+bg+'&quot;)" aria-pressed="'+active+'"><span class="lineup-map-bracket bracket-tl"></span><span class="lineup-map-bracket bracket-tr"></span><span class="lineup-map-bracket bracket-bl"></span><span class="lineup-map-bracket bracket-br"></span><img src="'+(LINEUP_MAP_ASSETS[map]||"")+'" alt="" loading="lazy"><span class="lineup-map-title">'+lineupEscape(map)+'</span><span class="lineup-map-underline"></span></button>';
+ }).join("");
 }
-function lineupRouteLabel(x){
- const from=lineupIsTR()?x.fromTr:x.fromEn,to=lineupIsTR()?x.toTr:x.toEn;
- return {from,to};
+function renderLineupAgentPicker(){
+ const host=document.getElementById("lineupAgentPicker"),panel=document.getElementById("lineupAgentPanel");if(!host||!panel)return;
+ const map=lineupSelectedMap(),selected=lineupSelectedAgent();
+ panel.classList.toggle("is-open",!!map);panel.setAttribute("aria-hidden",String(!map));
+ if(!map){host.innerHTML="";return}
+ host.innerHTML=lineupAgents(map).map(agent=>{
+  const asset=LINEUP_ASSETS[agent],active=agent===selected;
+  if(!asset)return "";
+  return '<button type="button" class="lineup-agent-choice'+(active?' is-selected':'')+'" data-agent="'+lineupEscape(agent)+'" aria-pressed="'+active+'"><img src="'+asset.portrait+'" alt="" loading="lazy"><span>'+lineupEscape(agent)+'</span><i></i></button>';
+ }).join("");
+}
+function lineupSortDescription(sort){
+ const labels={
+  recommended:lineupText("Önerilen: kaynakta listelenen sırayı korur.","Recommended: keeps the source listing order."),
+  az:lineupText("Ajan adlarına göre alfabetik sıralar.","Sorts alphabetically by agent name."),
+  name:lineupText("Lineup başlıklarını A'dan Z'ye sıralar.","Sorts lineup titles from A to Z."),
+  target:lineupText("Yeteneklerin hedef bölgelerine göre sıralar.","Sorts by the ability landing / target location.")
+ };
+ const el=document.getElementById("lineupSortHelp");if(el)el.textContent=labels[sort]||labels.recommended;
 }
 function renderLineups(){
  const grid=document.getElementById("lineupGrid");if(!grid)return;
- const get=id=>document.getElementById(id)?.value||"all";
- const map=get("lineupMap"),agent=get("lineupAgent"),side=get("lineupSide"),difficulty=get("lineupDifficulty"),sort=get("lineupSort");
+ const map=lineupSelectedMap(),agent=lineupSelectedAgent(),side=lineupSide(),sort=document.getElementById("lineupSort")?.value||"recommended";
  const search=(document.getElementById("lineupSearch")?.value||"").trim().toLocaleLowerCase(lineupIsTR()?"tr-TR":"en-US");
- let list=LINEUP_DATA.filter(x=>(map==="all"||x.map===map)&&(agent==="all"||x.agent===agent)&&(side==="all"||x.side===side)&&(difficulty==="all"||x.difficulty===difficulty)&&(!search||[x.titleTr,x.titleEn,x.map,x.agent,x.ability,x.fromTr,x.fromEn,x.toTr,x.toEn,x.purposeTr,x.purposeEn].join(" ").toLocaleLowerCase(lineupIsTR()?"tr-TR":"en-US").includes(search)));
- if(sort==="easy")list.sort((a,b)=>["Easy","Medium","Hard","Pro"].indexOf(a.difficulty)-["Easy","Medium","Hard","Pro"].indexOf(b.difficulty));
- else if(sort==="hard")list.sort((a,b)=>["Easy","Medium","Hard","Pro"].indexOf(b.difficulty)-["Easy","Medium","Hard","Pro"].indexOf(a.difficulty));
- else if(sort==="az")list.sort((a,b)=>a.agent.localeCompare(b.agent));
+ let list=LINEUP_DATA.filter(x=>(!map||x.map===map)&&(!agent||x.agent===agent)&&x.side===side&&(!search||[x.titleTr,x.titleEn,x.map,x.agent,x.ability,x.fromTr,x.fromEn,x.toTr,x.toEn,x.purposeTr,x.purposeEn].join(" ").toLocaleLowerCase(lineupIsTR()?"tr-TR":"en-US").includes(search)));
+ if(sort==="az")list.sort((a,b)=>a.agent.localeCompare(b.agent));
+ else if(sort==="name")list.sort((a,b)=>(lineupIsTR()?a.titleTr:a.titleEn).localeCompare(lineupIsTR()?b.titleTr:b.titleEn));
+ else if(sort==="target")list.sort((a,b)=>(lineupIsTR()?a.toTr:a.toEn).localeCompare(lineupIsTR()?b.toTr:b.toEn));
  const total=document.getElementById("lineupTotal"),maps=document.getElementById("lineupMapCount"),agents=document.getElementById("lineupAgentCount"),count=document.getElementById("lineupResultCount");
  if(total)total.textContent=LINEUP_DATA.length;
- if(maps)maps.textContent=new Set(LINEUP_DATA.map(x=>x.map)).size;
+ if(maps)maps.textContent=lineupMaps().length;
  if(agents)agents.textContent=new Set(LINEUP_DATA.map(x=>x.agent)).size;
  if(count)count.textContent=lineupText(list.length+" sonuç",list.length+" results");
- if(!list.length){grid.innerHTML='<div class="lineup-empty"><strong>'+lineupText("Bu filtrelerle lineup bulunamadı.","No lineups match these filters.")+'</strong><span>'+lineupText("Filtreleri değiştir veya sıfırla.","Change or reset your filters.")+'</span></div>';return}
+ if(!list.length){grid.innerHTML='<div class="lineup-empty"><strong>'+lineupText("Bu seçimlerle lineup bulunamadı.","No lineups match these selections.")+'</strong><span>'+lineupText("Harita, ajan, taraf veya arama ifadesini değiştir.","Try another map, agent, side or search term.")+'</span></div>';return}
  grid.innerHTML=list.map(x=>{
   const tr=lineupIsTR(),asset=LINEUP_ASSETS[x.agent],route=lineupRouteLabel(x);
   const title=tr?x.titleTr:x.titleEn,purpose=tr?x.purposeTr:x.purposeEn;
-  const sideLabel=x.side==="Attack"?lineupText("Saldırı","Attack"):lineupText("Savunma","Defense");
-  const abilityDesc=x.ability==="Incendiary"?lineupText("Yere düştüğünde ateş alanı oluşturarak hasar verir.","Creates a damaging fire zone on impact."):x.ability==="Recon Bolt"?lineupText("Yere tutunur ve görüş alanındaki rakipleri tarar.","Sticks to a surface and scans enemies in line of sight.") :lineupText("Çarptığı yerde patlayarak hasar verir.","Explodes on impact and deals damage.");
+  const sideLabel=x.side==="Attack"?lineupText("Saldırı","Attacker"):lineupText("Savunma","Defender");
+  const abilityDesc=x.ability==="Incendiary"?lineupText("Yere düştüğünde ateş alanı oluşturarak hasar verir.","Creates a damaging fire zone on impact."):x.ability==="Recon Bolt"?lineupText("Yere tutunur ve görüş alanındaki rakipleri tarar.","Sticks to a surface and scans enemies in line of sight."):lineupText("Çarptığı yerde patlayarak hasar verir.","Explodes on impact and deals damage.");
   const thumb="https://img.youtube.com/vi/"+x.video+"/hqdefault.jpg";
   return '<article class="lineup-card"><div class="lineup-card-topline"><span class="lineup-map-name">'+lineupEscape(x.map)+'</span><span class="lineup-side-tag">'+lineupEscape(sideLabel)+'</span><span class="lineup-difficulty difficulty-'+x.difficulty.toLowerCase()+'">'+lineupEscape(lineupDifficultyLabel(x.difficulty))+'</span></div><div class="lineup-identity"><div class="lineup-agent-portrait"><img src="'+asset.portrait+'" alt="'+lineupEscape(x.agent)+' '+lineupText("ajan görseli","agent portrait")+'" loading="lazy"></div><div class="lineup-agent-copy"><span>'+lineupText("AJAN / AGENT","AGENT")+'</span><h3>'+lineupEscape(x.agent)+'</h3><div class="lineup-ability-row"><img src="'+LINEUP_ABILITY_ASSETS[x.ability]+'" alt="'+lineupEscape(x.ability)+' '+lineupText("yetenek ikonu","ability icon")+'" loading="lazy"><div><b>'+lineupEscape(lineupAbilityName(x.ability))+'</b><small>'+lineupEscape(x.ability)+'</small></div></div></div><div class="lineup-map-preview"><img src="'+LINEUP_MAP_ASSETS[x.map]+'" alt="'+lineupEscape(x.map)+' '+lineupText("harita planı","map layout")+'" loading="lazy"><strong>'+lineupEscape(x.map)+'</strong><small>'+lineupText("KUŞBAKIŞI HARİTA","TACTICAL MAP")+'</small></div></div><h4 class="lineup-title">'+lineupEscape(title)+'</h4><p class="lineup-purpose">'+lineupEscape(purpose)+'</p><div class="lineup-route-visual"><div class="lineup-route-point"><span>'+lineupText("NEREDEN ATILIR?","THROW FROM")+'</span><b>'+lineupEscape(route.from)+'</b></div><div class="lineup-route-arrow">➜</div><div class="lineup-route-point target"><span>'+lineupText("NEREYE GİDER?","LANDS AT")+'</span><b>'+lineupEscape(route.to)+'</b></div></div><div class="lineup-ability-explain"><img src="'+LINEUP_ABILITY_ASSETS[x.ability]+'" alt="" loading="lazy"><span>'+lineupEscape(abilityDesc)+'</span></div><div class="lineup-video-wrap" data-video-id="'+x.video+'"><button class="lineup-video-poster" type="button" aria-label="'+lineupText("Lineup videosunu oynat","Play lineup video")+'"><img src="'+thumb+'" alt="'+lineupEscape(title)+' '+lineupText("video kapağı","video thumbnail")+'" loading="lazy"><span class="lineup-play-button">▶</span><span class="lineup-watch-label">'+lineupText("Lineup videosunu izle","Watch lineup video")+'</span></button></div><div class="lineup-card-footer"><span>'+lineupText("Video kaynağı: Tricks.gg","Video source: Tricks.gg")+'</span><a href="'+x.source+'" target="_blank" rel="noopener noreferrer">'+lineupText("Kaynak rehber","Source guide")+' ↗</a></div></article>';
  }).join("");
@@ -79,17 +94,48 @@ function refreshLineupsLanguage(){
  const page=document.getElementById("lineups");if(!page)return;
  const search=document.getElementById("lineupSearch");
  if(search)search.placeholder=lineupText("Örn. B Main, A Site, spike kurma","e.g. B Main, A Site, post-plant");
- initLineupFilters();renderLineups();
+ renderLineupMapPicker();renderLineupAgentPicker();lineupSortDescription(document.getElementById("lineupSort")?.value||"recommended");renderLineups();
 }
 document.addEventListener("DOMContentLoaded",()=>{
- initLineupFilters();
- ["lineupMap","lineupAgent","lineupSide","lineupDifficulty","lineupSort"].forEach(id=>document.getElementById(id)?.addEventListener("change",renderLineups));
+ const mapPicker=document.getElementById("lineupMapPicker"),agentPicker=document.getElementById("lineupAgentPicker");
+ renderLineupMapPicker();renderLineupAgentPicker();
+ mapPicker?.addEventListener("click",event=>{
+  const tile=event.target.closest("[data-map]");if(!tile)return;
+  const host=document.getElementById("lineupMapPicker"),agentHost=document.getElementById("lineupAgentPicker");
+  const next=tile.dataset.map,current=host.dataset.selectedMap||"";
+  host.dataset.selectedMap=current===next?"":next;
+  agentHost.dataset.selectedAgent="";
+  renderLineupMapPicker();renderLineupAgentPicker();renderLineups();
+  if(host.dataset.selectedMap)document.getElementById("lineupAgentPanel")?.scrollIntoView({behavior:"smooth",block:"nearest"});
+ });
+ agentPicker?.addEventListener("click",event=>{
+  const tile=event.target.closest("[data-agent]");if(!tile)return;
+  const host=document.getElementById("lineupAgentPicker"),next=tile.dataset.agent;
+  host.dataset.selectedAgent=(host.dataset.selectedAgent||"")===next?"":next;
+  renderLineupAgentPicker();renderLineups();
+ });
+ document.getElementById("lineupClearAgent")?.addEventListener("click",()=>{
+  const host=document.getElementById("lineupAgentPicker");if(host)host.dataset.selectedAgent="";
+  renderLineupAgentPicker();renderLineups();
+ });
+ document.getElementById("lineupSideToggle")?.addEventListener("click",event=>{
+  const button=event.currentTarget,on=button.getAttribute("aria-checked")!=="true";
+  button.setAttribute("aria-checked",String(on));
+  const label=document.getElementById("lineupSideValue");
+  if(label)label.textContent=on?lineupText("SAVUNMA","DEFENDER"):lineupText("SALDIRI","ATTACKER");
+  renderLineups();
+ });
+ document.getElementById("lineupSort")?.addEventListener("change",event=>{lineupSortDescription(event.target.value);renderLineups()});
  document.getElementById("lineupSearch")?.addEventListener("input",renderLineups);
  document.getElementById("lineupReset")?.addEventListener("click",()=>{
-  ["lineupMap","lineupAgent","lineupSide","lineupDifficulty"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="all"});
+  const maps=document.getElementById("lineupMapPicker"),agents=document.getElementById("lineupAgentPicker");
+  if(maps)maps.dataset.selectedMap="";if(agents)agents.dataset.selectedAgent="";
+  renderLineupMapPicker();renderLineupAgentPicker();
+  const side=document.getElementById("lineupSideToggle");if(side)side.setAttribute("aria-checked","false");
+  const label=document.getElementById("lineupSideValue");if(label)label.textContent=lineupText("SALDIRI","ATTACKER");
   const sort=document.getElementById("lineupSort");if(sort)sort.value="recommended";
   const search=document.getElementById("lineupSearch");if(search)search.value="";
-  renderLineups();
+  lineupSortDescription("recommended");renderLineups();
  });
  document.getElementById("lineupGrid")?.addEventListener("click",event=>{
   const button=event.target.closest(".lineup-video-poster");if(!button)return;
