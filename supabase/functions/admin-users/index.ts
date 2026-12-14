@@ -14,9 +14,22 @@ Deno.serve(async (req) => {
   try {
     const url = Deno.env.get("SUPABASE_URL")!;
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const serviceKey = Deno.env.get("SERVICE_ROLE_KEY");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SERVICE_ROLE_KEY");
     if (!serviceKey) return json({ error: "Server admin key is not configured." }, 500);
 
+    const body = await req.json().catch(() => ({}));
+    const action = body.action || "list";
+    if (action === "check-ban") {
+      const username = String(body.username || "").trim().toLowerCase();
+      if (!/^[a-z0-9_]{3,20}$/.test(username)) return json({ banned: false });
+      const { data: profile, error } = await adminClient.from("profiles")
+        .select("ban_reason,ban_expires_at,ban_permanent").ilike("username", username).maybeSingle();
+      if (error) throw error;
+      const active = !!profile && (profile.ban_permanent === true ||
+        (!!profile.ban_expires_at && new Date(profile.ban_expires_at).getTime() > Date.now()));
+      return json({ banned: active, reason: active ? profile.ban_reason : null,
+        expiresAt: active ? profile.ban_expires_at : null, permanent: active && profile.ban_permanent === true });
+    }
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) return json({ error: "Missing authorization." }, 401);
 
@@ -30,9 +43,6 @@ Deno.serve(async (req) => {
     const adminClient = createClient(url, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const body = await req.json().catch(() => ({}));
-    const action = body.action || "list";
-
     if (action === "announcements-list") {
       const { data, error } = await adminClient.from("site_announcements")
         .select("id,title,message,type,created_at,expires_at")
@@ -84,7 +94,7 @@ Deno.serve(async (req) => {
         if (data.users.length < 1000) break;
       }
       const { data: profiles, error: profilesError } = await adminClient
-        .from("profiles").select("id, username, role, created_at");
+        .from("profiles").select("id, username, role, created_at, ban_reason, ban_expires_at, ban_permanent");
       if (profilesError) throw profilesError;
       const { data: progressRows, error: progressError } = await adminClient
         .from("user_data").select("user_id, data");
@@ -104,6 +114,9 @@ Deno.serve(async (req) => {
             level: Math.floor(xp / 250) + 1,
             created_at: u.created_at,
             banned_until: u.banned_until,
+            ban_reason: p.ban_reason || null,
+            ban_expires_at: p.ban_expires_at || null,
+            ban_permanent: p.ban_permanent === true,
           };
         }),
       });
@@ -116,15 +129,21 @@ Deno.serve(async (req) => {
     }
 
     if (action === "ban") {
-      const duration = body.duration === "permanent" ? "876000h" :
-        body.duration === "7d" ? "168h" : "24h";
-      const { error } = await adminClient.auth.admin.updateUserById(userId, { ban_duration: duration });
-      if (error) throw error;
-      return json({ success: true });
+      const permanent = body.duration === "permanent";
+      const duration = permanent ? "876000h" : body.duration === "7d" ? "168h" : "24h";
+      const expiresAt = permanent ? null : new Date(Date.now() + (body.duration === "7d" ? 7 : 1) * 86400000).toISOString();
+      const reason = String(body.reason || "").trim().slice(0, 300) || null;
+      const { error: authBanError } = await adminClient.auth.admin.updateUserById(userId, { ban_duration: duration });
+      if (authBanError) throw authBanError;
+      const { error: profileBanError } = await adminClient.from("profiles").update({ ban_reason: reason, ban_expires_at: expiresAt, ban_permanent: permanent }).eq("id", userId);
+      if (profileBanError) throw profileBanError;
+      return json({ success: true, expiresAt, permanent });
     }
     if (action === "unban") {
       const { error } = await adminClient.auth.admin.updateUserById(userId, { ban_duration: "none" });
       if (error) throw error;
+      const { error: profileError } = await adminClient.from("profiles").update({ ban_reason: null, ban_expires_at: null, ban_permanent: false }).eq("id", userId);
+      if (profileError) throw profileError;
       return json({ success: true });
     }
     if (action === "set-xp" || action === "set-level") {
@@ -148,6 +167,8 @@ Deno.serve(async (req) => {
     }
     return json({ error: "Unsupported action." }, 400);
   } catch (error) {
-    return json({ error: error instanceof Error ? error.message : "Unexpected server error." }, 500);
+    const details = error && typeof error === "object" ? [error.message, error.details, error.hint, error.code].filter(Boolean).join(" | ") : String(error);
+    console.error("admin-users error:", error);
+    return json({ error: details || "Unexpected server error." }, 500);
   }
 });
