@@ -173,7 +173,7 @@ function renderLineups(){
  if(maps)maps.textContent=new Set(LINEUP_DATA.map(x=>x.map)).size;
  if(agents)agents.textContent=new Set(LINEUP_DATA.map(x=>x.agent)).size;
  if(count)count.textContent=lineupText(list.length+" sonuç",list.length+" results");
- if(!list.length){grid.innerHTML='<div class="lineup-empty"><strong>'+lineupText("Bu seçimlerle lineup bulunamadı.","No lineups match these selections.")+'</strong><span>'+lineupText("Harita, ajan, taraf veya arama ifadesini değiştir.","Try another map, agent, side or search term.")+'</span></div>';return}
+ if(!list.length){const source=map?(LINEUP_SOURCE_URLS[map]||"https://tricks.gg/lineups"):"https://tricks.gg/lineups";grid.innerHTML='<div class="lineup-empty"><strong>'+lineupText("Bu seçim için henüz KEYFLOW içinde doğrulanmış kayıt yok.","No verified in-app entries for this selection yet.")+'</strong><span>'+lineupText("Burada kayıt uydurulmaz. Haritanın kaynak lineup arşivini açabilirsin.","Unverified entries are not invented. Open the source lineup archive for this map.")+'</span><a class="lineup-source-link" href="'+source+'" target="_blank" rel="noopener noreferrer">'+lineupText("Haritanın kaynak lineup arşivini aç","Open map source lineup archive")+' ↗</a></div>';return}
  grid.innerHTML=list.map(x=>{
   const tr=lineupIsTR(),asset=LINEUP_ASSETS[x.agent]||{portrait:"",icon:""},route=lineupRouteLabel(x);
   const title=tr?x.titleTr:x.titleEn,purpose=tr?x.purposeTr:x.purposeEn;
