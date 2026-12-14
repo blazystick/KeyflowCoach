@@ -58,7 +58,7 @@
  function addPlayerMarker(time,label,user=false){playerMarkers.push({time:Math.max(0,Math.min(video.duration||0,time)),label,user});playerMarkers.sort((a,b)=>a.time-b.time);renderMarkers()}
  function setupActivity(report){
   activityValues=(report.activity||[]).map(x=>({time:x.time,value:(Number(x.intensity)||0)/100,type:x.type||"unknown",intensity:Number(x.intensity)||0}));drawActivity();
-  activityCanvas.onmousemove=e=>{if(!activityValues.length)return;const r=activityCanvas.getBoundingClientRect(),p=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),idx=Math.min(activityValues.length-1,Math.floor(p*activityValues.length)),v=activityValues[idx];activityTip.style.display="block";activityTip.style.left=(p*100)+"%";activityTip.textContent=fmtClock(v.time)+" · "+tr("Hareket: ","Motion: ")+Math.round(v.value*100)+"%"};
+  activityCanvas.onmousemove=e=>{if(!activityValues.length)return;const r=activityCanvas.getBoundingClientRect(),p=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),idx=Math.min(activityValues.length-1,Math.floor(p*activityValues.length)),v=activityValues[idx];activityTip.style.display="block";activityTip.style.left=(p*100)+"%";activityTip.textContent=fmtClock(v.time)+" · "+tr("İnceleme önemi: ","Review priority: ")+Math.round(v.value*100)+"%"};
   activityCanvas.onmouseleave=()=>activityTip.style.display="none";
   playerMarkers=[];(report.aiMoments||[]).forEach(m=>addPlayerMarker(m.time,m.label||tr("İnceleme anı","Review moment")));
  }
