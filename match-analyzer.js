@@ -31,7 +31,7 @@
  });
  video.addEventListener("error",()=>{$("analyzeMatchButton").disabled=true;setProgress(0,tr("Tarayıcı bu video codec'ini açamadı. MP4 (H.264) veya WebM dene.","This browser could not decode the video. Try MP4 (H.264) or WebM."))});
  $("clearMatchVideo").addEventListener("click",clearVideo);
- function seekTo(time){return new Promise((resolve,reject)=>{const done=()=>{video.removeEventListener("seeked",done);resolve()};video.addEventListener("seeked",done,{once:true});video.currentTime=time;setTimeout(()=>{video.removeEventListener("seeked",done);reject(new Error("Video seek timed out"))},10000)})}
+ function seekTo(time){return new Promise((resolve,reject)=>{if(Math.abs(video.currentTime-time)<.015){resolve();return}let timer;const done=()=>{video.removeEventListener("seeked",done);clearTimeout(timer);resolve()};video.addEventListener("seeked",done,{once:true});video.currentTime=time;timer=setTimeout(()=>{video.removeEventListener("seeked",done);reject(new Error("Video seek timed out"))},10000)})}
  async function captureVisionFrames(duration,originalTime){
   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");if(!ctx)throw new Error("Could not initialize visual frame capture");
   const ratio=Math.min(1,640/video.videoWidth);canvas.width=Math.max(1,Math.round(video.videoWidth*ratio));canvas.height=Math.max(1,Math.round(video.videoHeight*ratio));
