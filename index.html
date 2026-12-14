@@ -11,7 +11,7 @@
 <meta property="og:title" content="Keyflow Coach">
 <meta property="og:description" content="Improve your WASD, reflex and FPS training.">
 <title>Keyflow Coach</title>
-<link rel="stylesheet" href="styles.css?v=20261214-native-lineups">
+<link rel="stylesheet" href="styles.css?v=20261214-lineup-videos">
 </head>
 <body>
 <header>
@@ -198,27 +198,27 @@
 </section>
 
 <section class="page" id="lineups">
- <div class="heading"><h1 data-tr="Lineup Kütüphanesi" data-en="Lineup Library">Lineup Library</h1><p data-tr="Kendi lineup arşivimiz. Harita, ajan, yetenek ve tarafa göre filtrele." data-en="Our own lineup archive. Filter by map, agent, ability and side.">Our own lineup archive. Filter by map, agent, ability and side.</p></div>
+ <div class="heading"><h1 data-tr="Lineup Kütüphanesi" data-en="Lineup Library">Lineup Library</h1><p data-tr="Ajanını, haritanı ve tarafını seç. Gerçek lineup videolarını izle ve atışın nereye gittiğini gör." data-en="Choose your agent, map and side. Watch real lineup videos and see where each ability lands.">Ajanını, haritanı ve tarafını seç. Gerçek lineup videolarını izle ve atışın nereye gittiğini gör.</p></div>
  <div class="lineup-summary">
-  <div><strong id="lineupTotal">0</strong><span data-tr="Kayıtlı lineup" data-en="Saved lineups">Saved lineups</span></div>
-  <div><strong id="lineupMapCount">0</strong><span data-tr="Harita" data-en="Maps">Maps</span></div>
-  <div><strong id="lineupAgentCount">0</strong><span data-tr="Ajan" data-en="Agents">Agents</span></div>
+  <div><strong id="lineupTotal">10</strong><span data-tr="Video rehberli lineup" data-en="Video-guided lineups">Video rehberli lineup</span></div>
+  <div><strong id="lineupMapCount">2</strong><span data-tr="Harita" data-en="Maps">Harita</span></div>
+  <div><strong id="lineupAgentCount">2</strong><span data-tr="Ajan" data-en="Agents">Ajan</span></div>
  </div>
  <div class="card lineup-filter-panel">
-  <div class="lineup-filter-heading"><div><h3 data-tr="Lineup ara" data-en="Find a lineup">Find a lineup</h3><p class="small" data-tr="Filtreleri birleştirerek istediğin atışı bul." data-en="Combine filters to find the exact utility setup.">Combine filters to find the exact utility setup.</p></div><button type="button" id="lineupReset" class="lineup-reset" data-tr="Filtreleri temizle" data-en="Clear filters">Clear filters</button></div>
+  <div class="lineup-filter-heading"><div><h3 data-tr="Aradığın lineup'ı bul" data-en="Find the lineup you need">Aradığın lineup'ı bul</h3><p class="small" data-tr="Önce haritayı seç; sonra ajan, taraf veya zorlukla daralt." data-en="Choose a map first, then narrow it down by agent, side or difficulty.">Önce haritayı seç; sonra ajan, taraf veya zorlukla daralt.</p></div><button type="button" id="lineupReset" class="lineup-reset" data-tr="Filtreleri sıfırla" data-en="Reset filters">Filtreleri sıfırla</button></div>
   <div class="lineup-filters">
-   <label><span data-tr="Harita" data-en="Map">Map</span><select id="lineupMap"><option value="all" data-tr="Tüm haritalar" data-en="All maps">All maps</option></select></label>
-   <label><span data-tr="Ajan" data-en="Agent">Agent</span><select id="lineupAgent"><option value="all" data-tr="Tüm ajanlar" data-en="All agents">All agents</option></select></label>
-   <label><span data-tr="Taraf" data-en="Side">Side</span><select id="lineupSide"><option value="all" data-tr="Hepsi" data-en="Any side">Any side</option><option value="Attack" data-tr="Saldırı" data-en="Attack">Attack</option><option value="Defense" data-tr="Savunma" data-en="Defense">Defense</option></select></label>
-   <label><span data-tr="Yetenek" data-en="Ability">Ability</span><select id="lineupAbility"><option value="all" data-tr="Tüm yetenekler" data-en="All abilities">All abilities</option></select></label>
-   <label><span data-tr="Zorluk" data-en="Difficulty">Difficulty</span><select id="lineupDifficulty"><option value="all" data-tr="Tümü" data-en="Any">Any</option><option value="Easy" data-tr="Kolay" data-en="Easy">Easy</option><option value="Medium" data-tr="Orta" data-en="Medium">Medium</option><option value="Hard" data-tr="Zor" data-en="Hard">Hard</option><option value="Pro">Pro</option></select></label>
-   <label><span data-tr="Sıralama" data-en="Sort by">Sort by</span><select id="lineupSort"><option value="newest" data-tr="Önerilen" data-en="Recommended">Recommended</option><option value="easy" data-tr="Kolaydan zora" data-en="Easiest first">Easiest first</option><option value="hard" data-tr="Zordan kolaya" data-en="Hardest first">Hardest first</option><option value="az" data-tr="Ajan A-Z" data-en="Agent A-Z">Agent A-Z</option></select></label>
-   <label class="lineup-search-label"><span data-tr="İsim veya bölge ara" data-en="Search name or location">Search name or location</span><input id="lineupSearch" type="search" placeholder="e.g. B Main, Default, Retake" data-tr-placeholder="Örn. B Main, Default, Retake" data-en-placeholder="e.g. B Main, Default, Retake"></label>
+   <label><span data-tr="1 · HARİTA" data-en="1 · MAP">1 · HARİTA</span><select id="lineupMap"><option value="all">All maps</option></select></label>
+   <label><span data-tr="2 · AJAN" data-en="2 · AGENT">2 · AJAN</span><select id="lineupAgent"><option value="all">All agents</option></select></label>
+   <label><span data-tr="3 · TARAF" data-en="3 · SIDE">3 · TARAF</span><select id="lineupSide"><option value="all">Any side</option><option value="Attack">Attack</option><option value="Defense">Defense</option></select></label>
+   <label><span data-tr="ZORLUK" data-en="DIFFICULTY">ZORLUK</span><select id="lineupDifficulty"><option value="all">Any difficulty</option><option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option><option value="Pro">Pro</option></select></label>
+   <label><span data-tr="SIRALAMA" data-en="SORT BY">SIRALAMA</span><select id="lineupSort"><option value="recommended">Recommended</option><option value="easy">Easiest first</option><option value="hard">Hardest first</option><option value="az">Agent A–Z</option></select></label>
+   <label class="lineup-search-label"><span data-tr="Bölge veya lineup ara" data-en="Search a location or lineup">Bölge veya lineup ara</span><input id="lineupSearch" type="search" placeholder="Örn. B Main, A Site, spike kurma" data-tr-placeholder="Örn. B Main, A Site, spike kurma" data-en-placeholder="e.g. B Main, A Site, post-plant"></label>
   </div>
+  <div class="lineup-filter-tip"><span class="lineup-tip-dot"></span><span data-tr="Küçük ipucu: “Ajan” filtresinden Brimstone seçersen yalnızca onun ateş mermisi lineup'larını görürsün." data-en="Quick tip: choose Brimstone under Agent to see only his Incendiary lineup videos.">Küçük ipucu: “Ajan” filtresinden Brimstone seçersen yalnızca onun ateş mermisi lineup'larını görürsün.</span></div>
  </div>
- <div class="lineup-results-head"><strong id="lineupResultCount">0 results</strong><span data-tr="Kartı açarak adım adım uygulamayı gör." data-en="Open a card to see the step-by-step lineup.">Open a card to see the step-by-step lineup.</span></div>
+ <div class="lineup-results-head"><strong id="lineupResultCount">10 sonuç</strong><span data-tr="Videoyu kartın içinden oynatabilirsin." data-en="Play the video right inside each card.">Videoyu kartın içinden oynatabilirsin.</span></div>
  <div id="lineupGrid" class="lineup-grid" aria-live="polite"></div>
- <div class="lineup-disclaimer small" data-tr="Not: Bu ilk yerel arşiv sürümüdür. Kesin piksel hizaları ve oyun içi görüntüler, doğrulanmadan eklenmez. Her lineup için kaynak bağlantısı bulunur." data-en="Note: This is the first local archive release. Exact pixel lineups and in-game images are only added after verification. Each entry includes a source link.">Note: This is the first local archive release. Exact pixel lineups and in-game images are only added after verification. Each entry includes a source link.</div>
+ <div class="lineup-disclaimer small" data-tr="Videolar ve lineup bilgileri kaynak rehberlerden derlenmiştir. Her videoyu özel oyunda dene; yamalar ve harita değişiklikleri atışları etkileyebilir." data-en="Videos and lineup details are sourced from published guides. Test each lineup in a custom game; patches and map changes can affect throws.">Videolar ve lineup bilgileri kaynak rehberlerden derlenmiştir. Her videoyu özel oyunda dene; yamalar ve harita değişiklikleri atışları etkileyebilir.</div>
 </section>
 
 <section class="page" id="matchAnalyzer">
@@ -304,7 +304,7 @@
 <div id="authGate"><div class="authCard"><div class="logo">KEYFLOW <span>COACH</span></div><h2 id="authTitle">Hesabına giriş yap</h2><p class="small">Hesabın güvenli şekilde çevrimiçi saklanır; farklı cihazlardan giriş yapabilirsin.</p><label class="small">Kullanıcı adı</label><input id="authUsername" type="text" maxlength="20" autocomplete="username" placeholder="Kullanıcı adın" required><label class="small">Şifre</label><input id="authPassword" type="password" maxlength="100" autocomplete="current-password" placeholder="En az 10 karakter"><button class="primary" id="authSubmit" onclick="submitAuth()">Giriş yap</button><button id="authToggle" onclick="toggleAuthMode()">Hesap oluştur</button><div id="authMessage" class="small"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="scripts.js?v=20261214-match-analyzer"></script>
-<script src="lineups.js?v=20261214-native-lineups"></script>
+<script src="lineups.js?v=20261214-lineup-videos"></script>
 <script src="match-analyzer.js?v=20261214-match-analyzer"></script>
 </body>
 </html>
