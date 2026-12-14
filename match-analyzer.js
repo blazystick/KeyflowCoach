@@ -141,7 +141,7 @@
  }
  function renderReport(report){
   $("matchReport").hidden=false;
-  $("analyzerSummary").textContent=tr("Video çözümlendi ve "+report.visualSamples+" zaman damgalı görüntü Gemini'ye gönderildi. Ayrıntılı oyun değerlendirmesi koç sohbetinde otomatik hazırlanıyor.","Video decoded and "+report.visualSamples+" timestamped images were sent to Gemini. Your detailed gameplay review is being generated in the coach chat.");
+  $("analyzerSummary").textContent=tr("Video çözümlendi ve "+report.visualSamples+" zaman damgalı görüntü Gemini'ye gönderildi. Ayrıntılı oyun değerlendirmesi koç sohbetinde otomatik hazırlanıyor.","Video decoded; "+report.visualSamples+" timestamped images and sampled audio (when available) are being reviewed by Gemini. Your detailed gameplay review is being generated in the coach chat.");
   $("analyzerDuration").textContent=fmtTime(report.duration);
   setupActivity(report);
   $("analyzerPovList").innerHTML='<div class="small">'+tr("Gemini hareket, pozisyon, nişangâh, peek, takım oyunu ve çatışma kararlarını inceliyor; değerlendirme tamamlanınca burada görünecek.","Gemini is reviewing movement, positioning, crosshair, peeks, teamwork and fight decisions; findings will appear here when ready.")+'</div>';
