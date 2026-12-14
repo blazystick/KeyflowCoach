@@ -935,3 +935,5 @@ body.theme-sakura button:hover{box-shadow:0 0 22px #ff9fc855}
 @keyframes coachTyping{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
 .coach-messages{scroll-behavior:smooth}
 @media(max-width:650px){.analyzer-notice{margin-top:4px;padding:14px}.analyzer-notice p{font-size:11px}}
+
+.coach-messages[hidden]{display:none}
