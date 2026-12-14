@@ -86,14 +86,56 @@
   await seekTo(Math.min(originalTime,Math.max(0,duration-.05)));return frames;
  }
  function comparePixels(a,b,width,height,yStart=0){const start=yStart*width*4;let diff=0,step=12;for(let i=start;i<a.data.length;i+=step)diff+=Math.abs(a.data[i]-b.data[i])+Math.abs(a.data[i+1]-b.data[i+1])+Math.abs(a.data[i+2]-b.data[i+2]);const sampled=Math.ceil((a.data.length-start)/step);return sampled?diff/(sampled*3*255):0}
+ async function captureAudioEvidence(file,duration){
+  let audioContext;
+  try{
+   const AudioCtx=window.AudioContext||window.webkitAudioContext;
+   if(!AudioCtx)throw new Error("Web Audio API unavailable");
+   audioContext=new AudioCtx();
+   const decoded=await audioContext.decodeAudioData(await file.arrayBuffer());
+   if(!decoded.numberOfChannels||!decoded.length)throw new Error("No audio track");
+   const mono=new Float32Array(decoded.length);
+   for(let ch=0;ch<decoded.numberOfChannels;ch++){
+    const channel=decoded.getChannelData(ch);
+    for(let i=0;i<channel.length;i++)mono[i]+=channel[i]/decoded.numberOfChannels;
+   }
+   const rate=16000,segmentSeconds=Math.min(2.5,Math.max(.5,duration));
+   const count=Math.min(24,Math.max(1,Math.ceil(duration/7.5)));
+   const silence=Math.round(rate*.18),segmentSamples=Math.max(1,Math.floor(segmentSeconds*rate));
+   const output=new Float32Array(count*segmentSamples+Math.max(0,count-1)*silence),segments=[];
+   let cursor=0;
+   for(let n=0;n<count;n++){
+    const start=duration<=segmentSeconds?0:(count===1?0:n*(duration-segmentSeconds)/(count-1));
+    const sourceStart=Math.min(mono.length-1,Math.floor(start*decoded.sampleRate));
+    for(let j=0;j<segmentSamples;j++){
+     const src= Math.min(mono.length-1,start*decoded.sampleRate+j*decoded.sampleRate/rate);
+     const lo=Math.floor(src),hi=Math.min(mono.length-1,lo+1),mix=src-lo;
+     output[cursor++]=mono[lo]*(1-mix)+mono[hi]*mix;
+    }
+    segments.push({index:n+1,start:Number(start.toFixed(2)),end:Number(Math.min(duration,start+segmentSeconds).toFixed(2))});
+    if(n<count-1)cursor+=silence;
+   }
+   const wav=new ArrayBuffer(44+output.length*2),view=new DataView(wav);
+   const write=(offset,str)=>{for(let i=0;i<str.length;i++)view.setUint8(offset+i,str.charCodeAt(i))};
+   write(0,"RIFF");view.setUint32(4,36+output.length*2,true);write(8,"WAVE");write(12,"fmt ");view.setUint32(16,16,true);
+   view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,rate,true);view.setUint32(28,rate*2,true);
+   view.setUint16(32,2,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,output.length*2,true);
+   for(let i=0;i<output.length;i++){const v=Math.max(-1,Math.min(1,output[i]));view.setInt16(44+i*2,v<0?v*32768:v*32767,true)}
+   let binary="";const bytes=new Uint8Array(wav);
+   for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
+   return {data:btoa(binary),mimeType:"audio/wav",segments,sampleRate:rate};
+  }catch(error){console.warn("Match audio extraction unavailable:",error);return null}
+  finally{try{await audioContext?.close()}catch{}}
+ }
  async function scanVideo(){
   if(!selectedFile||!Number.isFinite(video.duration))return;
   const button=$("analyzeMatchButton"),duration=video.duration,originalTime=video.currentTime;button.disabled=true;$("clearMatchVideo").disabled=true;video.pause();$("matchReport").hidden=true;hideNotice();
   try{
-   const visionFrames=await captureVisionFrames(duration,originalTime);
+   setProgress(5,tr("Video ve ses örnekleri hazırlanıyor…","Preparing video and audio samples…"));
+   const [visionFrames,audioEvidence]=await Promise.all([captureVisionFrames(duration,originalTime),captureAudioEvidence(selectedFile,duration)]);
    const report={duration,step:duration/visionFrames.length,frames:visionFrames.length,transitions:[],motionPeaks:[],activity:[],aiMoments:[],filename:selectedFile.name,visualSamples:visionFrames.length};
    lastReport=report;window.matchAnalyzerReport=report;renderReport(report);setProgress(100,tr("Gemini maçını inceliyor…","Gemini is reviewing your match…"));
-   if(window.matchCoachOnAnalysis)await window.matchCoachOnAnalysis(report,visionFrames);video.currentTime=originalTime;
+   if(window.matchCoachOnAnalysis)await window.matchCoachOnAnalysis(report,visionFrames,audioEvidence);video.currentTime=originalTime;
   }catch(error){console.error("Match Analyzer scan failed:",error);setProgress(0,tr("Tarama tamamlanamadı: ","Scan failed: ")+(error?.message||"Unknown error"));$("matchReport").hidden=true}
   finally{button.disabled=false;$("clearMatchVideo").disabled=false}
  }
