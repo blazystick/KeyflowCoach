@@ -218,7 +218,18 @@
   <div id="matchFileInfo" class="small analyzer-file-info" data-tr="Henüz video seçilmedi." data-en="No video selected yet.">No video selected yet.</div>
  </div>
  <div class="card analyzer-preview-card" id="matchPreviewCard" hidden>
-  <div class="analyzer-video-wrap"><video id="matchVideoPreview" controls playsinline preload="metadata"></video></div>
+  <div class="analyzer-video-wrap" id="analyzerPlayer">
+   <video id="matchVideoPreview" playsinline preload="metadata"></video>
+   <div class="analyzer-player-ui">
+    <div class="analyzer-activity-wrap"><div class="analyzer-activity-label" data-tr="ÇATIŞMA / HAREKET YOĞUNLUĞU TAHMİNİ" data-en="COMBAT / MOTION INTENSITY ESTIMATE">ÇATIŞMA / HAREKET YOĞUNLUĞU TAHMİNİ</div><canvas id="analyzerActivity" height="54"></canvas><div id="analyzerActivityTip" class="analyzer-activity-tip"></div></div>
+    <div class="analyzer-timeline" id="analyzerTimeline"><div class="analyzer-timeline-track"></div><div id="analyzerMarkers" class="analyzer-markers"></div><input id="analyzerSeek" type="range" min="0" max="1000" value="0" aria-label="Video timeline"></div>
+    <div class="analyzer-player-controls">
+     <div class="analyzer-control-group"><button type="button" id="analyzerPlay" aria-label="Play or pause">▶</button><button type="button" id="analyzerBack" aria-label="Back 10 seconds">↶ 10</button><button type="button" id="analyzerForward" aria-label="Forward 10 seconds">10 ↷</button><span id="analyzerClock">00:00 / 00:00</span></div>
+     <div class="analyzer-control-group"><label class="analyzer-volume">🔊 <input id="analyzerVolume" type="range" min="0" max="1" step="0.05" value="1"></label><select id="analyzerSpeed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><button type="button" id="analyzerAddMarker" data-tr="+ İşaret ekle" data-en="+ Add marker">+ İşaret ekle</button><button type="button" id="analyzerFullscreen" aria-label="Fullscreen">⛶</button></div>
+    </div>
+    <div class="analyzer-marker-help" data-tr="İşaretleri sürükleyerek taşı. Üzerine çift tıklayarak adını değiştir." data-en="Drag markers to move them. Double-click a marker to rename it.">İşaretleri sürükleyerek taşı. Üzerine çift tıklayarak adını değiştir.</div>
+   </div>
+  </div>
   <div class="row analyzer-actions"><button class="primary" id="analyzeMatchButton" disabled data-tr="Videoyu tara" data-en="Scan video">Scan video</button><button id="clearMatchVideo" data-tr="Videoyu kaldır" data-en="Remove video">Remove video</button><span class="small" id="analyzerProgress" aria-live="polite"></span></div>
   <div class="analyzer-progress-track"><div id="analyzerProgressBar"></div></div>
  </div>
