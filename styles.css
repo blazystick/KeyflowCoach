@@ -509,3 +509,13 @@ nav#nav button .nav-icon{position:relative;z-index:1}
 .scenario-ability.replay-ability[data-state="held"] span{background:#263b59;color:#9bc8ff}
 .scenario-ability.replay-ability[data-state="used"] span{background:#492a32;color:#ff9aa7}
 @media(max-width:600px){#scenario3DCanvas{min-height:250px}.scenario-replay-top,.scenario-replay-bottom{padding:8px}.scenario-replay-bottom{align-items:flex-start;flex-direction:column}.scenario-replay-bottom button{margin:0 6px 0 0}}
+
+.scenario-options button{min-height:86px;align-items:flex-start}
+.scenario-options button>span:last-child{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+.scenario-replay-shell{position:relative}
+.scenario-mini-map{position:absolute;z-index:8;top:52px;left:12px;width:132px;height:132px;border:2px solid #9bb4ca;border-radius:9px;overflow:hidden;background:#07111b;box-shadow:0 5px 20px #0009}
+.scenario-mini-map img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
+.scenario-mini-map canvas{position:absolute;width:100%;height:100%;inset:0}
+.scenario-spike-status{position:absolute;right:12px;top:54px;z-index:8;padding:7px 10px;border:1px solid #e8b84c;border-radius:7px;background:#101e2ceF;color:#ffd77a;font-size:10px;font-weight:900;letter-spacing:.5px;max-width:55%}
+#scenario3DCanvas{min-height:360px;max-height:560px}
+@media(max-width:600px){.scenario-mini-map{width:104px;height:104px;top:48px;left:8px}.scenario-spike-status{top:auto;bottom:54px;left:8px;right:auto;max-width:80%;font-size:9px}#scenario3DCanvas{min-height:330px}}
