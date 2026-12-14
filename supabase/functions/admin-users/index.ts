@@ -50,14 +50,22 @@ Deno.serve(async (req) => {
       const { data: profiles, error: profilesError } = await adminClient
         .from("profiles").select("id, username, role, created_at");
       if (profilesError) throw profilesError;
+      const { data: progressRows, error: progressError } = await adminClient
+        .from("user_data").select("user_id, data");
+      if (progressError) throw progressError;
+      const progressMap = new Map((progressRows || []).map((row: any) => [row.user_id, row.data || {}]));
       const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]));
       return json({
         users: users.map((u) => {
           const p: any = profileMap.get(u.id) || {};
+          const progress: any = progressMap.get(u.id) || {};
+          const xp = Math.max(0, Math.floor(Number(progress.xp) || 0));
           return {
             id: u.id,
             username: p.username || u.user_metadata?.username || "Unknown",
             role: p.role || "user",
+            xp,
+            level: Math.floor(xp / 250) + 1,
             created_at: u.created_at,
             banned_until: u.banned_until,
           };
@@ -67,7 +75,7 @@ Deno.serve(async (req) => {
 
     const userId = String(body.userId || "");
     if (!userId) return json({ error: "Missing user ID." }, 400);
-    if (userId === authData.user.id && action !== "unban") {
+    if (userId === authData.user.id && !["unban", "set-xp", "set-level"].includes(action)) {
       return json({ error: "You cannot apply this action to your own account." }, 400);
     }
 
@@ -82,6 +90,20 @@ Deno.serve(async (req) => {
       const { error } = await adminClient.auth.admin.updateUserById(userId, { ban_duration: "none" });
       if (error) throw error;
       return json({ success: true });
+    }
+    if (action === "set-xp" || action === "set-level") {
+      const raw = Number(action === "set-xp" ? body.xp : body.level);
+      if (!Number.isFinite(raw) || !Number.isInteger(raw) || raw < (action === "set-xp" ? 0 : 1) || raw > (action === "set-xp" ? 10000000 : 40001)) {
+        return json({ error: action === "set-xp" ? "XP must be an integer from 0 to 10,000,000." : "Level must be an integer from 1 to 40,001." }, 400);
+      }
+      const { data: existing, error: readError } = await adminClient
+        .from("user_data").select("data").eq("user_id", userId).maybeSingle();
+      if (readError) throw readError;
+      const nextData = { ...(existing?.data || {}), xp: action === "set-xp" ? raw : (raw - 1) * 250 };
+      const { error: writeError } = await adminClient.from("user_data")
+        .upsert({ user_id: userId, data: nextData, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+      if (writeError) throw writeError;
+      return json({ success: true, xp: nextData.xp, level: Math.floor(nextData.xp / 250) + 1 });
     }
     if (action === "delete") {
       const { error } = await adminClient.auth.admin.deleteUser(userId);
