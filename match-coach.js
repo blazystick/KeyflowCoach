@@ -3,10 +3,10 @@
 (()=> {
  const $=id=>document.getElementById(id);
  const form=$("coachChatForm");if(!form)return;
- const langNow=()=>window.lang==="tr"?"tr":"en";
+ const langNow=()=>typeof lang!=="undefined"&&lang==="tr"?"tr":"en";
  const tr=(a,b)=>langNow()==="tr"?a:b;
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const userKey=()=>window.currentUser?.id||"guest";
+ const userKey=()=>typeof currentUser!=="undefined"&&currentUser?.id?currentUser.id:"guest";
  const storeKey=()=>"keyflow_match_coach_v2_"+userKey();
  let chats=[],activeId=null,busy=false,pendingQuestion=null;
  const id=()=>"chat_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7);
@@ -26,10 +26,22 @@
  if(/merhaba|selam|hello|hi\b/.test(m))return trMode?"Selam! Bugün hangi konuda gelişmek istiyorsun: aim, movement, crosshair, karar verme veya utility?":"Hey! What do you want to improve today: aim, movement, crosshair, decision-making or utility?";
  return trMode?"Seni doğru yönlendirmek için biraz daha bağlam istiyorum. Hangi ajanı oynuyordun, kaçıncı round'du ve olaydan hemen önce ne yapmaya çalışıyordun? İstersen videodaki zamanı da yaz.":"I need a little more context to coach you accurately. Which agent were you playing, what round was it, and what were you trying to do just before the moment? You can also give me the video timestamp.";
  }
- async function askAI(messages){if(!window.supabaseClient?.functions?.invoke)throw new Error("Supabase client unavailable");const {data,error}=await window.supabaseClient.functions.invoke("match-coach",{body:{messages:messages.slice(-12).map(m=>({role:m.role,content:m.content})),context:context(),language:langNow()}});if(error)throw error;const reply=data?.reply||data?.choices?.[0]?.message?.content;if(!reply)throw new Error("Empty AI response");return reply}
+ async function askAI(messages){if(typeof supabaseClient==="undefined"||!supabaseClient?.functions?.invoke)throw new Error("Supabase client unavailable");const {data,error}=await supabaseClient.functions.invoke("match-coach",{body:{messages:messages.slice(-12).map(m=>({role:m.role,content:m.content})),context:context(),language:langNow()}});if(error)throw error;const reply=data?.reply||data?.choices?.[0]?.message?.content;if(!reply)throw new Error("Empty AI response");return reply}
  async function send(text){if(busy)return;const value=String(text||"").trim();if(!value)return;const c=active()||newChat(false);c.messages.push({role:"user",content:value,at:now()});if(c.title.startsWith("Yeni sohbet")||c.title==="New chat")c.title=value.slice(0,34);$("coachChatInput").value="";quick([]);persist();render();busy=true;$("coachSendButton").disabled=true;let reply;try{reply=await askAI(c.messages); }catch(err){console.warn("AI coach unavailable; using transparent local fallback",err);reply=localCoachReply(value)+"\n\n"+tr("Not: Yapay zekâ servisine şu an bağlanamadım; bu yanıt yerel koç yardımcısından geldi. Supabase Edge Function'ı dağıtıp OPENAI_API_KEY ekleyince gerçek AI sohbeti açılır.","Note: I couldn't reach the AI service, so this reply came from the local coaching helper. Deploy the Supabase Edge Function and set OPENAI_API_KEY to enable AI chat.");}c.messages.push({role:"assistant",content:reply,at:now()});persist();busy=false;$("coachSendButton").disabled=false;render()}
  form.addEventListener("submit",e=>{e.preventDefault();send($("coachChatInput").value)});$("coachChatInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});$("newCoachChat").addEventListener("click",()=>newChat());$("clearCoachHistory").addEventListener("click",()=>{if(!confirm(tr("Bu tarayıcıdaki tüm koç sohbetleri silinsin mi?","Delete all coach chats stored in this browser?")))return;chats=[];newChat()});
  load();render();quick(langNow()==="tr"?["Ölüm anlarımı incele","POV değişimini açıkla","Hangi ajanı seçmeliyim?","Aimimi nasıl geliştiririm?"]:["Review my deaths","Explain POV changes","Which agent should I play?","How do I improve my aim?"]);
  window.refreshMatchCoachLanguage=()=>render();
+ window.matchCoachOnAnalysis=report=>{
+  const c=active()||newChat(false),events=report?.transitions||[];
+  const stamp=events.length?new Date(events[0].time*1000).toISOString().slice(14,19):"";
+  const msg=events.length
+   ?tr("Tarama bitti. "+events.length+" olası görüntü/POV geçişi buldum. İlk aday "+stamp+" civarında. Bu kesin ölüm tespiti değil. O sırada ne oluyordu?","Scan complete. I found "+events.length+" possible scene/POV transitions. The first candidate is around "+stamp+". This is not a confirmed death detection. What was happening?")
+   :tr("Tarama tamamlandı ama belirgin POV geçişi adayı bulamadım. Bazı olaylar yine de kaçmış olabilir. Hangi ajanı oynuyordun?","The scan is complete, but I found no clear POV transition candidates. Some events may still have been missed. Which agent were you playing?");
+  if(!c.messages.some(x=>x.analysisPrompt===true)){c.messages.push({role:"assistant",content:msg,at:now(),analysisPrompt:true});persist();render()}
+  quick(events.length
+   ?tr(["Evet, o anda ölmüştüm.","Hayır, hâlâ hayattaydım.","Başka oyuncuyu spectate ediyordum.","Video editiydi / kesmeydi.","Emin değilim."],["Yes, I had died there.","No, I was still alive.","I was spectating another player.","It was a video edit/cut.","I'm not sure."])
+   :tr(["Jett","Reyna","Clove","Sage","Sova","Raze","Diğer"],["Jett","Reyna","Clove","Sage","Sova","Raze","Other"]));
+ };
+
  window.addEventListener("storage",e=>{if(e.key===storeKey()){load();render()}});
 })();
