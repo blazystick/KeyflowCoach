@@ -37,7 +37,7 @@ serve(async (req) => {
     if (!Array.isArray(messages) || messages.length > 20) throw new Error("Invalid conversation");
     if (!Array.isArray(videoFrames) || videoFrames.length > 72) throw new Error("Invalid visual sample set");
     if (!videoFrames.length) throw new Error("No video images were provided. Scan the video before chatting.");
-    if (audioData !== null && (typeof audioData !== "string" || audioData.length > 6000000 || !["audio/wav","audio/mpeg","audio/mp4"].includes(audioMimeType))) throw new Error("Invalid audio evidence");
+    if (audioData !== null && (typeof audioData !== "string" || audioData.length > 6000000 || !["audio/wav","audio/mpeg","audio/mp4","audio/webm","audio/ogg"].includes(audioMimeType))) throw new Error("Invalid audio evidence");
 
     const durationSeconds = Number(context?.duration || 0);
     const validTimes = videoFrames
