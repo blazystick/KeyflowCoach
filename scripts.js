@@ -179,7 +179,7 @@ async function submitAuth(){
  if(password.length<10){msg.textContent="Şifre en az 10 karakter olmalı.";return}
  const email=usernameToAuthEmail(username);
  $("authSubmit").disabled=true;msg.textContent=lang==="tr"?"Hesap kontrol ediliyor...":"Checking account...";
- try{const ban=await checkAccountBan(username);if(ban.banned){showBanScreen(ban);return}}catch(err){msg.textContent=err.message;return}
+ try{const ban=await checkAccountBan(username);if(ban.banned){showBanScreen(ban);return}}catch(err){$("authSubmit").disabled=false;msg.textContent=err.message;return}
  msg.textContent=lang==="tr"?"Bağlanılıyor...":"Connecting...";
  try{
   if(authMode==="register"){
