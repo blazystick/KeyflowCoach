@@ -293,6 +293,25 @@ $("nav").addEventListener("click",e=>{let b=e.target.closest("[data-page]");if(b
 function level(){return Math.floor(data.xp/250)+1}
 
 /* TEMA */
+function setSakuraPetals(enabled){
+ let layer=document.getElementById("sakuraPetals");
+ if(!enabled){layer?.remove();return}
+ if(layer)return;
+ layer=document.createElement("div");layer.id="sakuraPetals";layer.setAttribute("aria-hidden","true");
+ for(let i=0;i<20;i++){
+  const petal=document.createElement("span");
+  petal.className="sakura-petal";
+  petal.style.left=(Math.random()*100)+"%";
+  petal.style.animationDuration=(9+Math.random()*12)+"s";
+  petal.style.animationDelay=(-Math.random()*18)+"s";
+  petal.style.setProperty("--drift",(Math.random()*150-75)+"px");
+  petal.style.setProperty("--sway",(Math.random()*55-27)+"px");
+  petal.style.opacity=(.38+Math.random()*.48).toFixed(2);
+  petal.style.transform="scale("+(0.55+Math.random()*.65).toFixed(2)+")";
+  layer.appendChild(petal);
+ }
+ document.body.appendChild(layer);
+}
 function setThemeMode(name){
  const themes=["valorant","phantom","matrix","ice","sunset","crimson","cyberpunk","sakura"];
  if(!themes.includes(name))return;
