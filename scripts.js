@@ -288,13 +288,13 @@ function level(){return Math.floor(data.xp/250)+1}
 
 /* TEMA */
 function setThemeMode(name){
- const themes=["valorant","phantom","matrix","ice"];
+ const themes=["valorant","phantom","matrix","ice","sunset","crimson","cyberpunk","sakura"];
  if(!themes.includes(name))return;
  document.body.classList.add("theme-transition");
  themes.forEach(t=>document.body.classList.remove("theme-"+t));
  document.body.classList.add("theme-"+name);
  data.settings.theme=name;
- const colors={valorant:"#ff4655",phantom:"#bd8cff",matrix:"#39ff91",ice:"#70eaff"};
+ const colors={valorant:"#ff4655",phantom:"#bd8cff",matrix:"#39ff91",ice:"#70eaff",sunset:"#ffad5c",crimson:"#ff526f",cyberpunk:"#61f4ff",sakura:"#ff9fc8"};
  data.settings.color=colors[name];
  document.documentElement.style.setProperty("--accent",colors[name]);
  document.querySelectorAll("[data-theme-choice]").forEach(b=>b.classList.toggle("selected",b.dataset.themeChoice===name));
