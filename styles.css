@@ -852,3 +852,8 @@ nav#nav button .nav-icon{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){
  .lineup-map-tile{will-change:auto}
 }
+
+
+/* Keep the map grid in its original order and size when a filter is selected. */
+.lineup-sidebar .lineup-map-picker .lineup-map-tile.is-selected{grid-column:auto!important;flex-basis:auto!important;min-height:128px!important}
+@media(max-width:760px){.lineup-sidebar .lineup-map-picker .lineup-map-tile.is-selected{grid-column:auto!important;flex-basis:auto!important}}
