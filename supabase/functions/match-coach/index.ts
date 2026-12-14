@@ -42,7 +42,7 @@ Match metadata: \${JSON.stringify(context).slice(0, 10000)}\`;
       parts: [{ text: String(m.content ?? "").slice(0, 3500) }],
     }));
     if (!contents.length || contents[contents.length - 1].role !== "user") throw new Error("A user message is required");
-    const latest = contents[contents.length - 1];
+    const latest: any = contents[contents.length - 1];
     let added = 0;
     for (const frame of videoFrames) {
       if (!frame || typeof frame.data !== "string" || frame.data.length > 180000) continue;
