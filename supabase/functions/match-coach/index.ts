@@ -12,6 +12,13 @@ serve(async (req) => {
   try {
     const apiKey = Deno.env.get("OPENAI_API_KEY");
     if (!apiKey) throw new Error("OPENAI_API_KEY is not configured");
+
+    const auth = req.headers.get("Authorization") || "";
+    const projectUrl = Deno.env.get("SUPABASE_URL");
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    if (!auth.startsWith("Bearer ") || !projectUrl || !anonKey) throw new Error("Authentication is required");
+    const userCheck = await fetch(projectUrl + "/auth/v1/user", { headers: { "Authorization": auth, "apikey": anonKey } });
+    if (!userCheck.ok) return new Response(JSON.stringify({ error: "Please sign in to use the AI coach" }), { status: 401, headers: { ...cors, "Content-Type": "application/json" } });
     const { messages = [], context = {}, language = "en" } = await req.json();
     if (!Array.isArray(messages) || messages.length > 20) throw new Error("Invalid conversation");
     const system = `You are KEYFLOW COACH, a supportive, precise VALORANT esports coach. Speak in ${language === "tr" ? "Turkish" : "English"}. Be friendly, direct, specific and beginner-friendly. Never shame the player. Use the provided match context, but distinguish detected signals from confirmed facts. A large scene/HUD change is only a possible POV/spectator/death transition, not proof. When uncertain, ask one short clarifying question (agent, alive/dead, spectating, round, side, weapon). Do not invent kills, deaths, agent identity, key presses, crosshair positions or recoil. Standard video cannot prove keyboard input or exact recoil. Give one or two actionable improvements and a short drill. Keep answers conversational and ask follow-up questions naturally. Match context JSON: ${JSON.stringify(context).slice(0, 12000)}`;
