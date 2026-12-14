@@ -34,14 +34,14 @@
   $("coachChatList").querySelectorAll("[data-delete-chat]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();chats=chats.filter(x=>x.id!==el.dataset.deleteChat);if(!chats.length)newChat(false);else if(!active())activeId=chats[0].id;persist();render()}));
  }
  function context(){const r=window.matchAnalyzerReport||{};return {videoName:r.filename||null,duration:r.duration||null,localScanFrames:r.frames||0,visionSamples:r.visualSamples||0,possibleSceneChanges:(r.transitions||[]).slice(0,20).map(x=>({time:x.time,fullChange:x.full,hudChange:x.hud})),cameraMotionPeaks:(r.motionPeaks||[]).slice(0,20).map(x=>({time:x.time,change:x.full})),language:langNow()}}
- async function askAI(messages,visionFrames){
+ async function askAI(messages,visionFrames,includeTimeline=false){
   if(typeof supabaseClient==="undefined"||!supabaseClient?.functions?.invoke)throw new Error("Supabase client unavailable");
-  const result=await supabaseClient.functions.invoke("match-coach",{body:{messages:messages.slice(-12).map(m=>({role:m.role,content:m.content})),context:context(),language:langNow(),videoFrames:visionFrames||[]}});
-  if(result.error)throw result.error;const reply=result.data?.reply;if(!reply)throw new Error(result.data?.error||"Empty AI response");return reply
+  const result=await supabaseClient.functions.invoke("match-coach",{body:{messages:messages.slice(-12).map(m=>({role:m.role,content:m.content})),context:context(),language:langNow(),videoFrames:visionFrames||[],includeTimeline}});
+  if(result.error)throw result.error;const reply=result.data?.reply;if(!reply)throw new Error(result.data?.error||"Empty AI response");return result.data
  }
- async function runAI(messages,frames){
+ async function runAI(messages,frames,includeTimeline=false){
   busy=true;input.disabled=true;sendButton.disabled=true;render();
-  try{const reply=await askAI(messages,frames),c=active();if(c){c.messages.push({role:"assistant",content:reply,at:now()});persist()}}
+  try{const result=await askAI(messages,frames,includeTimeline),c=active();if(c){c.messages.push({role:"assistant",content:result.reply,at:now()});persist()}if(includeTimeline)window.setMatchAIActivity?.(result.activity||[],result.moments||[])}
   catch(err){console.error("Match Coach AI error:",err);const c=active();if(c){c.messages.push({role:"assistant",content:tr("Görüntü analizi Gemini'ye gönderilemedi: ","Gemini could not complete the visual review: ")+(err?.message||"Bağlantı hatası"),at:now()});persist()}}
   finally{busy=false;setLock(!videoReady);render()}
  }
@@ -56,7 +56,7 @@
  window.matchCoachOnAnalysis=async(report,frames)=>{
   lastVisionFrames=frames;videoReady=true;const c=newChat(false);c.title=(report.filename||tr("Maç analizi","Match review")).slice(0,34);setLock(false);
   c.messages.push({role:"user",content:tr("Yüklediğim VALORANT maç videosunu görüntülerden analiz et. Ajanımı, nişangah yerleşimimi, açı tutuşumu, pozisyonumu, hareketimi, çatışma kararlarımı, takım ve yetenek kullanımımı yalnızca görüntüde kanıt varsa değerlendir. En önemli gelişim alanlarımı önceliklendir. Gereksiz soru sorma; görüntüden anlayabildiğini kendin çıkar. **Kısa, net ve uygulanabilir bir gelişim özeti hazırla.**","Analyze my uploaded VALORANT match video from its visual frames. Evaluate my agent, crosshair placement, angle discipline, positioning, movement, duel decisions, teamwork and utility only where the visuals support it. Prioritize the most important improvements. Avoid unnecessary questions; infer what you can from the visuals. **Give me a concise, practical improvement summary.**"),at:now()});
-  persist();await runAI(c.messages,frames)
+  persist();await runAI(c.messages,frames,true)
  };
  window.refreshMatchCoachLanguage=()=>{render();setLock(!videoReady)};
  window.addEventListener("storage",e=>{if(e.key===storeKey()){load();render()}});
