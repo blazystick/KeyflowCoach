@@ -8808,14 +8808,54 @@ function lineupAbilityName(ability){const names={"Incendiary":lineupText("Yakıc
 function lineupSelectedMap(){return document.getElementById("lineupMapPicker")?.dataset.selectedMap||""}
 function lineupSelectedAgent(){return document.getElementById("lineupAgentPicker")?.dataset.selectedAgent||""}
 function lineupSide(){return document.getElementById("lineupSideToggle")?.getAttribute("aria-checked")==="true"?"Defense":"Attack"}
+function lineupAnimateMapBurst(host,originRect){
+ if(!host||!originRect)return;
+ const originX=originRect.left+originRect.width/2,originY=originRect.top+originRect.height/2;
+ const tiles=[...host.querySelectorAll(".lineup-map-tile")];
+ tiles.forEach((tile,index)=>{
+  const r=tile.getBoundingClientRect(),dx=originX-(r.left+r.width/2),dy=originY-(r.top+r.height/2);
+  tile.animate([
+   {opacity:0,transform:`translate(${dx}px,${dy}px) scale(.16) rotate(-7deg)`,filter:"blur(5px)"},
+   {opacity:1,transform:"translate(0,0) scale(1) rotate(0deg)",filter:"blur(0)"}
+  ],{duration:760,delay:Math.min(index*28,320),easing:"cubic-bezier(.16,1,.3,1)",fill:"both"});
+ });
+}
+function lineupCollapseMapPicker(host,targetTile,nextMap){
+ const oldTiles=[...host.querySelectorAll(".lineup-map-tile")],targetRect=targetTile.getBoundingClientRect();
+ const tx=targetRect.left+targetRect.width/2,ty=targetRect.top+targetRect.height/2;
+ oldTiles.forEach((tile,index)=>{
+  const r=tile.getBoundingClientRect(),dx=tx-(r.left+r.width/2),dy=ty-(r.top+r.height/2);
+  tile.animate([
+   {opacity:1,transform:"translate(0,0) scale(1)",filter:"blur(0)"},
+   {opacity:0,transform:`translate(${dx}px,${dy}px) scale(.12) rotate(8deg)`,filter:"blur(5px)"}
+  ],{duration:430,delay:Math.min(index*10,100),easing:"cubic-bezier(.7,0,.84,0)",fill:"forwards"});
+ });
+ host.dataset.selectedMap=nextMap;
+ host.dataset.showAllMaps="false";
+ const agentHost=document.getElementById("lineupAgentPicker");if(agentHost)agentHost.dataset.selectedAgent="";
+ const sideToggle=document.getElementById("lineupSideToggle");if(sideToggle)sideToggle.setAttribute("aria-checked","false");
+ const sideLabel=document.getElementById("lineupSideValue");if(sideLabel)sideLabel.textContent=lineupText("SALDIRI","ATTACKER");
+ const searchInput=document.getElementById("lineupSearch");if(searchInput)searchInput.value="";
+ window.setTimeout(()=>{
+  renderLineupMapPicker();
+  const selected=host.querySelector(".lineup-map-tile.is-selected");
+  if(selected){
+   const r=selected.getBoundingClientRect(),dx=tx-(r.left+r.width/2),dy=ty-(r.top+r.height/2);
+   selected.animate([
+    {opacity:0,transform:`translate(${dx}px,${dy}px) scale(.2)`,filter:"blur(5px)"},
+    {opacity:1,transform:"translate(0,0) scale(1)",filter:"blur(0)"}
+   ],{duration:620,easing:"cubic-bezier(.16,1,.3,1)",fill:"both"});
+  }
+  renderLineupAgentPicker();renderLineups();
+ },470);
+}
 function renderLineupMapPicker(){
  const host=document.getElementById("lineupMapPicker");if(!host)return;
  const selected=lineupSelectedMap(),maps=lineupMaps(),expanded=host.dataset.showAllMaps==="true";
  const visibleMaps=selected&&!expanded?maps.filter(map=>map===selected):maps;
- const changeButton=selected?'<button type="button" class="lineup-reset lineup-map-change" data-show-maps="true">'+lineupText("Harita değiştir","Change map")+'</button>':"";
- host.innerHTML=changeButton+visibleMaps.map(map=>{
-  const active=map===selected,available=true,bg=LINEUP_MAP_BACKGROUNDS[map]||LINEUP_MAP_ASSETS[map]||"";
-  return '<button type="button" class="lineup-map-tile'+(active?' is-selected':'')+(available?'':' is-locked')+'" data-map="'+lineupEscape(map)+'" data-available="'+available+'" style="--map-art:url(&quot;'+bg+'&quot;)" aria-pressed="'+active+'" aria-disabled="'+(!available)+'"><span class="lineup-map-bracket bracket-tl"></span><span class="lineup-map-bracket bracket-tr"></span><span class="lineup-map-bracket bracket-bl"></span><span class="lineup-map-bracket bracket-br"></span><img src="'+(LINEUP_MAP_ASSETS[map]||"")+'" alt="" loading="lazy"><span class="lineup-map-title">'+lineupEscape(map)+'</span><span class="lineup-map-underline"></span>'+(available?'':'<span class="lineup-map-lock">×</span>')+'</button>';
+ host.innerHTML=visibleMaps.map(map=>{
+  const active=map===selected,bg=LINEUP_MAP_BACKGROUNDS[map]||LINEUP_MAP_ASSETS[map]||"";
+  return '<button type="button" class="lineup-map-tile'+(active?' is-selected':'')+'" data-map="'+lineupEscape(map)+'" style="--map-art:url(&quot;'+bg+'&quot;)" aria-pressed="'+active+'"><span class="lineup-map-bracket bracket-tl"></span><span class="lineup-map-bracket bracket-tr"></span><span class="lineup-map-bracket bracket-bl"></span><span class="lineup-map-bracket bracket-br"></span><img src="'+(LINEUP_MAP_ASSETS[map]||"")+'" alt="" loading="lazy"><span class="lineup-map-title">'+lineupEscape(map)+'</span><span class="lineup-map-underline"></span></button>';
  }).join("");
 }
 function renderLineupAgentPicker(){
@@ -8874,22 +8914,22 @@ document.addEventListener("DOMContentLoaded",()=>{
  const mapPicker=document.getElementById("lineupMapPicker"),agentPicker=document.getElementById("lineupAgentPicker");
  renderLineupMapPicker();renderLineupAgentPicker();loadLineupMapArtwork();loadLineupAgentArtwork();
  mapPicker?.addEventListener("click",event=>{
-  if(event.target.closest("[data-show-maps]")){mapPicker.dataset.showAllMaps="true";renderLineupMapPicker();return;}
-  const tile=event.target.closest("[data-map]");if(!tile)return;if(tile.dataset.available!=="true"){const n=document.getElementById("lineupMapNotice");if(n)n.hidden=false;return;}
-  const host=document.getElementById("lineupMapPicker"),agentHost=document.getElementById("lineupAgentPicker");
-  const next=tile.dataset.map,current=host.dataset.selectedMap||"";
-  host.dataset.selectedMap=current===next?"":next;
-  host.dataset.showAllMaps="false";
-  agentHost.dataset.selectedAgent="";
-  // A map change must not carry over a previous Defense filter.
-  const sideToggle=document.getElementById("lineupSideToggle");
-  if(sideToggle)sideToggle.setAttribute("aria-checked","false");
-  const sideLabel=document.getElementById("lineupSideValue");
-  if(sideLabel)sideLabel.textContent=lineupText("SALDIRI","ATTACKER");
-  const searchInput=document.getElementById("lineupSearch");
-  if(searchInput)searchInput.value="";
-  renderLineupMapPicker();renderLineupAgentPicker();renderLineups();
-  if(host.dataset.selectedMap)document.getElementById("lineupAgentPanel")?.scrollIntoView({behavior:"smooth",block:"nearest"});
+  const tile=event.target.closest("[data-map]");if(!tile)return;
+  const host=mapPicker,current=host.dataset.selectedMap||"",next=tile.dataset.map,expanded=host.dataset.showAllMaps==="true";
+  if(current&&!expanded&&current===next){
+   const origin=tile.getBoundingClientRect();
+   host.dataset.showAllMaps="true";renderLineupMapPicker();
+   requestAnimationFrame(()=>lineupAnimateMapBurst(host,origin));
+   return;
+  }
+  if(expanded||!current){
+   lineupCollapseMapPicker(host,tile,next);
+   if(next)document.getElementById("lineupAgentPanel")?.scrollIntoView({behavior:"smooth",block:"nearest"});
+   return;
+  }
+  if(current===next)return;
+  lineupCollapseMapPicker(host,tile,next);
+  if(next)document.getElementById("lineupAgentPanel")?.scrollIntoView({behavior:"smooth",block:"nearest"});
  });
  agentPicker?.addEventListener("click",event=>{
   const tile=event.target.closest("[data-agent]");if(!tile)return;
