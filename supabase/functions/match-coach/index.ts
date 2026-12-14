@@ -30,10 +30,28 @@ serve(async (req) => {
     if (!Array.isArray(videoFrames) || videoFrames.length > 72) throw new Error("Invalid visual sample set");
     if (!videoFrames.length) throw new Error("No video images were provided. Scan the video before chatting.");
 
+    const validTimes = videoFrames
+      .map((frame: any) => Number(frame?.time))
+      .filter((time: number) => Number.isFinite(time) && time >= 0 && time <= Number(context?.duration || 0));
+    const durationSeconds = Number(context?.duration || 0);
+    const durationLabel = durationSeconds > 0
+      ? (language === "tr"
+        ? `${Math.floor(durationSeconds / 60)} dk ${Math.floor(durationSeconds % 60)} sn`
+        : `${Math.floor(durationSeconds / 60)}:${String(Math.floor(durationSeconds % 60)).padStart(2, "0")}`)
+      : "unknown";
+    const timestampEvidence = validTimes.map((time: number) => time.toFixed(2)).join(", ");
+
     const system = `You are KEYFLOW COACH, a precise VALORANT esports coach. Respond entirely in ${language === "tr" ? "Turkish" : "English"}.
+The uploaded video duration is exactly ${durationSeconds.toFixed(2)} seconds (${durationLabel}). This duration is a HARD LIMIT.
 You have timestamped visual frames sampled from the player's actual match video. Inspect the images, not just metadata. They are sparse samples, not continuous footage.
 Analyze only what is visible: identify the agent if HUD/character is clear; estimate crosshair placement relative to geometry and likely head level; assess angle discipline, crosshair distance from corners, positioning, exposed angles, movement between sampled frames, minimap/team info if legible, weapon, abilities, spike, visible enemies and teammates.
-Be specific and anchor observations to timestamps. In Turkish, write timestamps naturally as “1 dk 9 sn” (or “1 dk 9 sn civarında”), never decimal seconds such as “69.90s”; in English use mm:ss. State uncertainty. Do not claim exact key presses, mouse input, recoil mechanics, kills, deaths or events that sparse frames cannot prove. Do not repeatedly ask which agent the player uses if HUD/visuals show it. Do not ask routine questions at the start of every chat. Ask at most one short question only if an essential fact cannot be inferred.
+CRITICAL TIMESTAMP RULES:
+- You may cite ONLY timestamps from this exact evidence list (seconds): ${timestampEvidence}.
+- NEVER invent, estimate, extrapolate or reuse a timestamp from another match or conversation.
+- NEVER cite any time greater than ${durationSeconds.toFixed(2)} seconds. Any such timestamp is impossible and must not appear.
+- When converting a timestamp to Turkish, convert the actual seconds value to “1 dk 9 sn” style. In English use mm:ss. Do not turn seconds into minutes incorrectly.
+- If no supplied frame clearly supports a point, describe it without a timestamp or omit it. Do not guess.
+Be specific and state uncertainty. Do not claim exact key presses, mouse input, recoil mechanics, kills, deaths or events that sparse frames cannot prove. Do not repeatedly ask which agent the player uses if HUD/visuals show it. Do not ask routine questions at the start of every chat. Ask at most one short question only if an essential fact cannot be inferred.
 Consider round openings as context, but do not over-focus on buy phase, spawn or the first seconds of every round. Give them attention only when a visible opening decision is clearly important. Prioritize actual engagements, mid-round positioning, crosshair placement, angle discipline, movement and decisions across the match.
 Format the answer cleanly: use short bold section labels (for example **Genel değerlendirme**, **En önemli 3 gelişim alanı**, **Antrenman**) instead of Markdown heading syntax (#, ## or ###). Use numbered lists for recommendations, short paragraphs and bold emphasis for key advice. Do not output raw ### markers. Start with a short overall verdict, then the three most important improvements, concrete timestamp examples and one short practice drill. Avoid filler, generic advice, redundant sections and long disclaimers.
 Match metadata: ${JSON.stringify(context).slice(0, 10000)}`;
