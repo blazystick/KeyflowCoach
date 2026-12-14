@@ -56,10 +56,10 @@
  }
  function addPlayerMarker(time,label,user=false){playerMarkers.push({time:Math.max(0,Math.min(video.duration||0,time)),label,user});playerMarkers.sort((a,b)=>a.time-b.time);renderMarkers()}
  function setupActivity(report){
-  activityValues=(report.activity||[]).map(x=>({time:x.time,value:x.value}));drawActivity();
+  activityValues=(report.activity||[]).map(x=>({time:x.time,value:(Number(x.intensity)||0)/100,type:x.type||"unknown",intensity:Number(x.intensity)||0}));drawActivity();
   activityCanvas.onmousemove=e=>{if(!activityValues.length)return;const r=activityCanvas.getBoundingClientRect(),p=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),idx=Math.min(activityValues.length-1,Math.floor(p*activityValues.length)),v=activityValues[idx];activityTip.style.display="block";activityTip.style.left=(p*100)+"%";activityTip.textContent=fmtClock(v.time)+" · "+tr("Hareket: ","Motion: ")+Math.round(v.value*100)+"%"};
   activityCanvas.onmouseleave=()=>activityTip.style.display="none";
-  playerMarkers=[];(report.reviewMoments||[]).forEach((m,i)=>addPlayerMarker(m.time,m.kind==="scene"?tr("Görüntü değişimi","Visual change"):tr("Hareket adayı","Motion candidate")));
+  playerMarkers=[];(report.aiMoments||[]).forEach(m=>addPlayerMarker(m.time,m.label||tr("Çatışma anı","Combat moment")));
  }
  playBtn.addEventListener("click",()=>{if(video.paused)video.play().catch(()=>{});else video.pause()});
  $("analyzerBack").addEventListener("click",()=>{video.currentTime=Math.max(0,video.currentTime-10);updatePlayer()});
@@ -76,7 +76,7 @@
  async function captureVisionFrames(duration,originalTime){
   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");if(!ctx)throw new Error("Could not initialize visual frame capture");
   const ratio=Math.min(1,640/video.videoWidth);canvas.width=Math.max(1,Math.round(video.videoWidth*ratio));canvas.height=Math.max(1,Math.round(video.videoHeight*ratio));
-  const count=Math.min(72,Math.max(10,Math.ceil(duration/3))),frames=[];
+  const count=Math.min(72,Math.max(24,Math.ceil(duration/1.5))),frames=[];
   for(let i=0;i<count;i++){
    const time=Math.min(Math.max(0,duration-.08),(i+.5)*duration/count);await seekTo(time);ctx.drawImage(video,0,0,canvas.width,canvas.height);
    frames.push({time:Number(time.toFixed(2)),mimeType:"image/jpeg",data:canvas.toDataURL("image/jpeg",.48).split(",")[1]});
@@ -89,13 +89,8 @@
   if(!selectedFile||!Number.isFinite(video.duration))return;
   const button=$("analyzeMatchButton"),duration=video.duration,originalTime=video.currentTime;button.disabled=true;$("clearMatchVideo").disabled=true;video.pause();$("matchReport").hidden=true;hideNotice();
   try{
-   const canvas=document.createElement("canvas");canvas.width=96;canvas.height=54;const ctx=canvas.getContext("2d",{willReadFrequently:true});if(!ctx)throw new Error("Frame analysis unavailable");
-   const step=Math.max(1.25,duration/240),times=[];for(let t=0;t<duration;t+=step)times.push(Math.min(t,Math.max(0,duration-.05)));if(times.length<2)times.push(Math.max(0,duration-.05));
-   const frames=[];
-   for(let i=0;i<times.length;i++){await seekTo(times[i]);ctx.drawImage(video,0,0,canvas.width,canvas.height);frames.push(ctx.getImageData(0,0,canvas.width,canvas.height));setProgress((i+1)/times.length*60,tr("Video taranıyor: ","Scanning video: ")+(i+1)+"/"+times.length)}
-   const transitions=[],motionPeaks=[],activity=[];
-   for(let i=1;i<frames.length;i++){const full=comparePixels(frames[i-1],frames[i],canvas.width,canvas.height,0),hud=comparePixels(frames[i-1],frames[i],canvas.width,canvas.height,40);activity.push({time:times[i],value:full});if(full>.34&&hud>.20)transitions.push({time:times[i],full,hud});else if(full>.26)motionPeaks.push({time:times[i],full,hud})}
-   const visionFrames=await captureVisionFrames(duration,originalTime),report={duration,step,frames:frames.length,transitions,motionPeaks,activity,filename:selectedFile.name,visualSamples:visionFrames.length};
+   const visionFrames=await captureVisionFrames(duration,originalTime);
+   const report={duration,step:duration/visionFrames.length,frames:visionFrames.length,transitions:[],motionPeaks:[],activity:[],aiMoments:[],filename:selectedFile.name,visualSamples:visionFrames.length};
    lastReport=report;window.matchAnalyzerReport=report;renderReport(report);setProgress(100,tr("Gemini maçını inceliyor…","Gemini is reviewing your match…"));
    if(window.matchCoachOnAnalysis)await window.matchCoachOnAnalysis(report,visionFrames);video.currentTime=originalTime;
   }catch(error){console.error("Match Analyzer scan failed:",error);setProgress(0,tr("Tarama tamamlanamadı: ","Scan failed: ")+(error?.message||"Unknown error"));$("matchReport").hidden=true}
@@ -105,11 +100,17 @@
   $("matchReport").hidden=false;
   $("analyzerSummary").textContent=tr("Video çözümlendi ve "+report.visualSamples+" zaman damgalı görüntü Gemini'ye gönderildi. Ayrıntılı oyun değerlendirmesi koç sohbetinde otomatik hazırlanıyor.","Video decoded and "+report.visualSamples+" timestamped images were sent to Gemini. Your detailed gameplay review is being generated in the coach chat.");
   $("analyzerDuration").textContent=fmtTime(report.duration);
-  const reviewMoments=[...report.transitions.map(e=>({...e,kind:"scene"})),...report.motionPeaks.map(e=>({...e,kind:"motion"}))]
-   .sort((a,b)=>b.full-a.full).slice(0,8).sort((a,b)=>a.time-b.time);report.reviewMoments=reviewMoments;setupActivity(report);
-  $("analyzerPovList").innerHTML=reviewMoments.length?reviewMoments.map(e=>'<div class="analyzer-event"><span><b>'+fmtTime(e.time)+'</b> · '+(e.kind==="scene"?tr("Olası görüntü/HUD değişimi","Possible visual/HUD change"):tr("Kamera hareketi adayı","Possible camera-motion moment"))+'</span><button type="button" data-jump="'+e.time+'">'+tr("İzle","Review")+'</button></div>').join(""):'<div class="small">'+tr("Basit görüntü karşılaştırması belirgin bir değişim yakalayamadı. Bu, videoda çatışma veya round geçişi olmadığı anlamına gelmez; Gemini yine seçilen görüntüleri analiz eder.","The basic pixel comparison did not detect a strong change. This does not mean the video has no fights or round transitions; Gemini still analyzes the sampled frames.")+'</div>';
-  $("analyzerPovList").querySelectorAll("[data-jump]").forEach(btn=>btn.addEventListener("click",()=>{video.currentTime=Number(btn.dataset.jump);video.play().catch(()=>{})}));
+  setupActivity(report);
+  $("analyzerPovList").innerHTML='<div class="small">'+tr("Gemini gerçek oyun anlarını inceliyor; çatışma grafiği analiz tamamlanınca oluşacak.","Gemini is reviewing gameplay; the combat graph will appear when analysis is complete.")+'</div>';
  }
+ window.setMatchAIActivity=(activity,moments)=>{
+  if(!lastReport)return;
+  lastReport.activity=Array.isArray(activity)?activity:[];
+  lastReport.aiMoments=Array.isArray(moments)?moments:[];
+  window.matchAnalyzerReport=lastReport;setupActivity(lastReport);
+  $("analyzerPovList").innerHTML=lastReport.aiMoments.length?lastReport.aiMoments.map(m=>'<div class="analyzer-event"><span><b>'+fmtTime(m.time)+'</b> · '+m.label+' <small>('+m.intensity+'%)</small></span><button type="button" data-jump="'+m.time+'">'+tr("İzle","Review")+'</button></div>').join(""):'<div class="small">'+tr("Yapay zekâ belirgin bir çatışma anı doğrulayamadı. Örneklenen görüntülerde yeterli kanıt bulunmamış olabilir.","AI could not confirm a clear combat moment. The sampled frames may not contain enough evidence.")+'</div>';
+  $("analyzerPovList").querySelectorAll("[data-jump]").forEach(btn=>btn.addEventListener("click",()=>{video.currentTime=Number(btn.dataset.jump);video.play().catch(()=>{})}));
+ };
  $("analyzeMatchButton").addEventListener("click",scanVideo);
  window.refreshMatchAnalyzerLanguage=()=>{if(lastReport)renderReport(lastReport);if(selectedFile)$("matchFileInfo").textContent=selectedFile.name+" · "+(selectedFile.size/1024/1024).toFixed(1)+" MB"};
  window.addEventListener("beforeunload",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl)});
