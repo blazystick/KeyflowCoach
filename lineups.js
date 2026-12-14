@@ -90,7 +90,7 @@ const LINEUP_MAP_BACKGROUNDS={
 function lineupIsTR(){return typeof lang!=="undefined"&&lang==="tr"}
 function lineupText(tr,en){return lineupIsTR()?tr:en}
 function lineupEscape(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
-const LINEUP_MAP_ORDER=["Abyss","Ascent","Bind","Breeze","Corrode","Fracture","Haven","Icebox","Lotus","Pearl","Split","Summit","Sunset"];
+const LINEUP_MAP_ORDER=["Ascent","Abyss","Bind","Breeze","Corrode","Fracture","Haven","Icebox","Lotus","Pearl","Split","Summit","Sunset"];
 function lineupMaps(){return LINEUP_MAP_ORDER}
 async function loadLineupMapArtwork(){try{const response=await fetch("https://valorant-api.com/v1/maps");if(!response.ok)throw new Error("Map artwork unavailable");const payload=await response.json();for(const map of payload.data||[]){if(LINEUP_MAP_ORDER.includes(map.displayName)){if(map.displayIcon)LINEUP_MAP_ASSETS[map.displayName]=map.displayIcon;if(map.splash)LINEUP_MAP_BACKGROUNDS[map.displayName]=map.splash;}}renderLineupMapPicker();}catch(error){console.warn("Lineup map artwork fallback:",error.message)}}
 
