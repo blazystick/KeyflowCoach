@@ -17,7 +17,7 @@
  function clearVideo(){
   video.pause();video.removeAttribute("src");video.load();
   if(objectUrl)URL.revokeObjectURL(objectUrl);
-  objectUrl=null;selectedFile=null;lastReport=null;input.value="";
+  objectUrl=null;selectedFile=null;lastReport=null;window.matchAnalyzerReport=null;input.value="";
   $id("matchPreviewCard").hidden=true;$id("matchReport").hidden=true;
   $id("analyzeMatchButton").disabled=true;
   $id("matchFileInfo").textContent=trMode()?"Henüz video seçilmedi.":"No video selected yet.";
@@ -108,7 +108,7 @@
    else if(full>.26)motionPeaks.push({time:times[i],full,hud});
   }
   const report={duration,step,frames:frames.length,transitions,motionPeaks,filename:selectedFile.name};
-  lastReport=report;renderReport(report);
+  lastReport=report;window.matchAnalyzerReport=report;renderReport(report);
   video.currentTime=originalTime;
   button.disabled=false;$id("clearMatchVideo").disabled=false;
   setProgress(100,trMode()?"Tarama tamamlandı. Video cihazından çıkmadı.":"Scan complete. Your video stayed on this device.");
