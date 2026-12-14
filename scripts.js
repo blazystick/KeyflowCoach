@@ -610,7 +610,8 @@ function setLanguage(language){
  document.querySelectorAll("nav [data-page]").forEach(b=>{const label=b.querySelector("span");if(label)label.textContent=tr(b.dataset.page)});
  translateWholeSite();
  if(typeof refreshLineupsLanguage==="function")refreshLineupsLanguage();
- if(typeof refreshMatchAnalyzerLanguage==="function")refreshMatchAnalyzerLanguage();\n if(typeof refreshMatchCoachLanguage==="function")refreshMatchCoachLanguage();
+ if(typeof refreshMatchAnalyzerLanguage==="function")refreshMatchAnalyzerLanguage();
+ if(typeof refreshMatchCoachLanguage==="function")refreshMatchCoachLanguage();
  $("languageSelect").value=lang;$("languageHeading").textContent=lang==="en"?"English":"Türkçe";
  $("trainingCoach").textContent=tr("ready");$("reflexStatus").textContent=tr("reflexReady");updateReflexSettings();updateAimLabels();refreshCoach();
  localStorage.setItem(STORE,JSON.stringify(data));
