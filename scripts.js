@@ -495,18 +495,29 @@ function makeScenarioQuestion(base,variantIndex){
  return item;
 }
 function makeAscentScenario(base){
- const opts=base.choices.map((choice,i)=>({
-  tr:choice[0],en:choice[1],
+ const order=base.choices.map((_,i)=>i);
+ for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+ const opts=order.map(i=>({
+  tr:base.choices[i][0],en:base.choices[i][1],
   why:{
-   tr:i===base.correct?"Bu hamle, verilen konum ve süre bilgisine göre takımın birlikte alan kazanmasını ve round hedefini korumasını sağlar.":"Bu seçenek, senaryodaki belirli tehdidi yeterince çözmeden pozisyon, zaman veya takım desteği kaybettirir.",
-   en:i===base.correct?"This play uses the stated positions and timer to help the team take space together while protecting the round objective.":"This option gives up position, time or team support without properly addressing the specific threat in the scenario."
+   tr:base.choices[i][2]||"Bu kararın sonucu, takımın konumu ve round hedefiyle birlikte değerlendirilmelidir.",
+   en:base.choices[i][3]||"Evaluate this decision against your team's positions and the round objective."
   }
  }));
+ const correct=order.indexOf(base.correct);
+ const description=base.desc[lang==="tr"?0:1]||base.desc[1];
+ const planted=/spike.{0,30}(planted|plant(ed)?|kurulu|kuruldu)|(?:planted|kurulu|kuruldu).{0,30}spike/i.test(description+" "+base.round);
+ const dropped=/spike.{0,35}(down|yerde|dropped)|(?:down|yerde|dropped).{0,35}spike/i.test(description);
+ const carrierMatch=(description+" "+base.round).match(/(?:spike (?:is )?(?:with|on) |spike sende|spike takım arkadaşında|spike taşıyan(?: oyuncu)?[: ]+)([A-Z][a-z]+)/i);
  return {
   map:"Ascent",agent:base.agent,role:base.role,abilities:base.abilities,site:base.site,round:base.round,
   title:{tr:base.title[0],en:base.title[1]},desc:{tr:base.desc[0],en:base.desc[1]},
-  opts,correct:base.correct,questionId:base.id,scenarioKey:base.id,variantIndex:0,
-  mapPoints:base.mapPoints||{}
+  opts,correct,questionId:base.id,scenarioKey:base.id,variantIndex:0,
+  mapPoints:base.mapPoints||{},
+  spikeState:planted?"planted":dropped?"dropped":"carried",
+  spikeSite:planted?base.site:null,
+  spikeCarrier:carrierMatch?.[1]||null,
+  spikeLocation:dropped?(String(description).match(/A Main|B Main|Mid|Market|Tree|Heaven|Generator|Boathouse/i)||[])[0]||null:null
  };
 }
 function nextUniqueScenario(){
@@ -642,7 +653,7 @@ async function playScenario3DReplay(item,mapData){
   host.innerHTML=drawScenarioMap(item,mapData);
   return;
  }
- host.innerHTML='<div class="scenario-replay-shell"><div class="scenario-replay-top"><span class="replay-live-dot"></span><strong>'+(lang==="tr"?"3D SENARYO TEKRARI":"3D SCENARIO REPLAY")+'</strong><span id="scenarioReplayClock">00:00</span></div><canvas id="scenario3DCanvas" aria-label="3D tactical replay"></canvas><div class="scenario-replay-bottom"><span id="scenarioReplayState">'+(lang==="tr"?"Senaryo oynatılıyor":"Scenario playing")+'</span><div><button type="button" id="scenarioReplayPause">'+(lang==="tr"?"Duraklat":"Pause")+'</button><button type="button" id="scenarioReplaySkip">'+(lang==="tr"?"Soruyu göster":"Show question")+'</button></div></div></div>';
+ host.innerHTML='<div class="scenario-replay-shell"><div class="scenario-replay-top"><span class="replay-live-dot"></span><strong>'+(lang==="tr"?"3D SENARYO TEKRARI":"3D SCENARIO REPLAY")+'</strong><span id="scenarioReplayClock">00:00</span></div><canvas id="scenario3DCanvas" aria-label="First-person 3D tactical replay"></canvas><div class="scenario-mini-map"><img id="scenarioMiniMapImage" alt=""><canvas id="scenarioMiniMapCanvas" width="220" height="220"></canvas></div><div class="scenario-replay-bottom"><span id="scenarioReplayState">'+(lang==="tr"?"Senaryo oynatılıyor":"Scenario playing")+'</span><div><button type="button" id="scenarioReplayPause">'+(lang==="tr"?"Duraklat":"Pause")+'</button><button type="button" id="scenarioReplaySkip">'+(lang==="tr"?"Soruyu göster":"Show question")+'</button></div></div></div>';
  const canvas=$("scenario3DCanvas"),clock=$("scenarioReplayClock"),state=$("scenarioReplayState"),pauseBtn=$("scenarioReplayPause"),skipBtn=$("scenarioReplaySkip");
  let THREE,renderer,raf=0,paused=false,done=false,elapsed=0,last=0,resolveDone;
  const duration=10;
@@ -656,11 +667,12 @@ async function playScenario3DReplay(item,mapData){
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.shadowMap.enabled=true;
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1420);scene.fog=new THREE.Fog(0x0b1420,24,48);
-  const camera=new THREE.PerspectiveCamera(48,canvas.clientWidth/canvas.clientHeight,.1,100);
-  camera.position.set(0,17,19);camera.lookAt(0,0,0);
+  const camera=new THREE.PerspectiveCamera(78,canvas.clientWidth/canvas.clientHeight,.05,120);
+  camera.position.set(0,1.62,0);camera.lookAt(0,1.62,-8);
   scene.add(new THREE.HemisphereLight(0xdceeff,0x182333,2.2));
   const keyLight=new THREE.DirectionalLight(0xffffff,2.1);keyLight.position.set(-8,16,7);keyLight.castShadow=true;scene.add(keyLight);
   const imageUrl="https://raw.githubusercontent.com/Shafin-A/ValoMapper/main/valo-mapper/public/maps/minimaps/"+String(mapData.displayName||item.map).toLowerCase()+".webp";
+  $("scenarioMiniMapImage").src=imageUrl;
   const texture=await new Promise((resolve,reject)=>new THREE.TextureLoader().load(imageUrl,t=>resolve(t),undefined,reject));
   texture.colorSpace=THREE.SRGBColorSpace;
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshStandardMaterial({map:texture,roughness:1,metalness:0}));
@@ -687,6 +699,7 @@ async function playScenario3DReplay(item,mapData){
   const unused=agentList.filter(a=>!knownNames.has(a.displayName));
   let fallbackIndex=0;
   const units=[];
+  let playerUnit=null;
   for(let i=0;i<specs.length;i++){
    const spec=specs[i],p=scenarioCalloutPoint(spec.call.location,mapData);if(!p)continue;
    const fallback=unused[fallbackIndex++%Math.max(1,unused.length)];
@@ -708,13 +721,38 @@ async function playScenario3DReplay(item,mapData){
    group.position.copy(start);scene.add(group);
    const trace=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1,8),new THREE.MeshBasicMaterial({color:spec.color,transparent:true,opacity:.35}));
    trace.rotation.x=Math.PI/2;trace.position.set((start.x+target.x)/2,.025,(start.z+target.z)/2);trace.scale.y=start.distanceTo(target);scene.add(trace);
-   units.push({group,start,target,phase:i*.7,spec,agent});
+   const unit={group,start,target,phase:i*.7,spec,agent};
+   units.push(unit);if(spec.kind==="player")playerUnit=unit;
   }
+  if(!playerUnit&&units.length)playerUnit=units[0];
+  drawMiniMap();
+  const miniCanvas=$("scenarioMiniMapCanvas"),miniCtx=miniCanvas.getContext("2d");
+  const drawMiniMap=()=>{
+   if(!miniCtx)return;
+   miniCtx.clearRect(0,0,220,220);
+   const img=$("scenarioMiniMapImage");
+   if(img.complete&&img.naturalWidth)miniCtx.drawImage(img,0,0,220,220);
+   specs.forEach(spec=>{
+    const p=scenarioCalloutPoint(spec.call.location,mapData);if(!p)return;
+    miniCtx.beginPath();miniCtx.arc(p.x/1000*220,p.y/1000*220,5,0,Math.PI*2);
+    miniCtx.fillStyle=spec.kind==="enemy"?"#fb536d":spec.kind==="player"?"#38bdf8":"#36d399";miniCtx.fill();
+    miniCtx.lineWidth=1.5;miniCtx.strokeStyle="#fff";miniCtx.stroke();
+   });
+   if(playerUnit){miniCtx.beginPath();miniCtx.arc((playerUnit.start.x/19+.5)*220,(playerUnit.start.z/19+.5)*220,7,0,Math.PI*2);miniCtx.strokeStyle="#fff";miniCtx.lineWidth=2;miniCtx.stroke();}
+  };
+  $("scenarioMiniMapImage").onload=drawMiniMap;
   const spike=new THREE.Group();
   const spikeBody=new THREE.Mesh(new THREE.BoxGeometry(.28,.38,.22),new THREE.MeshStandardMaterial({color:0xf5bf4b,emissive:0x6b3c05,emissiveIntensity:.45}));spikeBody.position.y=.22;spike.add(spikeBody);
   const spikeLabel=replayLabelSprite(THREE,"SPIKE","#f5bf4b");spikeLabel.position.y=1.05;spike.add(spikeLabel);
-  const spikeCall=choose(item.spikeCallout,6)||pool[0],sp=spikeCall?scenarioCalloutPoint(spikeCall.location,mapData):null;
-  if(sp){spike.position.set((sp.x/1000-.5)*19,0,(sp.y/1000-.5)*19);scene.add(spike);}
+  const exactSite=(item.spikeSite||item.site||"").toUpperCase();
+  const plantedCall=item.spikeState==="planted"?callouts.find(c=>String(c.regionName||"").toUpperCase()===exactSite+" SITE"||String(c.regionName||"").toUpperCase().startsWith(exactSite+" SITE")):null;
+  const droppedCall=item.spikeState==="dropped"&&item.spikeLocation?callouts.find(c=>String(c.regionName||"").toLowerCase().includes(item.spikeLocation.toLowerCase())):null;
+  const spikeCall=item.spikeState==="planted"?plantedCall:item.spikeState==="dropped"?droppedCall:null;
+  const sp=spikeCall?scenarioCalloutPoint(spikeCall.location,mapData):null;
+  if(sp){spike.position.set((sp.x/1000-.5)*19,.03,(sp.y/1000-.5)*19);scene.add(spike);}
+  const spikeStatus=document.createElement("div");spikeStatus.className="scenario-spike-status";
+  spikeStatus.textContent=item.spikeState==="planted"?(lang==="tr"?"SPIKE KURULU · "+exactSite+" SITE":"SPIKE PLANTED · "+exactSite+" SITE"):item.spikeState==="dropped"?(lang==="tr"?"SPIKE YERDE · "+(item.spikeLocation||"Konum bilinmiyor"):"SPIKE DOWN · "+(item.spikeLocation||"Location unknown")):(lang==="tr"?"SPIKE TAŞIYICISI: "+(item.spikeCarrier||"Belirtilmemiş"):"SPIKE CARRIER: "+(item.spikeCarrier||"Not specified"));
+  host.querySelector(".scenario-replay-shell").appendChild(spikeStatus);
   const abilityCards=[...$("scenarioAbilities").querySelectorAll(".replay-ability")];
   const setAbilityState=(index,value)=>{
    const card=abilityCards[index];if(!card)return;
@@ -741,6 +779,15 @@ async function playScenario3DReplay(item,mapData){
     u.group.position.y=Math.abs(Math.sin(elapsed*3+u.phase))*.045;
     u.group.rotation.y=Math.atan2(u.target.x-u.start.x,u.target.z-u.start.z);
    });
+   if(playerUnit){
+    const tps=Math.min(1,Math.max(0,(elapsed-.2)/6.8));
+    const eyeX=THREE.MathUtils.lerp(playerUnit.start.x,playerUnit.target.x,tps);
+    const eyeZ=THREE.MathUtils.lerp(playerUnit.start.z,playerUnit.target.z,tps);
+    camera.position.set(eyeX,1.62,eyeZ);
+    const dx=playerUnit.target.x-playerUnit.start.x,dz=playerUnit.target.z-playerUnit.start.z;
+    const length=Math.hypot(dx,dz)||1;
+    camera.lookAt(eyeX+dx/length*8,1.58,eyeZ+dz/length*8);
+   }
    if(spike.visible===false)spike.visible=true;
    if(elapsed>1.8&&abilityCards.length)setAbilityState(0,"held");
    if(elapsed>4.6&&abilityCards.length)setAbilityState(0,"used");
