@@ -609,6 +609,8 @@ function setLanguage(language){
  lang=language==="en"?"en":"tr";data.settings.language=lang;document.documentElement.lang=lang;
  document.querySelectorAll("nav [data-page]").forEach(b=>{const label=b.querySelector("span");if(label)label.textContent=tr(b.dataset.page)});
  translateWholeSite();
+ if(typeof refreshLineupsLanguage==="function")refreshLineupsLanguage();
+ if(typeof refreshMatchAnalyzerLanguage==="function")refreshMatchAnalyzerLanguage();
  $("languageSelect").value=lang;$("languageHeading").textContent=lang==="en"?"English":"Türkçe";
  $("trainingCoach").textContent=tr("ready");$("reflexStatus").textContent=tr("reflexReady");updateReflexSettings();updateAimLabels();refreshCoach();
  localStorage.setItem(STORE,JSON.stringify(data));
