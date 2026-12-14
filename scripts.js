@@ -337,7 +337,7 @@ const scenarioMapNames=["Abyss","Ascent","Bind","Breeze","Corrode","Fracture","H
 async function loadScenarioGameData(){
  scenarioGameData.ready=false;scenarioGameData.error=false;scenarioGameData.maps=[];scenarioGameData.agents=[];
  try{
-  const [mr,ar,cr]=await Promise.all([fetch("https://valorant-api.com/v1/maps?language=en-US",{cache:"no-store"}),fetch("https://valorant-api.com/v1/agents?isPlayableCharacter=true&language=en-US",{cache:"no-store"}),fetch("https://raw.githubusercontent.com/Shafin-A/ValoMapper/main/valo-mapper/src/lib/consts/data/map-callouts.json",{cache:"no-store"})]);
+  const [mr,ar,cr]=await Promise.all([fetch("https://valorant-api.com/v1/maps?language=en-US",{cache:"no-store"}),fetch("https://valorant-api.com/v1/agents?isPlayableCharacter=true&language="+(lang==="tr"?"tr-TR":"en-US"),{cache:"no-store"}),fetch("https://raw.githubusercontent.com/Shafin-A/ValoMapper/main/valo-mapper/src/lib/consts/data/map-callouts.json",{cache:"no-store"})]);
   if(!mr.ok||!ar.ok||!cr.ok)throw new Error("VALORANT map/agent data request failed");
   const [md,ad,cd]=await Promise.all([mr.json(),ar.json(),cr.json()]);
   const slug=name=>String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"");
@@ -351,7 +351,7 @@ async function loadScenarioGameData(){
   }).filter(m=>m.callouts.length).sort((x,y)=>x.displayName.localeCompare(y.displayName));
   scenarioGameData.agents=(ad.data||[]).filter(a=>a.isPlayableCharacter);
   if(!scenarioGameData.maps.length||!scenarioGameData.agents.length)throw new Error("Incomplete game data");
-  scenarioGameData.language="en-US";scenarioGameData.ready=true;
+  scenarioGameData.language=lang==="tr"?"tr-TR":"en-US";scenarioGameData.ready=true;
  }catch(error){scenarioGameData.error=true;console.warn("Scenario Exam game data:",error);}
 }
 loadScenarioGameData();
@@ -607,13 +607,157 @@ function drawScenarioMap(item,mapData){
 }
 
 function renderScenarioAgent(agentName,abilityNames){
- const agent=scenarioGameData.agents.find(a=>a.displayName.toLowerCase()===agentName.toLowerCase());
+ const agent=scenarioGameData.agents.find(a=>a.displayName.toLowerCase()===String(agentName||"").toLowerCase());
  $("scenarioAgentInfo").innerHTML=agent?'<img src="'+(agent.displayIcon||agent.fullPortrait)+'" alt="'+agent.displayName+'"><div><strong>'+agent.displayName+'</strong><span>'+(agent.role?.displayName||"VALORANT AGENT")+'</span></div>':'<strong>'+agentName+'</strong>';
- const wanted=(abilityNames||[]).map(n=>String(n).toLowerCase());
- const abilities=(agent?.abilities||[]).filter(a=>wanted.some(n=>a.displayName.toLowerCase()===n||a.displayName.toLowerCase().includes(n)||n.includes(a.displayName.toLowerCase())));
- $("scenarioAbilities").innerHTML=abilities.map(a=>'<div class="scenario-ability">'+(a.displayIcon?'<img src="'+a.displayIcon+'" alt="">':"")+'<div><strong>'+a.displayName+'</strong><span>'+a.description+'</span></div></div>').join("");
- if(!abilities.length)$("scenarioAbilities").innerHTML='<div class="small">'+(lang==="tr"?"Bu senaryoda hazır yetenek belirtilmemiş.":"No ready abilities specified in this scenario.")+'</div>';
+ const abilities=(agent?.abilities||[]).filter(a=>a.displayName&&a.slot!=="Passive");
+ const statusText=(state)=>lang==="tr"?({ready:"HAZIR",held:"ELİNDE",used:"KULLANILDI"}[state]):({ready:"READY",held:"EQUIPPED",used:"USED"}[state]);
+ $("scenarioAbilities").innerHTML=abilities.map((a,i)=>'<div class="scenario-ability replay-ability" data-ability-index="'+i+'">'+(a.displayIcon?'<img src="'+a.displayIcon+'" alt="">':"")+'<div><strong>'+a.displayName+'</strong><span>'+statusText("ready")+'</span></div></div>').join("");
+ if(!abilities.length)$("scenarioAbilities").innerHTML='<div class="small">'+(lang==="tr"?"Yetenek bilgisi yüklenemedi.":"Ability data unavailable.")+'</div>';
 }
+
+function scenarioCalloutPoint(loc,mapData){
+ if(!loc||!mapData)return null;
+ const nx=Number(loc.y)*Number(mapData.xMultiplier)+Number(mapData.xScalarToAdd);
+ const ny=Number(loc.x)*Number(mapData.yMultiplier)+Number(mapData.yScalarToAdd);
+ if(!Number.isFinite(nx)||!Number.isFinite(ny))return null;
+ let x=(nx-.5)*1000+500,y=(ny-.5)*1000+500;
+ const rot=(Number(mapData.rotation)||0)*Math.PI/180,dx=x-500,dy=y-500;
+ x=500+dx*Math.cos(rot)-dy*Math.sin(rot);y=500+dx*Math.sin(rot)+dy*Math.cos(rot);
+ return {x:Math.max(20,Math.min(980,x)),y:Math.max(20,Math.min(980,y))};
+}
+function replayLabelSprite(THREE,text,color){
+ const canvas=document.createElement("canvas");canvas.width=512;canvas.height=112;
+ const ctx=canvas.getContext("2d");ctx.fillStyle="rgba(5,12,20,.88)";
+ ctx.beginPath();ctx.roundRect(5,8,502,96,22);ctx.fill();
+ ctx.strokeStyle=color;ctx.lineWidth=6;ctx.stroke();
+ ctx.font="bold 38px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff";ctx.fillText(String(text).slice(0,23),256,57);
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
+ sprite.scale.set(3.2,.7,1);sprite.renderOrder=20;return sprite;
+}
+async function playScenario3DReplay(item,mapData){
+ const host=$("scenarioVisual");
+ if(window.__scenarioReplayCleanup){window.__scenarioReplayCleanup();window.__scenarioReplayCleanup=null;}
+ if(!mapData?.uuid){
+  host.innerHTML=drawScenarioMap(item,mapData);
+  return;
+ }
+ host.innerHTML='<div class="scenario-replay-shell"><div class="scenario-replay-top"><span class="replay-live-dot"></span><strong>'+(lang==="tr"?"3D SENARYO TEKRARI":"3D SCENARIO REPLAY")+'</strong><span id="scenarioReplayClock">00:00</span></div><canvas id="scenario3DCanvas" aria-label="3D tactical replay"></canvas><div class="scenario-replay-bottom"><span id="scenarioReplayState">'+(lang==="tr"?"Senaryo oynatılıyor":"Scenario playing")+'</span><div><button type="button" id="scenarioReplayPause">'+(lang==="tr"?"Duraklat":"Pause")+'</button><button type="button" id="scenarioReplaySkip">'+(lang==="tr"?"Soruyu göster":"Show question")+'</button></div></div></div>';
+ const canvas=$("scenario3DCanvas"),clock=$("scenarioReplayClock"),state=$("scenarioReplayState"),pauseBtn=$("scenarioReplayPause"),skipBtn=$("scenarioReplaySkip");
+ let THREE,renderer,raf=0,paused=false,done=false,elapsed=0,last=0,resolveDone;
+ const duration=10;
+ const finish=()=>{if(done)return;done=true;cancelAnimationFrame(raf);if(renderer)renderer.dispose();if(state)state.textContent=lang==="tr"?"Karar noktası — ne yapmalısın?":"Decision point — what should you do?";if(pauseBtn)pauseBtn.disabled=true;if(skipBtn)skipBtn.disabled=true;if(resolveDone)resolveDone();};
+ const completion=new Promise(resolve=>resolveDone=resolve);
+ try{
+  THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+  renderer.setSize(Math.max(320,host.clientWidth-24),Math.max(300,Math.min(500,host.clientWidth*.54)),false);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled=true;
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1420);scene.fog=new THREE.Fog(0x0b1420,24,48);
+  const camera=new THREE.PerspectiveCamera(48,canvas.clientWidth/canvas.clientHeight,.1,100);
+  camera.position.set(0,17,19);camera.lookAt(0,0,0);
+  scene.add(new THREE.HemisphereLight(0xdceeff,0x182333,2.2));
+  const keyLight=new THREE.DirectionalLight(0xffffff,2.1);keyLight.position.set(-8,16,7);keyLight.castShadow=true;scene.add(keyLight);
+  const imageUrl="https://raw.githubusercontent.com/Shafin-A/ValoMapper/main/valo-mapper/public/maps/minimaps/"+String(mapData.displayName||item.map).toLowerCase()+".webp";
+  const texture=await new Promise((resolve,reject)=>new THREE.TextureLoader().load(imageUrl,t=>resolve(t),undefined,reject));
+  texture.colorSpace=THREE.SRGBColorSpace;
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshStandardMaterial({map:texture,roughness:1,metalness:0}));
+  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+  const borderMat=new THREE.MeshStandardMaterial({color:0x26394d,metalness:.2,roughness:.8});
+  const border=new THREE.Mesh(new THREE.BoxGeometry(20.5,.18,20.5),borderMat);border.position.y=-.14;scene.add(border);
+  const callouts=(mapData.callouts||[]).filter(c=>c.location&&c.regionName);
+  const site=String(item.site||"A").toUpperCase();
+  const preferred=callouts.filter(c=>String(c.regionName).toUpperCase().startsWith(site+" ")||String(c.superRegionName||"").toUpperCase()===site);
+  const pool=preferred.length?preferred:callouts;
+  const findCall=name=>callouts.find(c=>String(c.regionName).toLowerCase()===String(name||"").toLowerCase());
+  const used=new Set();
+  const choose=(name,i)=>{let c=findCall(name);if(!c||used.has(c.regionName))c=pool.find(x=>!used.has(x.regionName))||callouts.find(x=>!used.has(x.regionName))||pool[i%Math.max(1,pool.length)];if(c)used.add(c.regionName);return c;};
+  const specs=[
+   {kind:"player",call:choose(item.playerCallout,0),name:item.agent,tag:lang==="tr"?"SEN":"YOU",color:0x38bdf8},
+   {kind:"ally",call:choose(item.teammateCallout,1),name:item.teammateAgent||"",tag:lang==="tr"?"TAKIM":"ALLY",color:0x36d399},
+   {kind:"ally",call:choose(item.secondTeammateCallout,2),name:item.secondTeammateAgent||"",tag:lang==="tr"?"TAKIM":"ALLY",color:0x36d399},
+   {kind:"enemy",call:choose(item.enemyCallout,3),name:item.enemyAgent||"",tag:lang==="tr"?"RAKİP":"ENEMY",color:0xfb536d},
+   {kind:"enemy",call:choose(item.secondEnemyCallout,4),name:item.secondEnemyAgent||"",tag:lang==="tr"?"RAKİP":"ENEMY",color:0xfb536d},
+   {kind:"enemy",call:choose(item.thirdEnemyCallout,5),name:item.thirdEnemyAgent||"",tag:lang==="tr"?"RAKİP":"ENEMY",color:0xfb536d}
+  ].filter(x=>x.call);
+  const agentList=scenarioGameData.agents||[];
+  const knownNames=new Set([item.agent,item.teammateAgent,item.secondTeammateAgent,item.enemyAgent,item.secondEnemyAgent,item.thirdEnemyAgent].filter(Boolean));
+  const unused=agentList.filter(a=>!knownNames.has(a.displayName));
+  let fallbackIndex=0;
+  const units=[];
+  for(let i=0;i<specs.length;i++){
+   const spec=specs[i],p=scenarioCalloutPoint(spec.call.location,mapData);if(!p)continue;
+   const fallback=unused[fallbackIndex++%Math.max(1,unused.length)];
+   const agentName=spec.name||fallback?.displayName||(spec.kind==="enemy"?"Enemy":"Teammate");
+   const agent=agentList.find(a=>a.displayName===agentName)||fallback;
+   spec.name=agentName;
+   const group=new THREE.Group();
+   const teamMat=new THREE.MeshStandardMaterial({color:spec.color,roughness:.45,metalness:.12});
+   const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.62,5,10),teamMat);torso.position.y=.62;torso.castShadow=true;group.add(torso);
+   const head=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),new THREE.MeshStandardMaterial({color:0xe5c6ad,roughness:.75}));head.position.y=1.18;head.castShadow=true;group.add(head);
+   const ring=new THREE.Mesh(new THREE.TorusGeometry(.36,.035,8,32),new THREE.MeshBasicMaterial({color:spec.color}));ring.rotation.x=Math.PI/2;ring.position.y=.05;group.add(ring);
+   const portrait=replayLabelSprite(THREE,(spec.kind==="player"?spec.tag+" · ":"")+agentName,"#"+spec.color.toString(16).padStart(6,"0"));
+   portrait.position.set(0,2.05,0);group.add(portrait);
+   const start=new THREE.Vector3((p.x/1000-.5)*19,0,(p.y/1000-.5)*19);
+   const angle=(i*2.399),distance=1.1+(i%3)*.55;
+   const target=start.clone().add(new THREE.Vector3(Math.cos(angle)*distance,0,Math.sin(angle)*distance));
+   target.x=THREE.MathUtils.clamp(target.x,-9.2,9.2);target.z=THREE.MathUtils.clamp(target.z,-9.2,9.2);
+   group.position.copy(start);scene.add(group);
+   const trace=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1,8),new THREE.MeshBasicMaterial({color:spec.color,transparent:true,opacity:.35}));
+   trace.rotation.x=Math.PI/2;trace.position.set((start.x+target.x)/2,.025,(start.z+target.z)/2);trace.scale.y=start.distanceTo(target);scene.add(trace);
+   units.push({group,start,target,phase:i*.7,spec,agent});
+  }
+  const spike=new THREE.Group();
+  const spikeBody=new THREE.Mesh(new THREE.BoxGeometry(.28,.38,.22),new THREE.MeshStandardMaterial({color:0xf5bf4b,emissive:0x6b3c05,emissiveIntensity:.45}));spikeBody.position.y=.22;spike.add(spikeBody);
+  const spikeLabel=replayLabelSprite(THREE,"SPIKE","#f5bf4b");spikeLabel.position.y=1.05;spike.add(spikeLabel);
+  const spikeCall=choose(item.spikeCallout,6)||pool[0],sp=spikeCall?scenarioCalloutPoint(spikeCall.location,mapData):null;
+  if(sp){spike.position.set((sp.x/1000-.5)*19,0,(sp.y/1000-.5)*19);scene.add(spike);}
+  const abilityCards=[...$("scenarioAbilities").querySelectorAll(".replay-ability")];
+  const setAbilityState=(index,value)=>{
+   const card=abilityCards[index];if(!card)return;
+   const span=card.querySelector("span");if(!span)return;
+   span.textContent=lang==="tr"?({ready:"HAZIR",held:"ELİNDE",used:"KULLANILDI"}[value]):({ready:"READY",held:"EQUIPPED",used:"USED"}[value]);
+   card.dataset.state=value;
+  };
+  pauseBtn.onclick=()=>{paused=!paused;pauseBtn.textContent=paused?(lang==="tr"?"Devam et":"Resume"):(lang==="tr"?"Duraklat":"Pause");};
+  skipBtn.onclick=finish;
+  const resize=()=>{if(!renderer||done)return;const w=Math.max(320,host.clientWidth-24),h=Math.max(300,Math.min(500,host.clientWidth*.54));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
+  window.addEventListener("resize",resize);
+  const cleanup=()=>{finish();window.removeEventListener("resize",resize);};
+  window.__scenarioReplayCleanup=cleanup;
+  const animate=now=>{
+   if(done)return;
+   raf=requestAnimationFrame(animate);
+   if(!last)last=now;
+   if(!paused){elapsed+=(now-last)/1000;}
+   last=now;
+   const t=Math.min(1,elapsed/duration),moveT=Math.max(0,Math.min(1,(t-.12)/.68));
+   units.forEach((u,i)=>{
+    const eased=moveT*moveT*(3-2*moveT);
+    u.group.position.lerpVectors(u.start,u.target,eased);
+    u.group.position.y=Math.abs(Math.sin(elapsed*3+u.phase))*.045;
+    u.group.rotation.y=Math.atan2(u.target.x-u.start.x,u.target.z-u.start.z);
+   });
+   if(spike.visible===false)spike.visible=true;
+   if(elapsed>1.8&&abilityCards.length)setAbilityState(0,"held");
+   if(elapsed>4.6&&abilityCards.length)setAbilityState(0,"used");
+   if(elapsed>5.2&&abilityCards.length>1)setAbilityState(1,"held");
+   if(elapsed>7.2&&abilityCards.length>1)setAbilityState(1,"used");
+   const seconds=Math.floor(elapsed);clock.textContent="00:"+String(Math.min(59,seconds)).padStart(2,"0");
+   renderer.render(scene,camera);
+   if(elapsed>=duration)finish();
+  };
+  raf=requestAnimationFrame(animate);
+ }catch(error){
+  console.warn("3D scenario replay unavailable:",error);
+  host.innerHTML=drawScenarioMap(item,mapData)+'<div class="scenario-replay-fallback">'+(lang==="tr"?"3D sahne yüklenemedi; gerçek harita görünümüne geçildi.":"3D scene could not load; switched to the real map view.")+'</div>';
+  finish();
+ }
+ await completion;
+}
+
 async function nextScenario(languageRefresh=false){
  const difficulty=$("scenarioDifficulty").value;
  const index=["veryeasy","easy","medium","hard","veryhard","impossible"].indexOf(difficulty);
@@ -657,15 +801,15 @@ async function nextScenario(languageRefresh=false){
   "Extra rule: The enemy may rotate or fake; weigh spike timing, remaining utility and teammate spacing. The fastest-looking play may be wrong."
  ];
  $("scenarioDescription").textContent=calloutText+scenarioText(item.desc)+" "+difficultyContext[index]+" "+pressure[index];
- $("scenarioVisual").innerHTML=drawScenarioMap(item,mapData);
- const mapImage=$("scenarioVisual").querySelector(".scenario-map-image");
- if(mapImage&&mapData?.uuid)mapImage.addEventListener("error",()=>{mapImage.src="https://media.valorant-api.com/maps/"+mapData.uuid+"/listviewicon.png";},{once:true});
  renderScenarioAgent(item.agent,item.abilities||[]);
  $("scenarioOptions").innerHTML=item.opts.map((o,i)=>'<button data-scenario-answer="'+i+'"><span class="option-letter">'+String.fromCharCode(65+i)+'</span><span>'+scenarioText(o)+'</span></button>').join("");
  $("scenarioOptions").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>answerScenario(+b.dataset.scenarioAnswer)));
+ $("scenarioOptions").style.display="none";
  $("scenarioFeedback").className="scenario-feedback";$("scenarioFeedback").innerHTML="";
  $("scenarioNext").style.display="none";
  $("scenarioStart").textContent=lang==="tr"?"Yeni sınav":"New exam";
+ await playScenario3DReplay(item,mapData);
+ $("scenarioOptions").style.display="grid";
 }
 function answerScenario(choice){
  const s=scenarioState.current;if(!s||scenarioState.locked)return;
