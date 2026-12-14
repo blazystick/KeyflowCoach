@@ -73,7 +73,10 @@ const LINEUP_MAP_BACKGROUNDS={
 function lineupIsTR(){return typeof lang!=="undefined"&&lang==="tr"}
 function lineupText(tr,en){return lineupIsTR()?tr:en}
 function lineupEscape(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
-function lineupMaps(){return Object.keys(LINEUP_MAP_ASSETS)}
+const LINEUP_MAP_ORDER=["Abyss","Ascent","Bind","Breeze","Corrode","Fracture","Haven","Icebox","Lotus","Pearl","Split","Summit","Sunset"];
+function lineupMaps(){return LINEUP_MAP_ORDER}
+async function loadLineupMapArtwork(){try{const response=await fetch("https://valorant-api.com/v1/maps");if(!response.ok)throw new Error("Map artwork unavailable");const payload=await response.json();for(const map of payload.data||[]){if(LINEUP_MAP_ORDER.includes(map.displayName)){if(map.displayIcon)LINEUP_MAP_ASSETS[map.displayName]=map.displayIcon;if(map.splash)LINEUP_MAP_BACKGROUNDS[map.displayName]=map.splash;}}renderLineupMapPicker();}catch(error){console.warn("Lineup map artwork fallback:",error.message)}}
+
 function lineupAgents(map){return [...new Set(LINEUP_DATA.filter(x=>!map||x.map===map).map(x=>x.agent))].sort((a,b)=>a.localeCompare(b))}
 function lineupRouteLabel(x){return {from:lineupIsTR()?x.fromTr:x.fromEn,to:lineupIsTR()?x.toTr:x.toEn}}
 function lineupDifficultyLabel(level){return ({Easy:lineupText("Kolay","Easy"),Medium:lineupText("Orta","Medium"),Hard:lineupText("Zor","Hard"),Pro:"Pro"})[level]||level}
@@ -141,7 +144,7 @@ function refreshLineupsLanguage(){
 }
 document.addEventListener("DOMContentLoaded",()=>{
  const mapPicker=document.getElementById("lineupMapPicker"),agentPicker=document.getElementById("lineupAgentPicker");
- renderLineupMapPicker();renderLineupAgentPicker();
+ renderLineupMapPicker();renderLineupAgentPicker();loadLineupMapArtwork();
  mapPicker?.addEventListener("click",event=>{
   const tile=event.target.closest("[data-map]");if(!tile)return;if(tile.dataset.available!=="true"){const n=document.getElementById("lineupMapNotice");if(n)n.hidden=false;return;}
   const host=document.getElementById("lineupMapPicker"),agentHost=document.getElementById("lineupAgentPicker");
