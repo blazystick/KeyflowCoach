@@ -857,3 +857,20 @@ nav#nav button .nav-icon{position:relative;z-index:1}
 /* Keep the map grid in its original order and size when a filter is selected. */
 .lineup-sidebar .lineup-map-picker .lineup-map-tile.is-selected{grid-column:auto!important;flex-basis:auto!important;min-height:128px!important}
 @media(max-width:760px){.lineup-sidebar .lineup-map-picker .lineup-map-tile.is-selected{grid-column:auto!important;flex-basis:auto!important}}
+
+
+/* Additional KEYFLOW themes + corrected centered settings cog */
+nav#nav button .settings-nav-icon{overflow:visible}
+nav#nav button .settings-nav-icon circle{fill:var(--panel);stroke:currentColor;stroke-width:1.8}
+.theme-option.sunset{background:linear-gradient(135deg,#59321f,#17101a);color:#ffc078}
+.theme-option.crimson{background:linear-gradient(135deg,#4a101c,#140b13);color:#ff8295}
+.theme-option.cyberpunk{background:linear-gradient(135deg,#24104f,#071a2a);color:#65f4ff}
+.theme-option.sakura{background:linear-gradient(135deg,#54263f,#1c1424);color:#ffb7d5}
+body.theme-sunset{--bg:#171019;--panel:#261a25;--panel2:#382535;--accent:#ffad5c;--border:#654536;--muted:#c4a895}
+body.theme-crimson{--bg:#130b12;--panel:#21101b;--panel2:#321522;--accent:#ff526f;--border:#633044;--muted:#c6a0ad}
+body.theme-cyberpunk{--bg:#080b1b;--panel:#11162b;--panel2:#1b2440;--accent:#61f4ff;--border:#3c4778;--muted:#a8b3db}
+body.theme-sakura{--bg:#190f1b;--panel:#291827;--panel2:#3b2237;--accent:#ff9fc8;--border:#69405e;--muted:#d0a9c0}
+body.theme-sunset button:hover{box-shadow:0 0 22px #ffad5c55}
+body.theme-crimson button:hover{box-shadow:0 0 22px #ff526f55}
+body.theme-cyberpunk button:hover{box-shadow:0 0 22px #61f4ff55}
+body.theme-sakura button:hover{box-shadow:0 0 22px #ff9fc855}
