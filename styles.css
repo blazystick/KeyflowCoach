@@ -566,3 +566,48 @@ nav#nav button .nav-icon{position:relative;z-index:1}
 .analyzer-event button{padding:6px 9px;font-size:10px}
 .analyzer-limit-note{padding:13px;border-left:3px solid #d6a83c;background:#211b0d;color:#e8d6a8;border-radius:6px;font-size:11px;line-height:1.6}
 @media(max-width:650px){.lineup-intro{grid-template-columns:1fr 1fr}.lineup-stat:first-child{grid-column:1/-1}.lineup-embed-top{align-items:flex-start;flex-direction:column}#lineupLibraryFrame{height:720px}.analyzer-report-head{align-items:flex-start;flex-direction:column}}
+
+/* Native lineup library */
+.lineup-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 15px}
+.lineup-summary>div{display:flex;flex-direction:column;gap:4px;padding:15px 17px;border:1px solid var(--border);border-radius:12px;background:linear-gradient(145deg,#111f30,#0b1420)}
+.lineup-summary strong{font-size:25px;font-weight:900;color:var(--accent)}
+.lineup-summary span,.lineup-filter-heading p{font-size:12px;color:var(--muted)}
+.lineup-filter-panel{margin-bottom:16px}
+.lineup-filter-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.lineup-filter-heading h3{margin:0 0 4px}
+.lineup-reset{font-size:12px;padding:8px 11px}
+.lineup-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lineup-filters label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.lineup-filters label>span{font-size:11px;font-weight:800;color:var(--muted)}
+.lineup-filters select,.lineup-filters input{width:100%;min-width:0}
+.lineup-search-label{grid-column:span 2}
+.lineup-results-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 2px 10px}
+.lineup-results-head strong{font-size:14px}
+.lineup-results-head span{font-size:11px;color:var(--muted)}
+.lineup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.lineup-card{min-width:0;padding:16px;border:1px solid var(--border);border-radius:13px;background:linear-gradient(150deg,#111e2c,#0a131f);box-shadow:0 8px 24px #0002}
+.lineup-card-top,.lineup-card-meta,.lineup-card-actions,.lineup-route{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.lineup-agent-tag,.lineup-difficulty{padding:5px 9px;border-radius:6px;background:#1b3045;color:#dcecff;font-size:10px;font-weight:900}
+.lineup-difficulty{background:#1b302d;color:#8fe0b0}
+.lineup-difficulty.difficulty-medium{background:#302b1b;color:#f1d17a}
+.lineup-difficulty.difficulty-hard,.lineup-difficulty.difficulty-pro{background:#351e29;color:#ff9bb0}
+.lineup-card h3{font-size:16px;margin:13px 0 9px}
+.lineup-card-meta{justify-content:flex-start;flex-wrap:wrap;color:var(--muted);font-size:10px}
+.lineup-card-meta span{padding:4px 7px;border:1px solid var(--border);border-radius:5px}
+.lineup-route{justify-content:flex-start;margin:14px 0;padding:11px;border:1px solid var(--border);border-radius:9px;background:#08111c}
+.lineup-route>div{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.lineup-route small{font-size:9px;color:var(--muted);font-weight:900}
+.lineup-route b{font-size:12px;overflow-wrap:anywhere}
+.lineup-route>span{color:var(--accent);font-size:19px}
+.lineup-card-actions{justify-content:flex-start;flex-wrap:wrap}
+.lineup-card-actions button{padding:8px 11px;font-size:11px}
+.lineup-card-actions a,.lineup-steps a{font-size:11px;color:var(--accent);font-weight:800;text-decoration:none}
+.lineup-steps{margin-top:13px;padding:12px;border-radius:9px;background:#08111c;border:1px solid var(--border)}
+.lineup-steps ol{margin:0;padding-left:20px}
+.lineup-steps li{padding:0 0 8px 3px;font-size:12px;line-height:1.55;color:var(--text)}
+.lineup-steps .small{margin:8px 0;color:var(--muted)}
+.lineup-empty{grid-column:1/-1;padding:30px;text-align:center;border:1px dashed var(--border);border-radius:12px;display:flex;flex-direction:column;gap:8px}
+.lineup-empty span,.lineup-disclaimer{font-size:11px;color:var(--muted)}
+.lineup-disclaimer{margin:15px 2px}
+@media(max-width:760px){.lineup-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.lineup-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.lineup-summary{gap:7px}.lineup-summary>div{padding:11px}.lineup-summary strong{font-size:20px}.lineup-search-label{grid-column:1/-1}.lineup-results-head{align-items:flex-start;flex-direction:column}.lineup-filter-heading{align-items:flex-start;flex-direction:column}}
