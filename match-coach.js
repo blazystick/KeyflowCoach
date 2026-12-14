@@ -1,48 +1,50 @@
-/* KEYFLOW COACH — Match Coach chat, confidence-aware event follow-up and local history.
-   AI replies are served by the Supabase Edge Function; local fallback is clearly labelled. */
+/* KEYFLOW COACH — vision-backed match review and persistent chat. */
 (()=> {
- const $=id=>document.getElementById(id);
- const form=$("coachChatForm");if(!form)return;
- const langNow=()=>typeof lang!=="undefined"&&lang==="tr"?"tr":"en";
- const tr=(a,b)=>langNow()==="tr"?a:b;
+ const $=id=>document.getElementById(id),form=$("coachChatForm");if(!form)return;
+ const langNow=()=>typeof lang!=="undefined"&&lang==="tr"?"tr":"en",tr=(a,b)=>langNow()==="tr"?a:b;
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const userKey=()=>typeof currentUser!=="undefined"&&currentUser?.id?currentUser.id:"guest";
- const storeKey=()=>"keyflow_match_coach_v2_"+userKey();
- let chats=[],activeId=null,busy=false,pendingQuestion=null;
- const id=()=>"chat_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7);
- const now=()=>new Date().toISOString();
- function persist(){try{localStorage.setItem(storeKey(),JSON.stringify(chats));}catch(e){console.warn("Coach history could not be saved",e)}}
- function load(){try{const raw=JSON.parse(localStorage.getItem(storeKey())||"[]");chats=Array.isArray(raw)?raw:[]}catch(e){chats=[]}if(!chats.length)newChat(false);else{activeId=chats[0].id;}}
+ const userKey=()=>typeof currentUser!=="undefined"&&currentUser?.id?currentUser.id:"guest",storeKey=()=>"keyflow_match_coach_v3_"+userKey();
+ let chats=[],activeId=null,busy=false,videoReady=false,lastVisionFrames=null;
+ const id=()=>"chat_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7),now=()=>new Date().toISOString();
+ const input=$("coachChatInput"),sendButton=$("coachSendButton"),locked=$("coachLocked");
+ function persist(){try{localStorage.setItem(storeKey(),JSON.stringify(chats))}catch(e){console.warn("Coach history could not be saved",e)}}
  function active(){return chats.find(c=>c.id===activeId)}
- function newChat(save=true){const c={id:id(),title:tr("Yeni sohbet","New chat"),createdAt:now(),messages:[{role:"assistant",content:tr("Selam! Ben senin maç koçunum. Önce videonu tarayabiliriz ya da aklındaki bir raundu anlatabilirsin. Ölüm veya POV değişimi gibi emin olamadığım anlarda sana kısa sorular soracağım.","Hey! I'm your match coach. We can start with your video scan, or you can describe a round. If I'm unsure about a death or POV switch, I'll ask a quick question."),at:now()}]};chats.unshift(c);activeId=c.id;if(save)persist();render();return c}
- function render(){const c=active();$("coachMessages").innerHTML=(c?.messages||[]).map(m=>'<div class="coach-message '+(m.role==="user"?"user":"assistant")+'">'+esc(m.content)+'<small>'+new Date(m.at||now()).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+'</small></div>').join("");$("coachMessages").scrollTop=$("coachMessages").scrollHeight;$("coachChatList").innerHTML=chats.map(x=>'<div class="coach-chat-item '+(x.id===activeId?"active":"")+'"><span data-chat="'+esc(x.id)+'">'+esc(x.title)+'</span><button type="button" data-delete-chat="'+esc(x.id)+'" aria-label="Delete chat">×</button></div>').join("");$("coachChatList").querySelectorAll("[data-chat]").forEach(el=>el.addEventListener("click",()=>{activeId=el.dataset.chat;pendingQuestion=null;render()}));$("coachChatList").querySelectorAll("[data-delete-chat]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();chats=chats.filter(x=>x.id!==el.dataset.deleteChat);if(!chats.length)newChat(false);else if(!active())activeId=chats[0].id;persist();render()}));}
- function quick(items){$("coachQuickReplies").innerHTML=items.map(x=>'<button type="button" data-reply="'+esc(x)+'">'+esc(x)+'</button>').join("");$("coachQuickReplies").querySelectorAll("[data-reply]").forEach(b=>b.addEventListener("click",()=>send(b.dataset.reply)))}
- function context(){const r=window.matchAnalyzerReport||{};return {videoName:r.filename||null,duration:r.duration||null,frames:r.frames||0,possiblePovChanges:r.transitions?.map(x=>({time:x.time,fullChange:x.full,hudChange:x.hud}))||[],cameraMotionPeaks:r.motionPeaks?.map(x=>({time:x.time,change:x.full}))||[],language:langNow()}}
- function localCoachReply(message){const m=message.toLowerCase(),trMode=langNow()==="tr";if(pendingQuestion){const q=pendingQuestion;pendingQuestion=null;return trMode?"Tamam, bunu analiz bağlamına ekledim: "+message+". Şimdi bu bilgiye göre tekrar bakalım. Videodaki ilgili zamanı açıp kararını, crosshair konumunu ve takım desteğini birlikte değerlendirelim.":"Got it. I'll use this as context: "+message+". Let's review that moment again and assess your decision, crosshair placement and team support."}
- if(/hangi ajan|ajanım|karakter|agent/.test(m)){pendingQuestion="agent";quick(trMode?["Jett","Reyna","Clove","Sage","Sova","Raze","Diğer"]:["Jett","Reyna","Clove","Sage","Sova","Raze","Other"]);return trMode?"Hangi ajanı oynuyordun? Bunu bilmem yetenek kullanımını ve rolünü daha doğru değerlendirmeme yardım eder.":"Which agent were you playing? That helps me evaluate your utility and role more accurately."}
- if(/öldüm|öldüğüm|ölünce|death|died|killed|spectat|izliy|başka oyuncu|pov/.test(m)){pendingQuestion="death";quick(trMode?["Evet, ben öldüm.","Hayır, ölmedim.","Başka oyuncuyu izliyordum.","Emin değilim."]:["Yes, I died.","No, I was alive.","I was spectating another player.","I'm not sure."]);return trMode?"Bu anı kesinleştirelim: Ekran değiştiğinde sen ölmüş müydün, yoksa canlıyken başka bir oyuncunun POV'una mı geçtin? Görüntü değişimi tek başına bunu kanıtlamaz.":"Let's verify this moment: when the screen changed, had you died, or did the recording switch to another player's POV while you were alive? A scene change alone can't prove that."}
- if(/crosshair|nişangah|aim|vuramad|kaçır/.test(m))return trMode?"Şunu ayıralım: nişangahın rakibin çıkacağı kafa hizasında mıydı, yoksa düelloya girerken aşağıda/duvarın üzerinde mi kaldı? Bir ölüm zaman damgası verirsen o anı birlikte inceleyelim.":"Let's separate the issue: was your crosshair at the likely head-level position, or was it low/on the wall as you took the duel? Give me a death timestamp and we'll review it.";
- if(/recoil|spray|geri tepme|sprey/.test(m))return trMode?"Vandal/Phantom ile kaç mermi sıktın: 1–4, 5–8, yoksa uzun spray mi? Videodan recoil'i kesin ölçemem ama atış biçimini ve sonucu birlikte yorumlayabiliriz.":"How many bullets did you fire with the Vandal/Phantom: 1–4, 5–8, or a long spray? I can't measure recoil perfectly from video alone, but we can review the firing choice.";
- if(/merhaba|selam|hello|hi\b/.test(m))return trMode?"Selam! Bugün hangi konuda gelişmek istiyorsun: aim, movement, crosshair, karar verme veya utility?":"Hey! What do you want to improve today: aim, movement, crosshair, decision-making or utility?";
- return trMode?"Seni doğru yönlendirmek için biraz daha bağlam istiyorum. Hangi ajanı oynuyordun, kaçıncı round'du ve olaydan hemen önce ne yapmaya çalışıyordun? İstersen videodaki zamanı da yaz.":"I need a little more context to coach you accurately. Which agent were you playing, what round was it, and what were you trying to do just before the moment? You can also give me the video timestamp.";
+ function newChat(save=true){const c={id:id(),title:tr("Yeni sohbet","New chat"),createdAt:now(),messages:[]};chats.unshift(c);activeId=c.id;if(save)persist();render();return c}
+ function setLock(state){videoReady=!state;input.disabled=state||busy;sendButton.disabled=state||busy;if(locked)locked.hidden=!state;$("coachChatForm").classList.toggle("is-locked",state)}
+ function formatContent(value){let html=esc(value);html=html.replace(/\*\*(.+?)\*\*/gs,"<strong>$1</strong>");html=html.replace(/^### (.+)$/gm,"<strong class=""coach-heading"">$1</strong>");html=html.replace(/^[-•] (.+)$/gm,"<span class=""coach-bullet"">• $1</span>");return html}
+ function render(){
+  const c=active();$("coachMessages").innerHTML=(c?.messages||[]).map(m=>'<div class="coach-message '+(m.role==="user"?"user":"assistant")+'">'+formatContent(m.content)+'<small>'+new Date(m.at||now()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+'</small></div>').join("");
+  if(busy)$("coachMessages").insertAdjacentHTML("beforeend",'<div class="coach-message assistant coach-typing"><span></span><span></span><span></span><em>'+tr("Koç inceliyor…","Coach is thinking…")+'</em></div>');
+  $("coachMessages").scrollTop=$("coachMessages").scrollHeight;
+  $("coachChatList").innerHTML=chats.map(x=>'<div class="coach-chat-item '+(x.id===activeId?"active":"")+'"><span data-chat="'+esc(x.id)+'">'+esc(x.title)+'</span><button type="button" data-delete-chat="'+esc(x.id)+'" aria-label="Delete chat">×</button></div>').join("");
+  $("coachChatList").querySelectorAll("[data-chat]").forEach(el=>el.addEventListener("click",()=>{activeId=el.dataset.chat;render()}));
+  $("coachChatList").querySelectorAll("[data-delete-chat]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();chats=chats.filter(x=>x.id!==el.dataset.deleteChat);if(!chats.length)newChat(false);else if(!active())activeId=chats[0].id;persist();render()}));
  }
- async function askAI(messages){if(typeof supabaseClient==="undefined"||!supabaseClient?.functions?.invoke)throw new Error("Supabase client unavailable");const {data,error}=await supabaseClient.functions.invoke("match-coach",{body:{messages:messages.slice(-12).map(m=>({role:m.role,content:m.content})),context:context(),language:langNow()}});if(error)throw error;const reply=data?.reply||data?.choices?.[0]?.message?.content;if(!reply)throw new Error("Empty AI response");return reply}
- async function send(text){if(busy)return;const value=String(text||"").trim();if(!value)return;const c=active()||newChat(false);c.messages.push({role:"user",content:value,at:now()});if(c.title.startsWith("Yeni sohbet")||c.title==="New chat")c.title=value.slice(0,34);$("coachChatInput").value="";quick([]);persist();render();busy=true;$("coachSendButton").disabled=true;let reply;try{reply=await askAI(c.messages); }catch(err){console.warn("AI coach unavailable; using transparent local fallback",err);reply=localCoachReply(value)+"\n\n"+tr("Not: Yapay zekâ servisine şu an bağlanamadım; bu yanıt yerel koç yardımcısından geldi. Supabase Edge Function'ı dağıtıp OPENAI_API_KEY ekleyince gerçek AI sohbeti açılır.","Note: I couldn't reach the AI service, so this reply came from the local coaching helper. Deploy the Supabase Edge Function and set OPENAI_API_KEY to enable AI chat.");}c.messages.push({role:"assistant",content:reply,at:now()});persist();busy=false;$("coachSendButton").disabled=false;render()}
- form.addEventListener("submit",e=>{e.preventDefault();send($("coachChatInput").value)});$("coachChatInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});$("newCoachChat").addEventListener("click",()=>newChat());$("clearCoachHistory").addEventListener("click",()=>{if(!confirm(tr("Bu tarayıcıdaki tüm koç sohbetleri silinsin mi?","Delete all coach chats stored in this browser?")))return;chats=[];newChat()});
- load();render();window.addEventListener("keyflow:user-ready",()=>{load();render()});quick(langNow()==="tr"?["Ölüm anlarımı incele","POV değişimini açıkla","Hangi ajanı seçmeliyim?","Aimimi nasıl geliştiririm?"]:["Review my deaths","Explain POV changes","Which agent should I play?","How do I improve my aim?"]);
- window.refreshMatchCoachLanguage=()=>render();
- window.matchCoachOnAnalysis=report=>{
-  const c=active()||newChat(false),events=report?.transitions||[];
-  const stamp=events.length?new Date(events[0].time*1000).toISOString().slice(14,19):"";
-  const msg=events.length
-   ?tr("Tarama bitti. "+events.length+" olası görüntü/POV geçişi buldum. İlk aday "+stamp+" civarında. Bu kesin ölüm tespiti değil. O sırada ne oluyordu?","Scan complete. I found "+events.length+" possible scene/POV transitions. The first candidate is around "+stamp+". This is not a confirmed death detection. What was happening?")
-   :tr("Tarama tamamlandı ama belirgin POV geçişi adayı bulamadım. Bazı olaylar yine de kaçmış olabilir. Hangi ajanı oynuyordun?","The scan is complete, but I found no clear POV transition candidates. Some events may still have been missed. Which agent were you playing?");
-  if(!c.messages.some(x=>x.analysisPrompt===true)){c.messages.push({role:"assistant",content:msg,at:now(),analysisPrompt:true});persist();render()}
-  pendingQuestion=events.length?"death":"agent";
-  quick(events.length
-   ?tr(["Evet, o anda ölmüştüm.","Hayır, hâlâ hayattaydım.","Başka oyuncuyu spectate ediyordum.","Video editiydi / kesmeydi.","Emin değilim."],["Yes, I had died there.","No, I was still alive.","I was spectating another player.","It was a video edit/cut.","I'm not sure."])
-   :tr(["Jett","Reyna","Clove","Sage","Sova","Raze","Diğer"],["Jett","Reyna","Clove","Sage","Sova","Raze","Other"]));
+ function context(){const r=window.matchAnalyzerReport||{};return {videoName:r.filename||null,duration:r.duration||null,localScanFrames:r.frames||0,visionSamples:r.visualSamples||0,possibleSceneChanges:(r.transitions||[]).slice(0,20).map(x=>({time:x.time,fullChange:x.full,hudChange:x.hud})),cameraMotionPeaks:(r.motionPeaks||[]).slice(0,20).map(x=>({time:x.time,change:x.full})),language:langNow()}}
+ async function askAI(messages,visionFrames){
+  if(typeof supabaseClient==="undefined"||!supabaseClient?.functions?.invoke)throw new Error("Supabase client unavailable");
+  const result=await supabaseClient.functions.invoke("match-coach",{body:{messages:messages.slice(-12).map(m=>({role:m.role,content:m.content})),context:context(),language:langNow(),videoFrames:visionFrames||[]}});
+  if(result.error)throw result.error;const reply=result.data?.reply;if(!reply)throw new Error(result.data?.error||"Empty AI response");return reply
+ }
+ async function runAI(messages,frames){
+  busy=true;input.disabled=true;sendButton.disabled=true;render();
+  try{const reply=await askAI(messages,frames),c=active();if(c){c.messages.push({role:"assistant",content:reply,at:now()});persist()}}
+  catch(err){console.error("Match Coach AI error:",err);const c=active();if(c){c.messages.push({role:"assistant",content:tr("Görüntü analizi Gemini'ye gönderilemedi: ","Gemini could not complete the visual review: ")+(err?.message||"Bağlantı hatası"),at:now()});persist()}}
+  finally{busy=false;setLock(!videoReady);render()}
+ }
+ async function send(text){if(busy||!videoReady)return;const value=String(text||"").trim();if(!value)return;const c=active()||newChat(false);c.messages.push({role:"user",content:value,at:now()});if(c.title===tr("Yeni sohbet","New chat"))c.title=value.slice(0,34);input.value="";persist();render();await runAI(c.messages,null)}
+ form.addEventListener("submit",e=>{e.preventDefault();send(input.value)});
+ input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
+ $("newCoachChat").addEventListener("click",()=>{const c=newChat();if(videoReady){c.messages.push({role:"user",content:tr("Bu maç videosunu baştan değerlendir. Görüntülerden çıkarabildiğin bilgileri kullan; yalnızca gerçekten gerekliyse soru sor.","Review the scanned match video from the beginning. Use what you can infer from the visuals and ask only if truly necessary."),at:now()});persist();runAI(c.messages,lastVisionFrames)}});
+ $("clearCoachHistory").addEventListener("click",()=>{if(!confirm(tr("Bu tarayıcıdaki tüm koç sohbetleri silinsin mi?","Delete all coach chats stored in this browser?")))return;chats=[];newChat()});
+ function load(){try{const raw=JSON.parse(localStorage.getItem(storeKey())||"[]");chats=Array.isArray(raw)?raw:[]}catch(e){chats=[]}if(!chats.length)newChat(false);else activeId=chats[0].id}
+ load();render();setLock(true);window.addEventListener("keyflow:user-ready",()=>{load();render();setLock(!videoReady)});
+ window.resetMatchCoachVideo=()=>{videoReady=false;lastVisionFrames=null;setLock(true);render()};
+ window.matchCoachOnAnalysis=async(report,frames)=>{
+  lastVisionFrames=frames;videoReady=true;setLock(false);const c=active()||newChat(false);
+  c.messages.push({role:"user",content:tr("Yüklediğim VALORANT maç videosunu görüntülerden analiz et. Ajanımı, nişangah yerleşimimi, açı tutuşumu, pozisyonumu, hareketimi, çatışma kararlarımı, takım ve yetenek kullanımımı yalnızca görüntüde kanıt varsa değerlendir. En önemli gelişim alanlarımı önceliklendir. Gereksiz soru sorma; görüntüden anlayabildiğini kendin çıkar. **Kısa, net ve uygulanabilir bir gelişim özeti hazırla.**","Analyze my uploaded VALORANT match video from its visual frames. Evaluate my agent, crosshair placement, angle discipline, positioning, movement, duel decisions, teamwork and utility only where the visuals support it. Prioritize the most important improvements. Avoid unnecessary questions; infer what you can from the visuals. **Give me a concise, practical improvement summary.**"),at:now()});
+  persist();await runAI(c.messages,frames)
  };
-
+ window.refreshMatchCoachLanguage=()=>{render();setLock(!videoReady)};
  window.addEventListener("storage",e=>{if(e.key===storeKey()){load();render()}});
 })();
