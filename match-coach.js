@@ -32,7 +32,7 @@
   catch(err){console.error("Match Coach AI error:",err);const c=active();if(c){c.messages.push({role:"assistant",content:tr("Görüntü analizi Gemini'ye gönderilemedi: ","Gemini could not complete the visual review: ")+(err?.message||"Bağlantı hatası"),at:now()});persist()}}
   finally{busy=false;setLock(!videoReady);render()}
  }
- async function send(text){if(busy||!videoReady)return;const value=String(text||"").trim();if(!value)return;const c=active()||newChat(false);c.messages.push({role:"user",content:value,at:now()});if(c.title===tr("Yeni sohbet","New chat"))c.title=value.slice(0,34);input.value="";persist();render();await runAI(c.messages,null)}
+ async function send(text){if(busy||!videoReady)return;const value=String(text||"").trim();if(!value)return;const c=active()||newChat(false);c.messages.push({role:"user",content:value,at:now()});if(c.title===tr("Yeni sohbet","New chat"))c.title=value.slice(0,34);input.value="";persist();render();await runAI(c.messages,lastVisionFrames)}
  form.addEventListener("submit",e=>{e.preventDefault();send(input.value)});
  input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
  $("newCoachChat").addEventListener("click",()=>{const c=newChat();if(videoReady){c.messages.push({role:"user",content:tr("Bu maç videosunu baştan değerlendir. Görüntülerden çıkarabildiğin bilgileri kullan; yalnızca gerçekten gerekliyse soru sor.","Review the scanned match video from the beginning. Use what you can infer from the visuals and ask only if truly necessary."),at:now()});persist();runAI(c.messages,lastVisionFrames)}});
