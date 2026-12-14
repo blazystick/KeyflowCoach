@@ -22409,7 +22409,7 @@ const LINEUP_DATA = [
     "toEn": "Rubble to A Site Knife",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "kayo-lotus-tricks-02-a-lobby-to-rubble-flash",
@@ -22426,7 +22426,7 @@ const LINEUP_DATA = [
     "toEn": "A Lobby to Rubble Flash",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "kayo-lotus-tricks-03-a-lobby-to-rubble-flash-variant",
@@ -22443,7 +22443,7 @@ const LINEUP_DATA = [
     "toEn": "A Lobby to Rubble Flash Variant",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "kayo-lotus-tricks-04-c-main-barrier-to-mound-flash",
@@ -22460,7 +22460,7 @@ const LINEUP_DATA = [
     "toEn": "C Main Barrier to Mound Flash",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "kayo-lotus-tricks-05-b-main-to-b-site-flash",
@@ -22477,7 +22477,7 @@ const LINEUP_DATA = [
     "toEn": "B Main to B Site Flash",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "kayo-lotus-tricks-06-mound-to-c-site-mound-plant-molly",
@@ -22494,7 +22494,7 @@ const LINEUP_DATA = [
     "toEn": "Mound to C Site Mound Plant Molly",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "kayo-lotus-tricks-07-spawn-to-b-main-flash",
@@ -22511,7 +22511,7 @@ const LINEUP_DATA = [
     "toEn": "Spawn to B Main Flash",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "kayo-lotus-tricks-08-a-main-to-a-site-tree-plant-molly",
@@ -22528,7 +22528,7 @@ const LINEUP_DATA = [
     "toEn": "A Main to A Site Tree Plant Molly",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "kayo-lotus-tricks-09-b-main-to-b-site-default-plant-molly",
@@ -22545,7 +22545,7 @@ const LINEUP_DATA = [
     "toEn": "B Main to B Site Default Plant Molly",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "kayo-lotus-tricks-10-mound-to-c-site-molly",
@@ -22562,7 +22562,7 @@ const LINEUP_DATA = [
     "toEn": "Mound to C Site Molly",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "kayo-lotus-tricks-11-a-main-to-a-site-main-plant-molly",
@@ -22579,7 +22579,7 @@ const LINEUP_DATA = [
     "toEn": "A Main to A Site Main Plant Molly",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "kayo-lotus-tricks-12-b-main-to-b-site-main-plant-molly",
@@ -22596,7 +22596,7 @@ const LINEUP_DATA = [
     "toEn": "B Main to B Site Main Plant Molly",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "kayo-lotus-tricks-13-mound-to-c-site-waterfall-molly",
@@ -22613,7 +22613,7 @@ const LINEUP_DATA = [
     "toEn": "Mound to C Site Waterfall Molly",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "kayo-lotus-tricks-14-b-main-to-a-main-knife",
@@ -22630,7 +22630,7 @@ const LINEUP_DATA = [
     "toEn": "B Main to A Main Knife",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "kayo-lotus-tricks-15-c-site-to-c-main-knife",
@@ -22647,7 +22647,7 @@ const LINEUP_DATA = [
     "toEn": "C Site to C Main Knife",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "kayo-lotus-tricks-16-a-site-barrier-to-root-flash",
@@ -22664,7 +22664,7 @@ const LINEUP_DATA = [
     "toEn": "A Site Barrier to Root Flash",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "kayo-lotus-tricks-17-a-site-barrier-to-rubble-flash",
@@ -22681,7 +22681,7 @@ const LINEUP_DATA = [
     "toEn": "A Site Barrier to Rubble Flash",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "kayo-lotus-tricks-18-c-link-to-mound-flash",
@@ -22698,7 +22698,7 @@ const LINEUP_DATA = [
     "toEn": "C Link to Mound Flash",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "kayo-lotus-tricks-19-c-site-bend-self-flash",
@@ -22715,7 +22715,7 @@ const LINEUP_DATA = [
     "toEn": "C Site Bend Self Flash",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "kayo-lotus-tricks-20-c-link-to-b-site-retake-flash",
@@ -22732,7 +22732,7 @@ const LINEUP_DATA = [
     "toEn": "C Link to B Site Retake Flash",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/lotus/kay/o"
+    "source": "https://tricks.gg/lineups/lotus/kayo"
   },
   {
     "id": "sova-lotus-tricks-01-a-main-to-a-site-backsite-scan",
@@ -24432,7 +24432,7 @@ const LINEUP_DATA = [
     "toEn": "Unbreakable A Main Knife",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "kayo-pearl-tricks-02-a-main-to-a-site-flash",
@@ -24449,7 +24449,7 @@ const LINEUP_DATA = [
     "toEn": "A Main to A Site Flash",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "kayo-pearl-tricks-03-b-long-to-b-site-screens-flash",
@@ -24466,7 +24466,7 @@ const LINEUP_DATA = [
     "toEn": "B Long to B Site Screens Flash",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "kayo-pearl-tricks-04-b-long-to-b-site-flash",
@@ -24483,7 +24483,7 @@ const LINEUP_DATA = [
     "toEn": "B Long to B Site Flash",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "kayo-pearl-tricks-05-a-main-flash",
@@ -24500,7 +24500,7 @@ const LINEUP_DATA = [
     "toEn": "A Main Flash",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "kayo-pearl-tricks-06-b-long-high-flash",
@@ -24517,7 +24517,7 @@ const LINEUP_DATA = [
     "toEn": "B Long High Flash",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "kayo-pearl-tricks-07-shops-to-street-knife",
@@ -24534,7 +24534,7 @@ const LINEUP_DATA = [
     "toEn": "Shops to Street Knife",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "kayo-pearl-tricks-08-a-main-to-a-site-flash-variant",
@@ -24551,7 +24551,7 @@ const LINEUP_DATA = [
     "toEn": "A Main to A Site Flash Variant",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "kayo-pearl-tricks-09-a-lobby-to-a-main-knife",
@@ -24568,7 +24568,7 @@ const LINEUP_DATA = [
     "toEn": "A Lobby to A Main Knife",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "kayo-pearl-tricks-10-a-main-to-a-site-default-plant-molly",
@@ -24585,7 +24585,7 @@ const LINEUP_DATA = [
     "toEn": "A Main to A Site Default Plant Molly",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "kayo-pearl-tricks-11-b-long-to-b-site-long-plant-molly",
@@ -24602,7 +24602,7 @@ const LINEUP_DATA = [
     "toEn": "B Long to B Site Long Plant Molly",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "kayo-pearl-tricks-12-shops-to-street-flash",
@@ -24619,7 +24619,7 @@ const LINEUP_DATA = [
     "toEn": "Shops to Street Flash",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "kayo-pearl-tricks-13-top-mid-to-street-flash",
@@ -24636,7 +24636,7 @@ const LINEUP_DATA = [
     "toEn": "Top Mid to Street Flash",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "kayo-pearl-tricks-14-a-main-to-a-site-backsite-molly",
@@ -24653,7 +24653,7 @@ const LINEUP_DATA = [
     "toEn": "A Main to A Site Backsite Molly",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "kayo-pearl-tricks-15-b-long-to-b-site-back-gen-molly",
@@ -24670,7 +24670,7 @@ const LINEUP_DATA = [
     "toEn": "B Long to B Site Back GEN Molly",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "kayo-pearl-tricks-16-b-long-to-b-site-long-plant-molly-va",
@@ -24687,7 +24687,7 @@ const LINEUP_DATA = [
     "toEn": "B Long to B Site Long Plant Molly Variant",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "kayo-pearl-tricks-17-b-long-to-street-molly",
@@ -24704,7 +24704,7 @@ const LINEUP_DATA = [
     "toEn": "B Long to Street Molly",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "kayo-pearl-tricks-18-a-main-to-a-site-stairs-molly",
@@ -24721,7 +24721,7 @@ const LINEUP_DATA = [
     "toEn": "A Main to A Site Stairs Molly",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "kayo-pearl-tricks-19-a-site-backsite-to-a-main-knife",
@@ -24738,7 +24738,7 @@ const LINEUP_DATA = [
     "toEn": "A Site Backsite to A Main Knife",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "kayo-pearl-tricks-20-b-site-to-b-long-knife",
@@ -24755,7 +24755,7 @@ const LINEUP_DATA = [
     "toEn": "B Site to B Long Knife",
     "purposeTr": "Tricks.gg kaynak kaydı. Kesin duruş noktası ve nişan hizası için kaynak videosunu aç.",
     "purposeEn": "Tricks.gg source entry. Open the source video for the exact standing position and aim alignment.",
-    "source": "https://tricks.gg/lineups/pearl/kay/o"
+    "source": "https://tricks.gg/lineups/pearl/kayo"
   },
   {
     "id": "sova-pearl-tricks-01-b-long-to-b-site-scan",
