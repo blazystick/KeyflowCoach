@@ -698,6 +698,7 @@ async function playScenario3DReplay(item,mapData){
    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.62,5,10),teamMat);torso.position.y=.62;torso.castShadow=true;group.add(torso);
    const head=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),new THREE.MeshStandardMaterial({color:0xe5c6ad,roughness:.75}));head.position.y=1.18;head.castShadow=true;group.add(head);
    const ring=new THREE.Mesh(new THREE.TorusGeometry(.36,.035,8,32),new THREE.MeshBasicMaterial({color:spec.color}));ring.rotation.x=Math.PI/2;ring.position.y=.05;group.add(ring);
+   if(agent?.displayIcon){new THREE.TextureLoader().load(agent.displayIcon,tex=>{if(done){tex.dispose();return;}tex.colorSpace=THREE.SRGBColorSpace;const face=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));face.position.set(0,1.48,0);face.scale.set(.62,.62,1);face.renderOrder=19;group.add(face);});}
    const portrait=replayLabelSprite(THREE,(spec.kind==="player"?spec.tag+" · ":"")+agentName,"#"+spec.color.toString(16).padStart(6,"0"));
    portrait.position.set(0,2.05,0);group.add(portrait);
    const start=new THREE.Vector3((p.x/1000-.5)*19,0,(p.y/1000-.5)*19);
