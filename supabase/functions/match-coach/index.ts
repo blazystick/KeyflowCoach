@@ -25,7 +25,7 @@ serve(async (req) => {
     });
     if (!userCheck.ok) return json({ error: "Please sign in to use the AI coach" }, 401);
 
-    const { messages = [], context = {}, language = "en", videoFrames = [] } = await req.json();
+    const { messages = [], context = {}, language = "en", videoFrames = [], includeTimeline = false } = await req.json();
     if (!Array.isArray(messages) || messages.length > 20) throw new Error("Invalid conversation");
     if (!Array.isArray(videoFrames) || videoFrames.length > 72) throw new Error("Invalid visual sample set");
     if (!videoFrames.length) throw new Error("No video images were provided. Scan the video before chatting.");
@@ -41,6 +41,11 @@ serve(async (req) => {
       : "unknown";
     const timestampEvidence = validTimes.map((time: number) => time.toFixed(2)).join(", ");
 
+    const timelineInstructions = includeTimeline ? `
+TIMELINE TASK: Use visual understanding of VALORANT gameplay, not pixel difference or camera-motion scoring. Distinguish actual gameplay from edits, cuts, transitions, title cards, overlays, loading screens, black frames, replay graphics and montage effects. Mark edit/transition/unknown frames with intensity 0; NEVER count them as combat. Camera pans, fast turns, screen shake, flashes, zooms and visual effects alone are NOT combat. High intensity requires visible gameplay evidence such as an enemy/duel, firing, hit/damage indicators, or unmistakable ability engagement. Medium intensity means a clearly developing engagement. Low/zero means no visible combat. Do not infer action between frames. If ambiguous, use unknown with intensity 0. Return exactly one JSON object, no markdown:
+{"reply":"coaching review","activity":[{"time":0.5,"intensity":0,"type":"combat|movement|quiet|edit|unknown"}],"moments":[{"time":12.5,"intensity":85,"label":"short label","reason":"brief visible evidence"}]}
+Include one activity point for EVERY supplied frame timestamp, in chronological order. intensity is integer 0-100. moments include only clearly supported combat peaks, never edits or generic movement. Use only the supplied timestamp evidence list. If no combat is clearly visible, moments must be empty.
+` : "";
     const system = `You are KEYFLOW COACH, a precise VALORANT esports coach. Respond entirely in ${language === "tr" ? "Turkish" : "English"}.
 The uploaded video duration is exactly ${durationSeconds.toFixed(2)} seconds (${durationLabel}). This duration is a HARD LIMIT.
 You have timestamped visual frames sampled from the player's actual match video. Inspect the images, not just metadata. They are sparse samples, not continuous footage.
@@ -54,7 +59,7 @@ CRITICAL TIMESTAMP RULES:
 Be specific and state uncertainty. Do not claim exact key presses, mouse input, recoil mechanics, kills, deaths or events that sparse frames cannot prove. Do not repeatedly ask which agent the player uses if HUD/visuals show it. Do not ask routine questions at the start of every chat. Ask at most one short question only if an essential fact cannot be inferred.
 Consider round openings as context, but do not over-focus on buy phase, spawn or the first seconds of every round. Give them attention only when a visible opening decision is clearly important. Prioritize actual engagements, mid-round positioning, crosshair placement, angle discipline, movement and decisions across the match.
 Format the answer cleanly: use short bold section labels (for example **Genel değerlendirme**, **En önemli 3 gelişim alanı**, **Antrenman**) instead of Markdown heading syntax (#, ## or ###). Use numbered lists for recommendations, short paragraphs and bold emphasis for key advice. Do not output raw ### markers. Start with a short overall verdict, then the three most important improvements, concrete timestamp examples and one short practice drill. Avoid filler, generic advice, redundant sections and long disclaimers.
-Match metadata: ${JSON.stringify(context).slice(0, 10000)}`;
+Match metadata: ${JSON.stringify(context).slice(0, 10000)}\n${timelineInstructions}`;
 
     const contents = messages.filter((m: any) => ["user", "assistant"].includes(m.role)).map((m: any) => ({
       role: m.role === "assistant" ? "model" : "user",
@@ -77,7 +82,7 @@ Match metadata: ${JSON.stringify(context).slice(0, 10000)}`;
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents,
-        generationConfig: { temperature: 0.35, maxOutputTokens: 1100 },
+        generationConfig: { temperature: 0.2, maxOutputTokens: includeTimeline ? 3600 : 1100, ...(includeTimeline ? { responseMimeType: "application/json" } : {}) },
       }),
     });
     const payload = await response.json();
@@ -86,9 +91,22 @@ Match metadata: ${JSON.stringify(context).slice(0, 10000)}`;
         ? "Gemini ücretsiz kullanım sınırına ulaşıldı. Biraz bekleyip tekrar dene."
         : (payload?.error?.message || "Gemini request failed"),
     }, response.status === 429 ? 429 : 502);
-    const reply = payload?.candidates?.[0]?.content?.parts?.map((part: any) => part.text || "").join("").trim() || "";
-    if (!reply) return json({ error: "Gemini boş yanıt verdi. Tekrar dene." }, 502);
-    return json({ reply });
+    const rawReply = payload?.candidates?.[0]?.content?.parts?.map((part: any) => part.text || "").join("").trim() || "";
+    if (!rawReply) return json({ error: "Gemini boş yanıt verdi. Tekrar dene." }, 502);
+    if (includeTimeline) {
+      try {
+        const cleaned = rawReply.replace(new RegExp("^" + "```" + "(?:json)?\\s*", "i"), "").replace(new RegExp("```\\s*$"), "");
+        const parsed = JSON.parse(cleaned);
+        const allowed = new Set(validTimes.map((time: number) => time.toFixed(2)));
+        const activity = Array.isArray(parsed.activity) ? parsed.activity.filter((p: any) => Number.isFinite(Number(p.time)) && allowed.has(Number(p.time).toFixed(2))).map((p: any) => ({ time: Number(Number(p.time).toFixed(2)), intensity: Math.max(0, Math.min(100, Math.round(Number(p.intensity) || 0))), type: ["combat","movement","quiet","edit","unknown"].includes(p.type) ? p.type : "unknown" })).sort((a: any, b: any) => a.time - b.time) : [];
+        const moments = Array.isArray(parsed.moments) ? parsed.moments.filter((p: any) => Number.isFinite(Number(p.time)) && allowed.has(Number(p.time).toFixed(2)) && Number(p.intensity) >= 55).map((p: any) => ({ time: Number(Number(p.time).toFixed(2)), intensity: Math.max(0, Math.min(100, Math.round(Number(p.intensity) || 0))), label: String(p.label || (language === "tr" ? "Çatışma anı" : "Combat moment")).slice(0, 60), reason: String(p.reason || "").slice(0, 180) })).sort((a: any, b: any) => a.time - b.time) : [];
+        return json({ reply: String(parsed.reply || ""), activity, moments });
+      } catch (parseError) {
+        console.error("Gemini timeline JSON parse failed:", parseError, rawReply.slice(0, 500));
+        return json({ reply: rawReply, activity: [], moments: [], timelineError: true });
+      }
+    }
+    return json({ reply: rawReply });
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : "Unexpected error" }, 500);
   }
