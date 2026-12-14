@@ -30,14 +30,50 @@ Deno.serve(async (req) => {
     const adminClient = createClient(url, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+    const body = await req.json().catch(() => ({}));
+    const action = body.action || "list";
+
+    if (action === "announcements-list") {
+      const { data, error } = await adminClient.from("site_announcements")
+        .select("id,title,message,type,created_at,expires_at")
+        .or("expires_at.is.null,expires_at.gt." + new Date().toISOString())
+        .order("created_at", { ascending: false }).limit(5);
+      if (error) throw error;
+      return json({ announcements: data || [] });
+    }
+
     const { data: callerProfile, error: profileError } = await adminClient
       .from("profiles").select("role").eq("id", authData.user.id).single();
     if (profileError || callerProfile?.role !== "admin") {
       return json({ error: "Admin permission required." }, 403);
     }
 
-    const body = await req.json().catch(() => ({}));
-    const action = body.action || "list";
+    if (action === "announcements-admin-list") {
+      const { data, error } = await adminClient.from("site_announcements")
+        .select("id,title,message,type,created_at,expires_at")
+        .order("created_at", { ascending: false }).limit(30);
+      if (error) throw error;
+      return json({ announcements: data || [] });
+    }
+    if (action === "announcement-create") {
+      const title = String(body.title || "").trim().slice(0, 70);
+      const message = String(body.message || "").trim().slice(0, 500);
+      const type = ["info", "update", "success", "warning"].includes(body.type) ? body.type : "info";
+      const durationDays = Number(body.durationDays);
+      if (!title || !message) return json({ error: "Announcement title and message are required." }, 400);
+      if (!Number.isInteger(durationDays) || durationDays < 0 || durationDays > 365) return json({ error: "Invalid announcement duration." }, 400);
+      const expiresAt = durationDays === 0 ? null : new Date(Date.now() + durationDays * 86400000).toISOString();
+      const { data, error } = await adminClient.from("site_announcements").insert({ title, message, type, expires_at: expiresAt, created_by: authData.user.id }).select("id").single();
+      if (error) throw error;
+      return json({ success: true, id: data.id });
+    }
+    if (action === "announcement-delete") {
+      const announcementId = String(body.announcementId || "");
+      if (!announcementId) return json({ error: "Missing announcement ID." }, 400);
+      const { error } = await adminClient.from("site_announcements").delete().eq("id", announcementId);
+      if (error) throw error;
+      return json({ success: true });
+    }
 
     if (action === "list") {
       const users: any[] = [];
