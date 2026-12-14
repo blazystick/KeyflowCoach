@@ -657,11 +657,11 @@ async function playScenario3DReplay(item,mapData){
   host.innerHTML=drawScenarioMap(item,mapData);
   return;
  }
- host.innerHTML='<div class="scenario-replay-shell"><div class="scenario-replay-top"><span class="replay-live-dot"></span><strong>'+(lang==="tr"?"3D SENARYO TEKRARI":"3D SCENARIO REPLAY")+'</strong><span id="scenarioReplayClock">00:00</span></div><canvas id="scenario3DCanvas" aria-label="First-person 3D tactical replay"></canvas><div class="scenario-mini-map"><img id="scenarioMiniMapImage" alt=""><canvas id="scenarioMiniMapCanvas" width="220" height="220"></canvas></div><div class="scenario-replay-bottom"><span id="scenarioReplayState">'+(lang==="tr"?"Senaryo oynatılıyor":"Scenario playing")+'</span><div><button type="button" id="scenarioReplayPause">'+(lang==="tr"?"Duraklat":"Pause")+'</button><button type="button" id="scenarioReplaySkip">'+(lang==="tr"?"Soruyu göster":"Show question")+'</button></div></div></div>';
- const canvas=$("scenario3DCanvas"),clock=$("scenarioReplayClock"),state=$("scenarioReplayState"),pauseBtn=$("scenarioReplayPause"),skipBtn=$("scenarioReplaySkip");
+ host.innerHTML='<div class="scenario-replay-shell"><div class="scenario-replay-top"><span class="replay-live-dot"></span><strong>'+(lang==="tr"?"3D SENARYO TEKRARI":"3D SCENARIO REPLAY")+'</strong><span id="scenarioReplayClock">00:00</span></div><canvas id="scenario3DCanvas" aria-label="First-person 3D tactical replay"></canvas><div class="scenario-mini-map"><img id="scenarioMiniMapImage" alt=""><canvas id="scenarioMiniMapCanvas" width="220" height="220"></canvas></div><div class="scenario-replay-bottom"><span id="scenarioReplayState">'+(lang==="tr"?"Senaryo oynatılıyor":"Scenario playing")+'</span><div><button type="button" id="scenarioReplayPause">'+(lang==="tr"?"Duraklat":"Pause")+'</button><button type="button" id="scenarioReplaySkip">'+(lang==="tr"?"Soruyu göster":"Show question")+'</button><button type="button" id="scenarioReplayAgain" hidden>'+(lang==="tr"?"Tekrar oynat":"Replay")+'</button></div></div></div>';
+ const canvas=$("scenario3DCanvas"),clock=$("scenarioReplayClock"),state=$("scenarioReplayState"),pauseBtn=$("scenarioReplayPause"),skipBtn=$("scenarioReplaySkip"),againBtn=$("scenarioReplayAgain");
  let THREE,renderer,raf=0,paused=false,done=false,elapsed=0,last=0,resolveDone;
  const duration=10;
- const finish=()=>{if(done)return;done=true;cancelAnimationFrame(raf);if(renderer)renderer.dispose();if(state)state.textContent=lang==="tr"?"Karar noktası — ne yapmalısın?":"Decision point — what should you do?";if(pauseBtn)pauseBtn.disabled=true;if(skipBtn)skipBtn.disabled=true;if(resolveDone)resolveDone();};
+ const finish=()=>{if(done)return;done=true;cancelAnimationFrame(raf);if(renderer)renderer.dispose();if(state)state.textContent=lang==="tr"?"Karar noktası — ne yapmalısın?":"Decision point — what should you do?";if(pauseBtn)pauseBtn.disabled=true;if(skipBtn)skipBtn.disabled=true;if(againBtn)againBtn.hidden=false;if(resolveDone)resolveDone();};
  const completion=new Promise(resolve=>resolveDone=resolve);
  try{
   THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
@@ -675,62 +675,32 @@ async function playScenario3DReplay(item,mapData){
   camera.position.set(0,1.62,0);camera.lookAt(0,1.62,-8);
   scene.add(new THREE.HemisphereLight(0xdceeff,0x182333,2.2));
   const keyLight=new THREE.DirectionalLight(0xffffff,2.1);keyLight.position.set(-8,16,7);keyLight.castShadow=true;scene.add(keyLight);
-  const imageUrl="https://raw.githubusercontent.com/Shafin-A/ValoMapper/main/valo-mapper/public/maps/minimaps/"+String(mapData.displayName||item.map).toLowerCase()+".webp";
-  $("scenarioMiniMapImage").src=imageUrl;
-  const texture=await new Promise((resolve,reject)=>new THREE.TextureLoader().load(imageUrl,t=>resolve(t),undefined,reject));
-  texture.colorSpace=THREE.SRGBColorSpace;
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshStandardMaterial({map:texture,roughness:1,metalness:0}));
+  const mapImage="https://raw.githubusercontent.com/Shafin-A/ValoMapper/main/valo-mapper/public/maps/minimaps/"+String(mapData.displayName||item.map).toLowerCase()+".webp";
+  $("scenarioMiniMapImage").src=mapImage;
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshStandardMaterial({color:0x344354,roughness:1}));
   floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-
-  // Build simple 3D wall geometry from the official minimap image.
-  // Dark wall pixels are extruded only where they touch a walkable floor pixel.
-  try{
-   const sourceImage=texture.image;
-   const sampleCanvas=document.createElement("canvas");
-   const sampleSize=512;
-   sampleCanvas.width=sampleSize;sampleCanvas.height=sampleSize;
-   const sampleCtx=sampleCanvas.getContext("2d",{willReadFrequently:true});
-   sampleCtx.drawImage(sourceImage,0,0,sampleSize,sampleSize);
-   const pixels=sampleCtx.getImageData(0,0,sampleSize,sampleSize).data;
-   const grid=96,cell=20/grid,wallHeight=2.7;
-   const luminance=new Float32Array(grid*grid),opaque=new Uint8Array(grid*grid);
-   for(let gy=0;gy<grid;gy++)for(let gx=0;gx<grid;gx++){
-    const px=Math.min(sampleSize-1,Math.floor((gx+.5)*sampleSize/grid));
-    const py=Math.min(sampleSize-1,Math.floor((gy+.5)*sampleSize/grid));
-    const k=(py*sampleSize+px)*4,idx=gy*grid+gx;
-    luminance[idx]=pixels[k]*.2126+pixels[k+1]*.7152+pixels[k+2]*.0722;
-    opaque[idx]=pixels[k+3]>180?1:0;
-   }
-   const wallCells=new Uint8Array(grid*grid);
-   for(let gy=1;gy<grid-1;gy++)for(let gx=1;gx<grid-1;gx++){
-    const idx=gy*grid+gx,lum=luminance[idx];
-    if(!opaque[idx]||lum>72)continue;
-    let touchesFloor=false;
-    for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
-     if(!ox&&!oy)continue;
-     const n=(gy+oy)*grid+gx+ox;
-     if(opaque[n]&&luminance[n]>88&&luminance[n]<235)touchesFloor=true;
-    }
-    if(touchesFloor)wallCells[idx]=1;
-   }
-   const wallMaterial=new THREE.MeshStandardMaterial({color:0x657386,roughness:.92});
-   for(let gy=0;gy<grid;gy++){
-    let gx=0;
-    while(gx<grid){
-     if(!wallCells[gy*grid+gx]){gx++;continue;}
-     const start=gx;
-     while(gx<grid&&wallCells[gy*grid+gx])gx++;
-     const count=gx-start;
-     const wall=new THREE.Mesh(new THREE.BoxGeometry(count*cell,wallHeight,cell),wallMaterial);
-     wall.position.set(-10+(start+count/2)*cell,wallHeight/2,(gy+.5)*cell-10);
-     wall.castShadow=true;wall.receiveShadow=true;scene.add(wall);
-    }
-   }
-  }catch(wallBuildError){
-   console.warn("Minimap wall extraction unavailable; using map floor only.",wallBuildError);
+  const wallMaterial=new THREE.MeshStandardMaterial({color:0x66798b,roughness:.9});
+  const coverMaterial=new THREE.MeshStandardMaterial({color:0x394e61,roughness:.86});
+  const addWall=(x,z,w,d,h=2.8,material=wallMaterial)=>{
+   const wall=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+   wall.position.set(x,h/2,z);wall.castShadow=true;wall.receiveShadow=true;scene.add(wall);
+  };
+  // Geometric lanes, site pockets and cover blocks. The top-left minimap keeps the real map reference.
+  addWall(0,-9.8,20,.4,3.4);addWall(0,9.8,20,.4,3.4);
+  addWall(-9.8,0,.4,20,3.4);addWall(9.8,0,.4,20,3.4);
+  addWall(-5.4,-5.2,.45,7.2);addWall(5.2,-5.2,.45,7.2);
+  addWall(-5.4,5.1,.45,7.4);addWall(5.2,5.1,.45,7.4);
+  addWall(0,-2.1,5.4,.38,2.6);addWall(0,2.2,5.4,.38,2.6);
+  addWall(-2.8,0,.38,3.8,2.6);addWall(2.8,0,.38,3.8,2.6);
+  const siteKey=String(item.site||"A").toUpperCase(),siteZ=siteKey==="B"?5:siteKey==="MID"?0:-5;
+  addWall(-7,siteZ,2.2,.5,2.2,coverMaterial);addWall(7,siteZ,2.2,.5,2.2,coverMaterial);
+  addWall(-7,siteZ-1.8,.5,2.1,2.2,coverMaterial);addWall(7,siteZ+1.8,.5,2.1,2.2,coverMaterial);
+  for(let i=0;i<8;i++){
+   const x=-7+(i%4)*4.65,z=-6+Math.floor(i/4)*12;
+   const block=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.25,1.05),coverMaterial);
+   block.position.set(x,.625,z);block.castShadow=true;block.receiveShadow=true;scene.add(block);
   }
-  const borderMat=new THREE.MeshStandardMaterial({color:0x26394d,metalness:.2,roughness:.8});
-  const border=new THREE.Mesh(new THREE.BoxGeometry(20.5,.18,20.5),borderMat);border.position.y=-.14;scene.add(border);
+  const gridHelper=new THREE.GridHelper(20,20,0x60758a,0x405467);gridHelper.position.y=.012;scene.add(gridHelper);
   const callouts=(mapData.callouts||[]).filter(c=>c.location&&c.regionName);
   const site=String(item.site||"A").toUpperCase();
   const preferred=callouts.filter(c=>String(c.regionName).toUpperCase().startsWith(site+" ")||String(c.superRegionName||"").toUpperCase()===site);
@@ -763,7 +733,6 @@ async function playScenario3DReplay(item,mapData){
    const torso=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,1.35,10),teamMat);torso.position.y=.68;torso.castShadow=true;group.add(torso);
    const head=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),new THREE.MeshStandardMaterial({color:0xe5c6ad,roughness:.75}));head.position.y=1.48;head.castShadow=true;group.add(head);
    const ring=new THREE.Mesh(new THREE.TorusGeometry(.36,.035,8,32),new THREE.MeshBasicMaterial({color:spec.color}));ring.rotation.x=Math.PI/2;ring.position.y=.05;group.add(ring);
-   if(agent?.displayIcon){new THREE.TextureLoader().load(agent.displayIcon,tex=>{if(done){tex.dispose();return;}tex.colorSpace=THREE.SRGBColorSpace;const face=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));face.position.set(0,1.48,0);face.scale.set(.62,.62,1);face.renderOrder=19;group.add(face);});}
    const portrait=replayLabelSprite(THREE,(spec.kind==="player"?spec.tag+" · ":"")+agentName,"#"+spec.color.toString(16).padStart(6,"0"));
    portrait.position.set(0,2.05,0);group.add(portrait);
    const start=new THREE.Vector3((p.x/1000-.5)*19,0,(p.y/1000-.5)*19);
@@ -814,6 +783,7 @@ async function playScenario3DReplay(item,mapData){
   };
   pauseBtn.onclick=()=>{paused=!paused;pauseBtn.textContent=paused?(lang==="tr"?"Devam et":"Resume"):(lang==="tr"?"Duraklat":"Pause");};
   skipBtn.onclick=finish;
+  againBtn.onclick=()=>playScenario3DReplay(item,mapData);
   const resize=()=>{if(!renderer||done)return;const w=Math.max(320,host.clientWidth-24),h=Math.max(300,Math.min(500,host.clientWidth*.54));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
   window.addEventListener("resize",resize);
   const cleanup=()=>{finish();window.removeEventListener("resize",resize);};
