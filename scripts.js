@@ -148,6 +148,25 @@ async function refreshAccountIndicator(){
  rememberBrowserAccount(currentUser,{username:displayName,role});
 }
 
+async function checkAccountBan(username){
+ const response=await fetch(SUPABASE_URL+"/functions/v1/admin-users",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action:"check-ban",username})});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.error||"Hesap durumu kontrol edilemedi.");
+ return result;
+}
+function showBanScreen(ban){
+ const screen=$("accountBanScreen");if(!screen)return;
+ const permanent=!!ban.permanent,until=ban.expiresAt?new Date(ban.expiresAt):null,remaining=until?Math.max(0,until.getTime()-Date.now()):0;
+ const days=Math.floor(remaining/86400000),hours=Math.floor((remaining%86400000)/3600000),minutes=Math.max(1,Math.ceil((remaining%3600000)/60000));
+ const duration=permanent?(lang==="tr"?"Süresiz":"Permanent"):lang==="tr"?(days?days+" gün "+hours+" saat":hours?hours+" saat "+minutes+" dakika":minutes+" dakika"):(days?days+" days "+hours+" hours":hours?hours+" hours "+minutes+" minutes");
+ $("banScreenTitle").textContent=lang==="tr"?"Hesabın banlandı":"Your account is banned";
+ $("banScreenReasonLabel").textContent=lang==="tr"?"Ban sebebi":"Ban reason";
+ $("banScreenReason").textContent=ban.reason||(lang==="tr"?"Sebep belirtilmedi.":"No reason provided.");
+ $("banScreenDurationLabel").textContent=lang==="tr"?"Ban süresi":"Ban duration";
+ $("banScreenDuration").textContent=duration;
+ $("banScreenNote").textContent=lang==="tr"?"Ban süresi dolmadan bu ekranı kapatamaz veya hesabına giriş yapamazsın.":"You cannot dismiss this screen or access your account until the ban expires.";
+ screen.hidden=false;screen.setAttribute("aria-hidden","false");
+}
 async function submitAuth(){
  const usernameInput=$("authUsername"),passwordInput=$("authPassword"),msg=$("authMessage");
  if(!usernameInput||!passwordInput||!msg){
@@ -159,7 +178,9 @@ async function submitAuth(){
  if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)){msg.textContent="Kullanıcı adı 3-20 karakter olmalı; harf, sayı ve _ kullan.";return}
  if(password.length<10){msg.textContent="Şifre en az 10 karakter olmalı.";return}
  const email=usernameToAuthEmail(username);
- $("authSubmit").disabled=true;msg.textContent="Bağlanılıyor...";
+ $("authSubmit").disabled=true;msg.textContent=lang==="tr"?"Hesap kontrol ediliyor...":"Checking account...";
+ try{const ban=await checkAccountBan(username);if(ban.banned){showBanScreen(ban);return}}catch(err){msg.textContent=err.message;return}
+ msg.textContent=lang==="tr"?"Bağlanılıyor...":"Connecting...";
  try{
   if(authMode==="register"){
    const {data:result,error}=await supabaseClient.auth.signUp({email,password,options:{data:{username}}});
@@ -242,7 +263,7 @@ async function adminUsersRequest(action="list",extra={}){
   body:JSON.stringify({action,...extra})
  });
  const result=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(result.error||"Admin işlemi başarısız oldu.");
+ if(!response.ok)throw new Error(result.error||result.message||"Admin işlemi başarısız oldu.");
  return result;
 }
 function escapeAdminText(value){
@@ -255,7 +276,7 @@ async function runAdminUserAction(action,userId,extra={}){
  if(["delete","ban"].includes(action)&&typeof currentUser!=="undefined"&&currentUser?.id===userId){toast(lang==="tr"?"Kendi hesabına bu işlemi uygulayamazsın.":"You cannot apply this action to your own account.");return}
  try{await adminUsersRequest(action,{userId,...extra});toast(action==="delete"?(lang==="tr"?"Hesap silindi.":"Account deleted."):action==="ban"?(lang==="tr"?"Ban uygulandı.":"User banned."):(lang==="tr"?"Ban kaldırıldı.":"Ban removed."));await renderAdminUsers(true)}catch(err){toast(err.message)}
 }
-function openBanModal(userId){const user=adminUsersCache.find(x=>x.id===userId);if(!user)return;pendingBanUserId=userId;$("adminBanTarget").textContent=user.username;const modal=$("adminBanModal");modal.classList.add("open");modal.setAttribute("aria-hidden","false")}
+function openBanModal(userId){const user=adminUsersCache.find(x=>x.id===userId);if(!user)return;pendingBanUserId=userId;$("adminBanTarget").textContent=user.username;$("adminBanReason").value="";const modal=$("adminBanModal");modal.classList.add("open");modal.setAttribute("aria-hidden","false")}
 function closeBanModal(){const modal=$("adminBanModal");if(!modal)return;modal.classList.remove("open");modal.setAttribute("aria-hidden","true");pendingBanUserId=null}
 async function applyAdminProgress(kind){
  const username=$(kind==="xp"?"adminXpUsername":"adminLevelUsername")?.value.trim().toLowerCase(),field=$(kind==="xp"?"adminXpValue":"adminLevelValue"),value=Number(field?.value);
@@ -274,7 +295,7 @@ async function renderAdminUsers(force=false){
    const button=e.target.closest("[data-admin-action],[data-admin-global-action],[data-ban-duration]");if(!button)return;
    if(button.dataset.adminAction){const id=button.dataset.userId;if(button.dataset.adminAction==="ban")openBanModal(id);else await runAdminUserAction(button.dataset.adminAction,id);return}
    if(button.dataset.adminGlobalAction){await applyAdminProgress(button.dataset.adminGlobalAction);return}
-   if(button.dataset.banDuration&&pendingBanUserId){const id=pendingBanUserId,duration=button.dataset.banDuration;closeBanModal();await runAdminUserAction("ban",id,{duration})}
+   if(button.dataset.banDuration&&pendingBanUserId){const id=pendingBanUserId,duration=button.dataset.banDuration,reason=$("adminBanReason").value.trim();closeBanModal();await runAdminUserAction("ban",id,{duration,reason})}
   });
   $("adminBanModal")?.addEventListener("click",e=>{if(e.target===$("adminBanModal")||e.target.closest("[data-ban-close]"))closeBanModal()});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")closeBanModal()});
