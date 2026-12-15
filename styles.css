@@ -1772,3 +1772,33 @@ body.theme-christmas nav#nav button.active .nav-icon{
 @media(prefers-reduced-motion:reduce){
   body.theme-christmas nav#nav button.active:before{animation:none!important}
 }
+
+
+/* Individual snowflakes spawn at intervals and drift from the top to the bottom. */
+@keyframes categoryFlakeFall{
+  0%{transform:translate3d(0,-7px,0) rotate(0deg);opacity:0}
+  8%{opacity:1}
+  88%{opacity:.95}
+  100%{transform:translate3d(var(--snow-drift,7px),62px,0) rotate(220deg);opacity:0}
+}
+body.theme-christmas nav#nav button.active .category-snowflake{
+  position:absolute!important;
+  top:-7px!important;
+  left:var(--snow-left,50%)!important;
+  width:var(--snow-size,3px)!important;
+  height:var(--snow-size,3px)!important;
+  display:block!important;
+  border-radius:50%!important;
+  background:rgba(255,255,255,.98)!important;
+  box-shadow:0 0 4px 1px rgba(225,246,255,.7)!important;
+  z-index:6!important;
+  pointer-events:none!important;
+  animation:categoryFlakeFall var(--snow-duration,2.6s) linear forwards!important;
+}
+body.theme-christmas nav#nav button.active:before{
+  animation:none!important;
+  background-image:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  body.theme-christmas nav#nav button.active .category-snowflake{display:none!important}
+}
