@@ -1111,3 +1111,38 @@ body.theme-sakura button:hover{box-shadow:0 0 22px #ff9fc855}
 .admin-side-tools>.admin-tool-card{width:100%;min-width:0;box-sizing:border-box}
 @media(max-width:1150px){.admin-workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.admin-announcement-panel{grid-column:1;grid-row:1}.admin-users-panel{grid-column:2;grid-row:1}.admin-side-tools{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.admin-workspace{grid-template-columns:minmax(0,1fr)}.admin-announcement-panel,.admin-users-panel,.admin-side-tools{grid-column:1;grid-row:auto}.admin-side-tools{display:grid;grid-template-columns:minmax(0,1fr)}}
+
+/* High-visibility ban states and controls */
+.admin-user-row{border:1px solid var(--border);background:var(--panel)!important;gap:14px}
+.admin-user-row.is-banned{border:2px solid #ff334f;box-shadow:0 0 0 2px #ff334f33,0 0 24px #ff244955;background:linear-gradient(110deg,#35101a,#19131c)!important}
+.admin-user-heading{gap:10px}.admin-user-avatar{width:36px;height:36px;display:grid;place-items:center;flex:0 0 36px;border-radius:11px;background:#263c54;font-size:19px}
+.admin-user-heading>b{font-size:18px;letter-spacing:.2px}
+.admin-user-status{display:inline-flex;align-items:center;gap:7px;margin-top:9px;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:1000;letter-spacing:1.2px;line-height:1.2}
+.admin-user-status.banned-status{color:#fff;background:#c90027;border:2px solid #ff7187;text-shadow:0 1px 3px #5a0010;box-shadow:0 0 18px #ff244988;animation:banPulse 1.8s ease-in-out infinite alternate}
+.admin-user-status.role-status{color:#b7d4ec;background:#183149;border:1px solid #42627d}
+@keyframes banPulse{from{box-shadow:0 0 8px #ff244955}to{box-shadow:0 0 22px #ff2449bb}}
+.admin-user-actions .admin-ban-button{font-weight:900;background:#3a1720;border:1px solid #ff566d}
+.admin-announcement-manager textarea{background:var(--panel2)!important;color:var(--text)!important;border-color:var(--border)!important}
+.ban-manager-card{width:min(100%,540px);max-height:min(88vh,900px);overflow:auto;text-align:left}
+.ban-manager-card h3{text-align:center;font-size:23px;margin:0 0 8px}
+.ban-manager-card>div>p{text-align:center;color:var(--muted);font-size:13px}
+.ban-manager-card .admin-modal-icon{text-align:center}
+.ban-status-inline{display:inline-block;color:#fff;background:#c90027;border:1px solid #ff7187;border-radius:5px;padding:3px 8px;font-weight:1000;letter-spacing:1px}
+.ban-action-section{padding:16px;margin:15px 0;border:1px solid var(--border);border-radius:14px;background:var(--panel2)}
+.ban-action-section h4{margin:0 0 6px;font-size:16px}
+.ban-action-section p{margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.5}
+.ban-slider-value{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:10px 0}
+.ban-slider-value b{font-size:19px;color:var(--text)}.ban-slider-value span{font-size:11px;color:var(--muted)}
+.ban-action-section input[type=range]{width:100%;accent-color:var(--accent)}
+.ban-action-section button{width:100%;min-height:44px;margin-top:12px;font-weight:1000;letter-spacing:.6px}
+.reduce-apply{background:#174c36!important;border:2px solid #4be09a!important;color:#d7ffea!important;box-shadow:0 0 16px #35d98b44}
+.extend-apply{background:#163d66!important;border:2px solid #63b8ff!important;color:#e3f4ff!important;box-shadow:0 0 16px #399dff44}
+.full-unban-button{min-height:48px;font-weight:1000;letter-spacing:1px}
+.ban-or-divider{display:flex;align-items:center;gap:12px;margin:22px 0;color:var(--muted);font-size:12px;font-weight:1000;letter-spacing:2px}
+.ban-or-divider:before,.ban-or-divider:after{content:"";height:1px;flex:1;background:var(--border)}
+.ban-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.ban-presets span{grid-column:1/-1;text-align:center;font-size:10px;font-weight:900;color:var(--muted);letter-spacing:1px}
+.ban-presets button{margin:0!important;padding:8px 4px;font-size:11px;background:#26344a;border:1px solid #6685a6}
+.admin-modal-close{z-index:2}
+.ban-screen-logout{width:100%;margin-top:22px;min-height:48px;font-size:15px;font-weight:1000;letter-spacing:1px}
+@media(max-width:600px){.admin-user-row{grid-template-columns:minmax(0,1fr) 110px}.admin-user-heading>b{font-size:15px}.ban-presets{grid-template-columns:1fr}.ban-presets span{grid-column:1}}
