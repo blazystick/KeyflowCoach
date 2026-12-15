@@ -2109,3 +2109,74 @@ body.theme-christmas nav#nav button.active .category-real-snowflake svg{
 header{position:relative}
 body.theme-christmas .christmas-egg{position:absolute;z-index:15;left:48%;top:7px;right:auto;bottom:auto}
 @media(max-width:680px){.default-theme-deck{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Compact profile menu and centered blurred User Information modal */
+.account-dropdown{
+ width:auto!important;
+ min-width:0!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:14px!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ backdrop-filter:none!important;
+ transform:translateY(-7px) scale(.96)!important;
+}
+.account-dropdown.open{transform:translateY(0) scale(1)!important}
+.account-dropdown .account-info-entry{
+ width:auto!important;
+ min-width:0!important;
+ min-height:52px;
+ padding:5px 13px 5px 12px!important;
+ border:1px solid var(--border)!important;
+ border-radius:14px!important;
+ background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.035))!important;
+ box-shadow:0 5px 18px #0003;
+ color:var(--text)!important;
+ font-size:12px;
+ font-weight:800;
+ white-space:nowrap;
+ transition:transform .22s ease,box-shadow .22s ease,background .22s ease;
+}
+.account-dropdown .account-info-entry:hover{
+ transform:translateY(-2px) scale(1.025);
+ box-shadow:0 10px 26px #0005;
+}
+.account-info-modal{
+ position:fixed;
+ inset:0;
+ z-index:100130;
+ display:grid;
+ place-items:center;
+ padding:20px;
+ background:#020711b8;
+ backdrop-filter:blur(14px);
+ opacity:0;
+ transition:opacity .22s ease;
+}
+.account-info-modal[hidden]{display:none}
+.account-info-modal.visible{opacity:1}
+.account-info-modal .account-details-view{
+ display:block!important;
+ width:min(440px,calc(100vw - 32px));
+ max-height:min(82vh,680px);
+ overflow:auto;
+ padding:20px!important;
+ border:1px solid var(--border);
+ border-radius:18px;
+ background:linear-gradient(145deg,#172b40f8,#091722fa);
+ box-shadow:0 28px 90px #000b;
+ animation:accountInfoModalIn .32s cubic-bezier(.18,.88,.22,1.1) both;
+}
+.account-info-modal .account-profile-editor{padding-bottom:14px}
+.account-info-modal .account-settings-columns{margin-top:10px}
+.account-info-modal .account-edit-panel{padding:12px 9px}
+@keyframes accountInfoModalIn{
+ from{opacity:0;transform:translateY(24px) scale(.94);filter:blur(7px)}
+ to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@media(max-width:650px){
+ .account-info-modal{padding:12px}
+ .account-info-modal .account-details-view{width:calc(100vw - 24px);padding:15px!important}
+}
