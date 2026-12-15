@@ -168,6 +168,28 @@ async function checkAccountBan(username){
 function showBanScreen(ban){
  const screen=$("accountBanScreen");
  if(!screen)return;
+ let categoryNav=$("banCategoryNav");
+ if(!categoryNav){
+  const source=$("nav");
+  if(source){
+   categoryNav=source.cloneNode(true);categoryNav.id="banCategoryNav";
+   categoryNav.querySelectorAll("[id]").forEach(node=>node.removeAttribute("id"));
+   categoryNav.querySelector('[data-page="admin"]')?.remove();
+   categoryNav.querySelectorAll("button").forEach(button=>{button.type="button";button.removeAttribute("style");});
+   screen.appendChild(categoryNav);
+   categoryNav.addEventListener("click",event=>{
+    const button=event.target.closest("[data-page]");
+    if(!button)return;
+    event.preventDefault();
+    showPage(button.dataset.page);
+    categoryNav.querySelectorAll("[data-page]").forEach(item=>item.classList.toggle("active",item.dataset.page===button.dataset.page));
+   });
+  }
+ }
+ if(categoryNav){
+  const current=document.querySelector("#nav button.active")?.dataset.page||"home";
+  categoryNav.querySelectorAll("[data-page]").forEach(button=>button.classList.toggle("active",button.dataset.page===current));
+ }
  const permanent=ban.permanent===true;
  const until=ban.expiresAt?new Date(ban.expiresAt):null;
  const remaining=until?Math.max(0,until.getTime()-Date.now()):0;
@@ -175,20 +197,17 @@ function showBanScreen(ban){
  const totalHours=Math.floor(totalMinutes/60);
  const totalDays=Math.floor(totalHours/24);
  let duration="";
- if(permanent){
-  duration="Permanent";
- }else{
-  if(totalDays>0)duration=totalDays+" days "+(totalHours%24)+" hours";
-  else if(totalHours>0)duration=totalHours+" hours "+(totalMinutes%60)+" minutes";
-  else duration=totalMinutes+" minutes";
- }
- $("banScreenTitle").textContent="YOUR ACCOUNT IS BANNED";
- $("banScreenReasonLabel").textContent="BAN REASON";
- $("banScreenReason").textContent=ban.reason||"No reason provided.";
- $("banScreenDurationLabel").textContent="BAN DURATION";
+ if(permanent)duration=lang==="tr"?"Kalıcı":"Permanent";
+ else if(totalDays>0)duration=lang==="tr"?totalDays+" gün "+(totalHours%24)+" saat":totalDays+" days "+(totalHours%24)+" hours";
+ else if(totalHours>0)duration=lang==="tr"?totalHours+" saat "+(totalMinutes%60)+" dakika":totalHours+" hours "+(totalMinutes%60)+" minutes";
+ else duration=lang==="tr"?totalMinutes+" dakika":totalMinutes+" minutes";
+ $("banScreenTitle").textContent=lang==="tr"?"HESABIN BANLANDI":"YOUR ACCOUNT IS BANNED";
+ $("banScreenReasonLabel").textContent=lang==="tr"?"BAN NEDENİ":"BAN REASON";
+ $("banScreenReason").textContent=ban.reason||(lang==="tr"?"Belirtilmedi":"No reason provided.");
+ $("banScreenDurationLabel").textContent=lang==="tr"?"BAN SÜRESİ":"BAN DURATION";
  $("banScreenDuration").textContent=duration;
- $("banScreenNote").textContent="You cannot access this account until the ban expires. If you are signed in, use the button below to log out.";
- screen.hidden=false;const logoutButton=$("banScreenLogout");if(logoutButton)logoutButton.hidden=false;
+ $("banScreenNote").textContent=lang==="tr"?"Ban süresi bitene kadar bu hesabı kullanamazsın.":"You cannot access this account until the ban expires.";
+ screen.hidden=false;const logoutButton=$("banScreenLogout");if(logoutButton){logoutButton.hidden=false;logoutButton.textContent=lang==="tr"?"Çıkış yap":"LOG OUT";}
  screen.setAttribute("aria-hidden","false");
 }
 let pendingSecurityUsername="";
@@ -406,6 +425,13 @@ function sound(bad=false){
  try{let c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=bad?160:600;g.gain.value=.04;o.start();o.stop(c.currentTime+.07)}catch{}
 }
 
+function canStartProtectedActivity(){
+ if(currentUser&&!$("accountBanScreen")?.hidden)return false;
+ if(currentUser)return true;
+ if(typeof openGuestAuth==="function")openGuestAuth("login");
+ return false;
+}
+
 const GUEST_LOCKED_PAGES=["training","reflex","aim","lineups","matchAnalyzer","coach","stats"];
 function syncGuestPageLocks(){
  const guest=!currentUser;
@@ -480,7 +506,7 @@ let christmasSantaFrame=0,christmasSanta=null,christmasMouse={x:innerWidth*.72,y
 function setChristmasSanta(enabled){
  if(!enabled){
   if(christmasSantaFrame)cancelAnimationFrame(christmasSantaFrame);
-  christmasSantaFrame=0;christmasSanta?.remove();christmasSanta=null;christmasHug=null;
+  christmasSantaFrame=0;christmasSanta?.remove();christmasSanta=null;christmasHug=null;document.body.classList.remove("xmas-cursor-captured");
   document.removeEventListener("pointermove",trackChristmasMouse);
   document.removeEventListener("pointerdown",makeChristmasSpark);
   document.getElementById("christmasDecor")?.remove();
@@ -491,7 +517,7 @@ function setChristmasSanta(enabled){
  decor.innerHTML='<div class="xmas-garland"></div><div class="xmas-corner xmas-left">🎁</div><div class="xmas-corner xmas-right">🔔</div>';
  document.body.appendChild(decor);
  christmasSanta=document.createElement("div");christmasSanta.id="christmasSanta";christmasSanta.setAttribute("aria-hidden","true");
- christmasSanta.innerHTML='<span class="santa-shadow"></span><span class="santa-body">🎅</span><span class="santa-heart">❤️</span><span class="santa-caption">HO HO HO!</span>';
+ christmasSanta.innerHTML='<span class="santa-shadow"></span><svg class="santa-runner" viewBox="0 0 140 130" aria-hidden="true"><g class="santa-legs"><path class="santa-leg santa-leg-left" d="M58 91 Q50 105 39 115 L23 116 Q18 121 25 124 L48 124 Q60 117 69 101Z"/><path class="santa-leg santa-leg-right" d="M79 91 Q91 103 101 110 L116 106 Q125 108 120 115 L99 121 Q83 117 70 104Z"/><path d="M21 116q-12 0-13 7 2 5 22 3l13-2q4-5-4-8zM109 108q13-6 18 0 2 5-15 11l-13 2q-6-4 0-9z" fill="#261a1b"/></g><path d="M49 49 Q70 40 91 49 L99 94 Q71 108 42 94Z" fill="#b51f32" stroke="#6e1422" stroke-width="3"/><path d="M49 88 Q70 96 95 88 L98 97 Q72 112 40 98Z" fill="#fff2df"/><path d="M51 70h39v8H51z" fill="#25252a"/><rect x="67" y="69" width="13" height="11" rx="2" fill="#e5bd62"/><g class="santa-arms"><path class="santa-arm santa-arm-left" d="M48 57 Q31 51 19 43 L9 34" fill="none" stroke="#b51f32" stroke-width="14" stroke-linecap="round"/><path class="santa-mitten santa-mitten-left" d="M10 34q-11-9-8-17 4-7 11-1l7 10q4 9-3 13z" fill="#fff0df" stroke="#b51f32" stroke-width="3"/><path class="santa-arm santa-arm-right" d="M92 57 Q109 51 121 43 L131 34" fill="none" stroke="#b51f32" stroke-width="14" stroke-linecap="round"/><path class="santa-mitten santa-mitten-right" d="M130 34q11-9 8-17-4-7-11-1l-7 10q-4 9 3 13z" fill="#fff0df" stroke="#b51f32" stroke-width="3"/></g><circle cx="70" cy="42" r="24" fill="#f0c39c" stroke="#a96d52" stroke-width="2"/><path d="M49 45q2 24 21 25 19-1 21-25-8 10-21 9-13 1-21-9" fill="#fff3e6"/><path d="M53 36q5-9 12-3m10 0q8-6 13 3" fill="none" stroke="#56362e" stroke-width="3" stroke-linecap="round"/><circle cx="62" cy="41" r="2.5" fill="#2d2424"/><circle cx="79" cy="41" r="2.5" fill="#2d2424"/><ellipse cx="70" cy="49" rx="5" ry="4" fill="#9b5c4a"/><path d="M49 26Q47 8 70 8q22-2 23 18l-10-4-8-9-7 11-9-3-8 8z" fill="#b51f32" stroke="#721728" stroke-width="3"/><path d="M48 25q21 8 45-1l-2 9q-22 10-44 0z" fill="#fff4e8"/><circle cx="94" cy="17" r="9" fill="#fff4e8"/></svg><span class="santa-caption">'+(lang==="tr"?"YAKALADIM!":"GOT YOU!")+'</span>';
  document.body.appendChild(christmasSanta);
  christmasSantaPos={x:Math.max(20,innerWidth*.12),y:Math.max(80,innerHeight*.72)};
  christmasMouse={x:innerWidth*.72,y:innerHeight*.5,last:performance.now()};
@@ -503,14 +529,14 @@ function setChristmasSanta(enabled){
   const distance=Math.hypot(dx,dy);
   if(christmasHug){
    const moved=Math.hypot(christmasMouse.x-christmasHug.x,christmasMouse.y-christmasHug.y);
-   if(moved>34){christmasHug=null;christmasResumeUntil=performance.now()+700;}
+   if(moved>34){christmasHug=null;document.body.classList.remove("xmas-cursor-captured");christmasResumeUntil=performance.now()+700;}
    else{
-    christmasSantaPos.x+=(christmasHug.x-48-christmasSantaPos.x)*.12;
-    christmasSantaPos.y+=(christmasHug.y+8-christmasSantaPos.y)*.12;
+    christmasSantaPos.x+=(christmasHug.x-70-christmasSantaPos.x)*.20;
+    christmasSantaPos.y+=(christmasHug.y-62-christmasSantaPos.y)*.20;
    }
   }
   if(!christmasHug){
-   if(distance<62&&performance.now()>christmasResumeUntil){christmasHug={x:christmasMouse.x,y:christmasMouse.y};christmasSanta.classList.add("hugging");}
+   if(distance<62&&performance.now()>christmasResumeUntil){christmasHug={x:christmasMouse.x,y:christmasMouse.y};christmasSanta.classList.add("hugging");document.body.classList.add("xmas-cursor-captured");}
    else{
     christmasSanta.classList.remove("hugging");
     const speed=Math.min(8.5,Math.max(2.3,distance*.035));
@@ -952,6 +978,7 @@ function resetTraining(){
  ["W","A","S","D"].forEach(k=>$("key"+k).className="kkey "+k.toLowerCase());
 }
 function startTraining(){
+ if(!canStartProtectedActivity())return;
  let seq=clean($("sequenceInput").value);if(!seq)return toast(lang==="tr"?"Önce bir WASD dizisi gir.":"Enter a WASD sequence first.");
  clearInterval(trn.timer);
  trn={active:true,seq,pos:0,errors:0,presses:0,start:Date.now(),timer:null,errorList:[]};
@@ -1071,6 +1098,7 @@ function resetReflex(){
  $("reflexAverage").textContent="-";$("reflexResult").classList.remove("show");
 }
 function startReflex(){
+ if(!canStartProtectedActivity())return;
  clearTimeout(rx.timer);clearInterval(rx.countdown);
  let s=challenge(+$("reflexSlider").value);
  rx={active:true,ready:false,index:0,correct:0,wrong:0,seq:Array.from({length:s.count},()=>"WASD"[Math.random()*4|0]),duration:s.per,start:0,timer:null,results:[],countdown:null};
@@ -1105,6 +1133,7 @@ function finishReflex(){
 
 /* KLAVYE */
 document.addEventListener("keydown",e=>{
+ if(!currentUser||!$("accountBanScreen")?.hidden)return;
  const k=e.key.toUpperCase();
  if(!["W","A","S","D"].includes(k)||e.repeat)return;
  const tag=e.target.tagName;
@@ -1221,6 +1250,7 @@ function clearMarks(){
 function clearTracers(){tracers.forEach(t=>{scene.remove(t.line);t.line.geometry.dispose();t.line.material.dispose()});tracers=[]}
 function spawnTargets(){clearTargets();let n=Math.min(15,Math.max(1,+$("aimCount").value||10));for(let i=0;i<n;i++)createTarget()}
 async function beginAim(){
+ if(!canStartProtectedActivity())return;
  try{
   await init3D();
   if(gameActive)resetAim(false);
