@@ -1500,3 +1500,15 @@ body.theme-christmas nav#nav button.active .nav-label{padding-left:31px}
 body.theme-christmas.xmas-cursor-caught,body.theme-christmas.xmas-cursor-caught *{cursor:none!important}
 
 body.theme-christmas.xmas-cursor-caught,body.theme-christmas.xmas-cursor-caught *{cursor:none!important}
+
+
+/* Remove the old emoji-based Christmas category replacements.
+   Keep the original vector category marks and style them as festive icons. */
+body.theme-christmas .logo:before,
+body.theme-christmas .logo:after{content:none!important;display:none!important}
+body.theme-christmas nav#nav button.active:before,
+body.theme-christmas nav#nav button.active .nav-label:before{content:none!important;display:none!important}
+body.theme-christmas nav#nav button.active .nav-icon{display:block!important;visibility:visible!important;opacity:1!important}
+body.theme-christmas nav#nav button.active .nav-label{padding-left:0!important}
+body.theme-christmas nav#nav button.active .nav-icon{stroke:#f4d782!important;filter:drop-shadow(0 0 5px #f4d78288)}
+body.theme-christmas nav#nav button.active:after{content:"";position:absolute;left:7px;right:7px;top:-2px;height:5px;border-radius:8px 8px 3px 3px;background:linear-gradient(90deg,#fff,#dcecf4,#fff);box-shadow:0 2px 5px #fff8;pointer-events:none}
