@@ -159,9 +159,10 @@ async function loadUserData(username){
  currentProfile=p.data;activeUsername=currentProfile.username||username||currentUser.email;
  rememberBrowserAccount(currentUser,currentProfile);
  STORE="keyflow_user_"+currentUser.id;
- const r=await supabaseClient.from("user_data").select("data").eq("user_id",currentUser.id).single();
+ const r=await supabaseClient.from("user_data").select("data").eq("user_id",currentUser.id).maybeSingle();
  if(r.error)throw new Error("Antrenman verileri yüklenemedi: "+r.error.message);
- const remoteData=r.data?.data||{};
+ if(!r.data){const initialData=defaults();const created=await supabaseClient.from("user_data").upsert({user_id:currentUser.id,data:initialData,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(created.error)throw new Error("Hesap verileri başlatılamadı: "+created.error.message);}
+ const remoteData=r.data?.data||defaults();
  data={...defaults(),...remoteData,settings:{...defaults().settings,...(remoteData.settings||{})}};
  data.keyErrors={...defaults().keyErrors,...(data.keyErrors||{})};
  localStorage.setItem(STORE,JSON.stringify(data));
