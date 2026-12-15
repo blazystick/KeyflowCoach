@@ -1194,3 +1194,27 @@ body.theme-cyberpunk button:hover{filter:saturate(1.35)}
 body.theme-matrix .card{box-shadow:inset 0 1px #7dffb00a,0 10px 30px #00ff6a0a}
 
 header,.layout,#siteAnnouncement{position:relative;z-index:1}
+
+/* Extra atmosphere for premium theme variants */
+body.theme-sunset:before{opacity:1;background:radial-gradient(ellipse at 8% 12%,#ffbd6a38,transparent 34%),radial-gradient(ellipse at 92% 18%,#e45c3b30,transparent 38%),linear-gradient(135deg,transparent 0 58%,#ff9b4b0b 58.2% 58.6%,transparent 59%),radial-gradient(ellipse at 55% 100%,#a94c5128,transparent 48%)}
+body.theme-sunset .card,body.theme-sunset .stat{box-shadow:inset 0 1px #ffe0b40e,0 12px 34px #ff9b4b12}
+body.theme-sunset .heading h1,body.theme-sunset .section-title{text-shadow:0 0 22px #ffad5c35}
+body.theme-sunset button.primary{background:linear-gradient(115deg,#a95335,#e28a45);border-color:#ffbd78;color:#fff7eb}
+body.theme-crimson:before{opacity:1;background:radial-gradient(ellipse at 0 0,#ff345538,transparent 38%),radial-gradient(ellipse at 100% 65%,#8e173b38,transparent 42%),repeating-linear-gradient(135deg,transparent 0 70px,#ff526f08 71px 72px),radial-gradient(ellipse at 50% 100%,#4c142a30,transparent 52%)}
+body.theme-crimson .card,body.theme-crimson .stat{box-shadow:inset 0 1px #ffd0da0d,0 12px 34px #ff315014}
+body.theme-crimson .heading h1,body.theme-crimson .section-title{text-shadow:0 0 24px #ff526f40}
+body.theme-crimson button.primary{background:linear-gradient(115deg,#8f1e3b,#d83b5c);border-color:#ff8295;color:#fff}
+body.theme-ice:before{opacity:1;background:radial-gradient(ellipse at 5% 5%,#c8f7ff38,transparent 36%),radial-gradient(ellipse at 95% 22%,#55c9ff2a,transparent 40%),linear-gradient(145deg,transparent 0 46%,#a9edff0c 46.2% 46.5%,transparent 47%),radial-gradient(ellipse at 55% 100%,#2c84c22a,transparent 50%)}
+body.theme-ice .card,body.theme-ice .stat{box-shadow:inset 0 1px #e0fbff18,0 12px 34px #42c5f015}
+body.theme-ice .heading h1,body.theme-ice .section-title{text-shadow:0 0 24px #70eaff40}
+body.theme-ice button.primary{background:linear-gradient(115deg,#17658b,#269bb8);border-color:#8ceeff;color:#f4fdff}
+body.theme-phantom:before{opacity:1;background:radial-gradient(ellipse at 12% 14%,#d5a0ff38,transparent 36%),radial-gradient(ellipse at 90% 20%,#7141c938,transparent 42%),repeating-linear-gradient(145deg,transparent 0 86px,#d2a1ff08 87px 88px),radial-gradient(ellipse at 50% 100%,#48236f30,transparent 48%)}
+body.theme-phantom .card,body.theme-phantom .stat{box-shadow:inset 0 1px #ead5ff13,0 12px 36px #a36aff18}
+body.theme-phantom .heading h1,body.theme-phantom .section-title{text-shadow:0 0 26px #bd8cff48}
+body.theme-phantom button.primary{background:linear-gradient(115deg,#59358a,#9060c9);border-color:#d0aaff;color:#fff}
+.auth-forgot-link{border:0!important;background:transparent!important;color:var(--accent)!important;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+.auth-forgot-link[hidden]{display:none}
+.admin-security-status{display:inline-flex;align-items:center;gap:6px;margin:8px 0;padding:5px 9px;border:1px solid var(--border);border-radius:999px;font-size:10px;font-weight:850}
+.admin-security-status.is-configured{color:#58d69b;border-color:#2c9c70;background:#16845218}
+.admin-security-status.is-missing{color:#ffb65c;border-color:#b87931;background:#a65e1618}
+#forgotPasswordApply,#forgotPasswordBack{width:100%;min-height:44px;font:inherit;font-weight:800}
