@@ -616,11 +616,14 @@ function showPage(id){
  };
  addTrees();
 
- /* Keep individually drawn, crystalline snowflakes falling continuously. */
+ /* Continuous snow with temporary collision rests on the tree and snowbank. */
  let snowSequenceTimers=[];
+ let snowflakeCleanups=[];
  const clearSnowSequence=()=>{
   snowSequenceTimers.forEach(clearTimeout);
   snowSequenceTimers=[];
+  snowflakeCleanups.forEach(cleanup=>cleanup());
+  snowflakeCleanups=[];
   nav?.querySelectorAll(".category-real-snowflake").forEach(node=>node.remove());
  };
  const startSnowSequence=()=>{
@@ -629,23 +632,58 @@ function showPage(id){
   const active=nav?.querySelector('button[data-page].active');
   if(!active)return;
   const flakeSvg='<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2v28M3.9 9.5l24.2 13M3.9 22.5l24.2-13"/><path d="m11.5 5 4.5 4.5L20.5 5M11.5 27 16 22.5 20.5 27M4.2 15l6.1-.8-.8-6.1M27.8 17l-6.1.8.8 6.1M10.3 24.1l-.8-6.1-6.1.8M21.7 7.9l.8 6.1 6.1-.8"/></g><circle cx="16" cy="16" r="1.5" fill="#fff"/></svg>';
-  const drop=(index)=>{
+  const drop=()=>{
    if(!active.isConnected||!active.classList.contains("active"))return;
    const flake=document.createElement("span");
    flake.className="category-real-snowflake";
    flake.setAttribute("aria-hidden","true");
    const size=6+Math.random()*3;
-   flake.style.setProperty("--flake-left",(24+Math.random()*52)+"%");
+   const startX=(24+Math.random()*52)/100*active.clientWidth;
+   const drift=-2.5+Math.random()*5;
    flake.style.setProperty("--flake-size",size+"px");
-   flake.style.setProperty("--flake-duration",(1.35+Math.random()*.65)+"s");
-   flake.style.setProperty("--flake-drift",(-2.5+Math.random()*5)+"px");
    flake.innerHTML=flakeSvg;
    active.appendChild(flake);
-   flake.addEventListener("animationend",()=>flake.remove(),{once:true});
+   let y=-size, last=performance.now(), raf=0, pauseTimer=0, stopped=false, pauseUsed=false;
+   const cleanup=()=>{
+    stopped=true;
+    if(raf)cancelAnimationFrame(raf);
+    if(pauseTimer)clearTimeout(pauseTimer);
+    flake.remove();
+   };
+   snowflakeCleanups.push(cleanup);
+   flake.style.left=startX+"px";
+   flake.style.top="0px";
+   const tick=(now)=>{
+    if(stopped||!flake.isConnected||!active.isConnected)return cleanup();
+    const dt=Math.min((now-last)/1000,.05);last=now;
+    if(!pauseUsed){
+     const tree=active.querySelector(".xmas-tree-center");
+     const treeRect=tree?.getBoundingClientRect();
+     const buttonRect=active.getBoundingClientRect();
+     const x=startX+drift*((y+size)/58);
+     const flakeCenterX=x+size/2;
+     const flakeCenterY=buttonRect.top+y+size/2;
+     const hitTree=treeRect&&treeRect.width>0&&flakeCenterX>=treeRect.left-2&&flakeCenterX<=treeRect.right+2&&flakeCenterY>=treeRect.top&&flakeCenterY<=treeRect.bottom;
+     const snowTop=buttonRect.height-12;
+     const hitSnow= y+size>=snowTop && x>=0 && x+size<=buttonRect.width;
+     if(hitTree||hitSnow){
+      pauseUsed=true;
+      flake.style.transform="translate3d("+drift*((y+size)/58)+"px,"+y+"px,0)";
+      pauseTimer=setTimeout(()=>{last=performance.now();raf=requestAnimationFrame(tick);},2600+Math.random()*2600);
+      return;
+     }
+    }
+    y+=39*dt;
+    const dx=drift*Math.max(0,(y+size)/58);
+    flake.style.transform="translate3d("+dx+"px,"+y+"px,0) rotate("+((y+size)*4)+"deg)";
+    if(y>active.clientHeight+8)return cleanup();
+    raf=requestAnimationFrame(tick);
+   };
+   raf=requestAnimationFrame(tick);
    const nextDelay=520+Math.random()*520;
-   snowSequenceTimers.push(setTimeout(()=>drop(index+1),nextDelay));
+   snowSequenceTimers.push(setTimeout(drop,nextDelay));
   };
-  snowSequenceTimers.push(setTimeout(()=>drop(0),180+Math.random()*350));
+  snowSequenceTimers.push(setTimeout(drop,180+Math.random()*350));
  };
  startSnowSequence();
  const originalShowPage=showPage;
@@ -1185,6 +1223,12 @@ function setLanguage(language){
  localStorage.setItem(STORE,JSON.stringify(data));
 }
 $("languageSelect").addEventListener("change",e=>setLanguage(e.target.value));
+$("defaultThemeSelect").addEventListener("change",e=>{
+ const selected=e.target.value;
+ data.settings.defaultTheme=selected;
+ localStorage.setItem(STORE,JSON.stringify(data));
+ setThemeMode(selected);
+});
 
 /* NİŞANGAH */
 function updateCrosshair(){
@@ -1762,7 +1806,9 @@ function clearAllData(){
 
 /* BAŞLANGIÇ */
 function loadSettings(){
- setThemeMode("valorant");
+ const defaultTheme=data.settings.defaultTheme||"valorant";
+ $("defaultThemeSelect").value=defaultTheme;
+ setThemeMode(defaultTheme);
  $("languageSelect").value=data.settings.language||"en";
  $("aimTargetColor").value=data.settings.aimTargetColor||"#ff405f";
  setLanguage(data.settings.language||"en");
