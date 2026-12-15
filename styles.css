@@ -1402,3 +1402,35 @@ body.theme-christmas .christmas-egg{display:grid;place-items:center}.christmas-e
 .password-change-modal{position:fixed;inset:0;z-index:100110;display:grid;place-items:center;padding:18px;background:#020711c9;backdrop-filter:blur(15px)}.password-change-modal[hidden]{display:none}.password-change-card{position:relative;width:min(430px,100%);padding:29px;border:1px solid #6c8ca8;border-radius:20px;background:linear-gradient(145deg,#172b40,#081421);box-shadow:0 28px 100px #000c;transform:translateY(25px) scale(.9);transition:transform .32s cubic-bezier(.2,.85,.2,1)}.password-change-modal.visible .password-change-card{transform:translateY(0) scale(1)}.password-change-card h2{margin:15px 0 6px;font-size:21px}.password-change-card p{margin:0 0 20px;color:var(--muted);font-size:13px}.password-step-mark{display:flex;align-items:center;gap:10px}.password-step-mark span{display:grid;place-items:center;width:33px;height:33px;border:1px solid var(--border);border-radius:50%;font-size:11px;color:var(--muted)}.password-step-mark span.active{background:#b68b3d;color:#17110a;border-color:#e9c775;font-weight:1000;box-shadow:0 0 18px #d7ae5d66}.password-step-mark i{height:1px;flex:1;background:var(--border)}.password-change-card form{display:grid;gap:9px}.password-change-card label{font-size:12px;color:#cbd8e5;font-weight:800}.password-change-card input{width:100%;padding:12px;border:1px solid #45617b;border-radius:10px;background:#06111d;color:#fff}.password-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:15px}
 #christmasSanta{width:90px!important;height:84px!important;filter:drop-shadow(0 5px 5px #0009)}#christmasSanta .santa-runner{width:90px!important;height:84px!important}.santa-shadow{width:48px!important;height:8px!important}.santa-cursor-target{position:absolute;left:50%;top:39%;width:7px;height:7px;border:2px solid #fff1c2;border-radius:50%;transform:translate(-50%,-50%);opacity:0;z-index:4;box-shadow:0 0 10px #ffe39a}.santa-arms{position:relative;z-index:5}#christmasSanta .santa-caption{font-size:8px;bottom:-3px;padding:2px 6px}#christmasSanta.hugging .santa-cursor-target{opacity:1}#christmasSanta.hugging .santa-arms{transform:none;animation:none}#christmasSanta.hugging .santa-arm-left{transform:rotate(28deg) translate(13px,16px)}#christmasSanta.hugging .santa-arm-right{transform:rotate(-28deg) translate(-13px,16px)}#christmasSanta.hugging .santa-mitten-left{transform:translate(38px,39px) rotate(48deg)}#christmasSanta.hugging .santa-mitten-right{transform:translate(-38px,39px) rotate(-48deg)}
 @media(max-width:650px){.account-settings-columns{grid-template-columns:1fr}.account-name-panel{border-right:0;border-bottom:1px solid var(--border)}.account-edit-panel{padding:13px 6px}.account-settings-card{padding:23px 18px}}
+
+/* Correctly centered close controls and inline account information expansion. */
+.account-modal-close{display:grid!important;place-items:center!important;position:absolute!important;top:14px!important;right:14px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:0!important;margin:0!important;line-height:1!important;font-size:20px!important;font-family:Arial,sans-serif!important;font-weight:500!important;text-align:center!important;border-radius:10px!important;z-index:5!important;transform:none!important;box-shadow:0 4px 14px #0005!important}
+.account-modal-close:hover{transform:rotate(90deg)!important;background:#7e2940!important;color:#fff!important}
+.account-settings-card{width:min(500px,100%);transform-origin:center!important}
+.account-settings-card.expanded{width:min(590px,100%);max-height:90vh;overflow-y:auto}
+.account-launcher-view{padding-bottom:8px}
+.account-info-entry{margin-top:8px;padding:10px 13px;background:transparent;border:0;border-top:1px solid #b9954d55;border-bottom:1px solid #b9954d55;border-radius:0;box-shadow:none}
+.account-info-entry:hover,.account-info-entry.selected{background:#d6b66b12;border-color:#d9b968;box-shadow:none}
+.account-entry-arrow{margin-left:auto}
+.account-details-view{margin-top:12px;padding-top:16px;border-top:1px solid #b9954d66;animation:accountInfoReveal .38s cubic-bezier(.2,.8,.2,1)}
+.account-details-view[hidden]{display:none}
+@keyframes accountInfoReveal{from{opacity:0;transform:translateY(-12px);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:translateY(0);clip-path:inset(0 0 0 0)}}
+.account-details-view h2{margin:0 0 16px}
+.account-settings-columns{gap:0!important}
+.account-edit-panel{padding:12px 14px!important}
+.account-edit-panel+.account-edit-panel{border-left:1px solid var(--border)!important}
+.account-edit-row{border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:13px 0!important}
+.account-edit-inline input{min-width:0}
+#christmasSanta{width:112px!important;height:104px!important;transform-origin:top left}
+#christmasSanta .santa-runner{width:112px!important;height:104px!important}
+#christmasSanta .santa-caption{font-size:8px!important;bottom:-4px!important}
+#christmasSanta.hugging .santa-arms{transform:scale(.92,1.22) translateY(2px)!important}
+#christmasSanta.hugging .santa-arm-left{transform:rotate(-83deg) translate(5px,-4px)!important}
+#christmasSanta.hugging .santa-arm-right{transform:rotate(83deg) translate(-5px,-4px)!important}
+#christmasSanta.hugging .santa-mitten-left{transform:translate(21px,4px) rotate(28deg)!important}
+#christmasSanta.hugging .santa-mitten-right{transform:translate(-21px,4px) rotate(-28deg)!important}
+#christmasSanta.hugging .santa-legs{animation:santaHugFeet .5s ease-in-out infinite alternate}
+#christmasSanta.hugging .santa-runner{transform:scale(.92)}
+body.theme-christmas,body.theme-christmas *{cursor:var(--xmas-deer-cursor,auto)}
+body.theme-christmas button,body.theme-christmas a,body.theme-christmas [role=button],body.theme-christmas label[for]{cursor:var(--xmas-deer-cursor,pointer)}
+body.xmas-cursor-captured,body.xmas-cursor-captured *{cursor:var(--xmas-caught-cursor,grabbing)!important}
