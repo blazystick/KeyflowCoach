@@ -243,8 +243,24 @@ $("accountNameSave")?.addEventListener("click",async()=>{
   message.textContent=lang==="tr"?"Kullanıcı adı başarıyla güncellendi.":"Username updated successfully.";
  }catch(error){message.textContent=(lang==="tr"?"Güncellenemedi: ":"Could not update: ")+(error.message||"Unknown error");}
 });
-function openPasswordChange(){const modal=$("passwordChangeModal");dropdown.hidden=false;$("passwordChangeForm").reset();$("passwordOldStep").hidden=false;$("passwordNewStep").hidden=true;$("passwordStepOne").classList.add("active");$("passwordStepTwo").classList.remove("active");$("passwordChangeNext").textContent=lang==="tr"?"Devam":"Continue";$("passwordChangeMessage").textContent="";$("passwordChangeTitle").textContent=lang==="tr"?"Mevcut şifreni doğrula":"Verify your current password";$("passwordChangeDescription").textContent=lang==="tr"?"Devam etmek için mevcut şifreni gir.":"Enter your current password to continue.";setTimeout(()=>$("accountOldPassword").focus(),180);}
-function closePasswordChange(){const modal=$("passwordChangeModal");modal.classList.remove("visible");setTimeout(()=>{modal.hidden=true;modal.setAttribute("aria-hidden","true");},240);}
+function openPasswordChange(){
+ const modal=$("passwordChangeModal");
+ closeAccountSettings();
+ $("passwordChangeForm").reset();
+ $("passwordOldStep").hidden=false;
+ $("passwordNewStep").hidden=true;
+ $("passwordStepOne").classList.add("active");
+ $("passwordStepTwo").classList.remove("active");
+ $("passwordChangeNext").textContent=lang==="tr"?"Devam":"Continue";
+ $("passwordChangeMessage").textContent="";
+ $("passwordChangeTitle").textContent=lang==="tr"?"Mevcut şifreni doğrula":"Verify your current password";
+ $("passwordChangeDescription").textContent=lang==="tr"?"Devam etmek için mevcut şifreni gir.":"Enter your current password to continue.";
+ modal.hidden=false;
+ modal.setAttribute("aria-hidden","false");
+ requestAnimationFrame(()=>modal.classList.add("visible"));
+ setTimeout(()=>$("accountOldPassword").focus(),180);
+}
+function closePasswordChange(){const modal=$("passwordChangeModal");if(!modal||modal.hidden)return;modal.classList.remove("visible");modal.setAttribute("aria-hidden","true");setTimeout(()=>{modal.hidden=true;},240);}
 $("accountPasswordEdit")?.addEventListener("click",openPasswordChange);$("passwordChangeClose")?.addEventListener("click",closePasswordChange);$("passwordChangeCancel")?.addEventListener("click",closePasswordChange);$("passwordChangeModal")?.addEventListener("click",event=>{if(event.target.id==="passwordChangeModal")closePasswordChange();});
 $("passwordChangeForm")?.addEventListener("submit",async event=>{
  event.preventDefault();const message=$("passwordChangeMessage");if($("passwordNewStep").hidden){try{const check=await supabaseClient.auth.signInWithPassword({email:currentUser.email,password:$("accountOldPassword").value});if(check.error)throw new Error(lang==="tr"?"Eski şifre hatalı.":"Current password is incorrect.");$("passwordOldStep").hidden=true;$("passwordNewStep").hidden=false;$("passwordStepTwo").classList.add("active");$("passwordChangeTitle").textContent=lang==="tr"?"Yeni şifreni belirle":"Choose your new password";$("passwordChangeDescription").textContent=lang==="tr"?"Yeni şifreni iki alana da yaz.":"Enter your new password twice.";$("passwordChangeNext").textContent=lang==="tr"?"Kaydet":"Save";$("accountNewPassword").focus();}catch(error){message.textContent=error.message;}return;}
@@ -609,6 +625,11 @@ document.addEventListener("click",event=>{
 });
 
 function showPage(id){
+ if(!currentUser){
+  syncGuestPageLocks();
+  openGuestAuth("login");
+  return;
+ }
  if(id==="admin"){if(adminUnlocked)renderAdminUsers();else{$("adminLock").style.display="block";$("adminContent").style.display="none";$("adminLoginMessage").textContent="";}}
  else if(adminUnlocked)lockAdmin();
  document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));
@@ -1310,14 +1331,17 @@ function renderDefaultThemeDeck(){
   tile.setAttribute("aria-pressed",String(active));
  });
 }
-function setDefaultTheme(name){
+async function setDefaultTheme(name){
  const themes=["valorant","phantom","matrix","ice","sunset","crimson","cyberpunk","sakura","christmas"];
  if(!themes.includes(name))return;
  data.settings.defaultTheme=name;
  localStorage.setItem(STORE,JSON.stringify(data));
  renderDefaultThemeDeck();
- setThemeMode(name);
- toast(lang==="tr"?"Varsayılan tema kaydedildi.":"Default theme saved.");
+ if(currentUser){
+  const {error}=await supabaseClient.from("user_data").upsert({user_id:currentUser.id,data,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+  if(error){toast((lang==="tr"?"Varsayılan tema hesaba kaydedilemedi: ":"Could not save default theme: ")+error.message);return;}
+ }
+ toast(lang==="tr"?"Varsayılan tema kaydedildi. Siteyi yeniden açtığında uygulanacak.":"Default theme saved. It will be applied the next time you open the site.");
 }
 const defaultThemeModal=$("defaultThemePickerModal");
 function closeDefaultThemePicker(){
