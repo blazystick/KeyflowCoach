@@ -1220,3 +1220,13 @@ body.theme-phantom button.primary{background:linear-gradient(115deg,#59358a,#906
 .admin-security-status.is-missing{color:#ffb65c;border-color:#b87931;background:#a65e1618}
 #forgotPasswordApply,#forgotPasswordBack{width:100%;min-height:44px;font:inherit;font-weight:800}
 .forgot-flow-card .forgot-stepper{display:flex;gap:9px;margin:18px 0 22px}.forgot-step{flex:1;height:9px;min-width:0;padding:0;border:0;border-radius:99px;background:#ffffff25;cursor:pointer}.forgot-step span{display:block;width:100%;height:100%;border-radius:inherit}.forgot-step.active,.forgot-step.completed{background:linear-gradient(90deg,var(--accent,#7b8cff),#b7a4ff)}.forgot-step:disabled{cursor:not-allowed;opacity:.45}.forgot-stage{display:flex;flex-direction:column;gap:9px;text-align:left}.forgot-stage[hidden]{display:none}.forgot-stage>button{width:100%;min-height:44px;margin-top:12px}.forgot-security-question{margin:4px 0 12px;padding:12px;border:1px solid var(--border);border-radius:10px;background:#ffffff0a;font-weight:700}#forgotPasswordMessage{min-height:22px;margin:12px 0;text-align:center}
+.theme-option.christmas{background:radial-gradient(circle at 85% 15%,#f5d77b55,transparent 30%),linear-gradient(135deg,#123d31,#09231f 55%,#4b1520);color:#ffe6a2;border:1px solid #caa85b;position:relative;overflow:hidden}
+.theme-option.christmas:after{content:"✦ ❄ ✧ ❄";position:absolute;right:10px;bottom:7px;color:#fff8d7;font-size:12px;letter-spacing:5px;opacity:.8}
+body.theme-christmas{--bg:#071b18;--panel:#102b25;--panel2:#193d32;--accent:#e7c66b;--border:#806c3c;--muted:#c4d7c9;background-image:radial-gradient(ellipse at 8% 0%,#1b654544,transparent 38%),radial-gradient(ellipse at 95% 8%,#9d273b33,transparent 34%),linear-gradient(145deg,#071b18,#10251f 55%,#24131a)}
+body.theme-christmas .panel,body.theme-christmas .card,body.theme-christmas .settings-card{border-color:#806c3c;box-shadow:0 10px 35px #0007,0 0 18px #d5b75b12}
+body.theme-christmas button:hover{box-shadow:0 0 22px #e7c66b55}
+body.theme-christmas .nav button.active,body.theme-christmas nav button.active,body.theme-christmas [aria-current="page"]{background:linear-gradient(135deg,#174d3b,#51202a)!important;border-color:#d5b75b!important;box-shadow:0 0 16px #d5b75b35}
+body.theme-christmas .theme-option.selected{outline:2px solid #f3d98b;box-shadow:0 0 24px #d5b75b66}
+#christmasSnow{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}
+.christmas-snowflake{position:absolute;top:-18px;color:#fff;text-shadow:0 0 7px #d9f4ff;animation:christmasFall linear infinite}
+@keyframes christmasFall{to{transform:translate3d(var(--snow-drift),110vh,0) rotate(360deg)}}
