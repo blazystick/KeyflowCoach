@@ -315,8 +315,14 @@
   <hr>
   <h3>🎨 Tema Seçimi</h3>
   <p class="small">Temalar arayüzün renklerini, ışıklarını ve görünümünü değiştirir.</p>
-  <div class="default-theme-heading"><div><h3 data-tr="Başlangıç Teman" data-en="Your Default Theme">Your Default Theme</h3><p class="small" data-tr="Her girişte açılacak temayı buradan belirle." data-en="Choose the theme that opens whenever you enter.">Choose the theme that opens whenever you enter.</p></div><span class="default-theme-tag" data-tr="OTOMATİK" data-en="AUTO">AUTO</span></div>
-  <div class="default-theme-deck" id="defaultThemeDeck">
+  <div class="default-theme-row">
+   <strong data-tr="Varsayılan Tema" data-en="Default Theme">Default Theme</strong>
+   <button type="button" id="openDefaultThemePicker" class="default-theme-open" data-tr="Tema Seç" data-en="Choose Theme">Choose Theme</button>
+  </div>
+  <div id="defaultThemePickerModal" class="default-theme-modal" hidden aria-hidden="true">
+   <section class="default-theme-picker-panel" role="dialog" aria-modal="true" aria-labelledby="defaultThemePickerTitle">
+    <div class="default-theme-picker-header"><div><h3 id="defaultThemePickerTitle" data-tr="Varsayılan Temayı Seç" data-en="Choose Default Theme">Choose Default Theme</h3><p class="small" data-tr="Her girişte kullanılacak temayı seç." data-en="Select the theme used whenever you enter.">Select the theme used whenever you enter.</p></div><button type="button" id="closeDefaultThemePicker" class="default-theme-picker-close" aria-label="Close">×</button></div>
+    <div class="default-theme-deck" id="defaultThemeDeck">
    <button type="button" class="default-theme-tile theme-valorant" data-default-theme="valorant" aria-pressed="false"><span class="default-theme-orb"></span><span class="default-theme-name">VALORANT</span><small>Competitive</small><span class="default-theme-check">✓</span></button>
    <button type="button" class="default-theme-tile theme-phantom" data-default-theme="phantom" aria-pressed="false"><span class="default-theme-orb"></span><span class="default-theme-name">PHANTOM</span><small>Neon violet</small><span class="default-theme-check">✓</span></button>
    <button type="button" class="default-theme-tile theme-matrix" data-default-theme="matrix" aria-pressed="false"><span class="default-theme-orb"></span><span class="default-theme-name">MATRIX</span><small>Terminal green</small><span class="default-theme-check">✓</span></button>
@@ -326,6 +332,8 @@
    <button type="button" class="default-theme-tile theme-cyberpunk" data-default-theme="cyberpunk" aria-pressed="false"><span class="default-theme-orb"></span><span class="default-theme-name">CYBERPUNK</span><small>Electric neon</small><span class="default-theme-check">✓</span></button>
    <button type="button" class="default-theme-tile theme-sakura" data-default-theme="sakura" aria-pressed="false"><span class="default-theme-orb"></span><span class="default-theme-name">SAKURA</span><small>Cherry blossom</small><span class="default-theme-check">✓</span></button>
    <button type="button" class="default-theme-tile theme-christmas" data-default-theme="christmas" aria-pressed="false"><span class="default-theme-orb"></span><span class="default-theme-name">CHRISTMAS</span><small>Holiday lights</small><span class="default-theme-check">✓</span></button>
+    </div>
+   </section>
   </div>
   <div class="theme-preview">
    <button class="theme-option christmas christmas-featured" data-theme-choice="christmas" onclick="setThemeMode('christmas')"><b>🎄 CHRISTMAS</b><span>Snow · Lights · Holiday</span></button>
