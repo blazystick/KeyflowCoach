@@ -725,28 +725,32 @@ $("christmasEgg")?.addEventListener("click",awardChristmasEgg);
  const egg=$("christmasEgg"),header=egg?.closest("header");
  if(!egg||!header)return;
  const emblems=["✦","❄","🎁","🔔","⭐","🎄","🦌","✨"];
+ const positions=[
+  {left:"24%",top:"7px"},{left:"36%",top:"auto",bottom:"7px"},
+  {left:"48%",top:"7px"},{left:"60%",top:"auto",bottom:"7px"},
+  {left:"72%",top:"7px"},{left:"84%",top:"auto",bottom:"7px"},
+  {left:"15%",top:"auto",bottom:"7px"},{left:"89%",top:"7px"}
+ ];
+ const applySpot=spot=>{
+  const p=positions[spot]||positions[0];
+  egg.style.left=p.left;egg.style.right="auto";
+  egg.style.top=p.top||"auto";egg.style.bottom=p.bottom||"auto";
+  egg.textContent=emblems[spot]||emblems[0];
+  egg.dataset.eggSpot=String(spot);
+  egg.title=lang==="tr"?"Gizli yılbaşı sürprizi":"Hidden holiday surprise";
+ };
  const relocate=()=>{
   const last=Number(localStorage.getItem("keyflow_egg_last_move")||0);
   const now=Date.now();
+  const savedSpot=Number(localStorage.getItem("keyflow_egg_spot")||0);
+  applySpot(savedSpot);
   if(now-last<3600000&&last>0){
-   const remaining=3600000-(now-last);
-   setTimeout(relocate,remaining);
+   setTimeout(relocate,3600000-(now-last));
    return;
   }
-  const previous=Number(localStorage.getItem("keyflow_egg_spot")||-1);
+  const previous=Number.isInteger(savedSpot)?savedSpot:0;
   const spot=(previous+1+Math.floor(Math.random()*(emblems.length-1)))%emblems.length;
-  const positions=[
-   {left:"24%",top:"7px"},{left:"36%",top:"auto",bottom:"7px"},
-   {left:"48%",top:"7px"},{left:"60%",top:"auto",bottom:"7px"},
-   {left:"72%",top:"7px"},{left:"84%",top:"auto",bottom:"7px"},
-   {left:"15%",top:"auto",bottom:"7px"},{left:"89%",top:"7px"}
-  ];
-  const p=positions[spot];
-  egg.style.left=p.left;egg.style.right="auto";
-  egg.style.top=p.top||"auto";egg.style.bottom=p.bottom||"auto";
-  egg.textContent=emblems[spot];
-  egg.dataset.eggSpot=String(spot);
-  egg.title=lang==="tr"?"Gizli yılbaşı sürprizi":"Hidden holiday surprise";
+  applySpot(spot);
   localStorage.setItem("keyflow_egg_spot",String(spot));
   localStorage.setItem("keyflow_egg_last_move",String(now));
   setTimeout(relocate,3600000);
