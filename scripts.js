@@ -164,23 +164,64 @@ function refreshAccountModalLanguage(){
  const n=lang==="tr"?0:1,t={title:["Hesap bilgileri","Account information"],edit:["Düzenle","Edit"],save:["Kaydet","Save"],cancel:["Vazgeç","Cancel"],change:["Değiştir","Change"],old:["Eski şifre","Current password"],next:["Yeni şifre","New password"],repeat:["Yeni şifre tekrarı","Repeat new password"],cont:["Devam","Continue"],step1:["Mevcut şifreni doğrula","Verify your current password"],desc1:["Devam etmek için mevcut şifreni gir.","Enter your current password to continue."]};
  $("accountSettingsTitle").textContent=t.title[n];$("accountNameEdit").textContent=t.edit[n];$("accountPasswordEdit").textContent=t.edit[n];$("accountNameSave").textContent=t.save[n];$("accountNameCancel").textContent=t.cancel[n];$("accountPhotoInput").previousElementSibling.querySelector(".account-photo-hover").textContent=t.change[n];$("passwordOldLabel").textContent=t.old[n];$("passwordNewLabel").textContent=t.next[n];$("passwordRepeatLabel").textContent=t.repeat[n];$("passwordChangeCancel").textContent=t.cancel[n];$("passwordChangeNext").textContent=t.cont[n];$("passwordChangeTitle").textContent=t.step1[n];$("passwordChangeDescription").textContent=t.desc1[n];
 }
-function updateAccountAvatar(name){const photo=data.settings?.avatarDataUrl;for(const id of ["accountModalAvatar","accountLauncherAvatar"]){const el=$(id);if(!el)continue;el.innerHTML="";if(photo){const img=document.createElement("img");img.src=photo;img.alt="Profile photo";el.appendChild(img);}else el.textContent=(name||"?").charAt(0).toUpperCase();}}
+function updateAccountAvatar(name){const photo=data.settings?.avatarDataUrl;for(const id of ["accountModalAvatar"]){const el=$(id);if(!el)continue;el.innerHTML="";if(photo){const img=document.createElement("img");img.src=photo;img.alt="Profile photo";el.appendChild(img);}else el.textContent=(name||"?").charAt(0).toUpperCase();}}
 function openAccountSettings(){
- if(!currentUser){openGuestAuth("login");return;}const modal=$("accountSettingsModal"),card=$("accountSettingsCard");if(!modal)return;
+ if(!currentUser){openGuestAuth("login");return;}
+ const dropdown=$("accountDropdown");
+ if(!dropdown)return;
  const name=currentProfile?.username||currentUser.user_metadata?.username||currentUser.email?.split("@")[0]||"User";
- $("accountModalName").textContent=name;$("accountNameValue").textContent=name;$("accountNameInput").value=name;$("accountLauncherName").textContent=name;$("accountModalRole").textContent=(currentProfile?.role||"user").toUpperCase();updateAccountAvatar(name);$("accountSettingsMessage").textContent="";
- $("accountNameValue").hidden=false;$("accountNameInput").hidden=true;$("accountNameEdit").hidden=false;$("accountNameSave").hidden=true;$("accountNameCancel").hidden=true;$("accountLauncherView").hidden=false;$("accountDetailsView").hidden=true;$("accountInfoEnter").classList.remove("selected");card.classList.remove("expanded");refreshAccountModalLanguage();modal.hidden=false;modal.setAttribute("aria-hidden","false");requestAnimationFrame(()=>modal.classList.add("visible"));
+ $("accountModalName").textContent=name;
+ $("accountNameValue").textContent=name;
+ $("accountNameInput").value=name;
+ $("accountModalRole").textContent=(currentProfile?.role||"user").toUpperCase();
+ updateAccountAvatar(name);
+ $("accountSettingsMessage").textContent="";
+ $("accountNameValue").hidden=false;$("accountNameInput").hidden=true;
+ $("accountNameEdit").hidden=false;$("accountNameSave").hidden=true;$("accountNameCancel").hidden=true;
+ $("accountDetailsView").hidden=true;
+ $("accountInfoEnter").setAttribute("aria-expanded","false");
+ dropdown.hidden=!dropdown.hidden;
+ dropdown.classList.toggle("open",!dropdown.hidden);
 }
-function closeAccountSettings(){const modal=$("accountSettingsModal"),card=$("accountSettingsCard");if(!modal)return;modal.classList.remove("visible");card?.classList.remove("expanded");setTimeout(()=>{modal.hidden=true;modal.setAttribute("aria-hidden","true");},260);}
-$("accountModalClose")?.addEventListener("click",closeAccountSettings);$("accountSettingsModal")?.addEventListener("click",event=>{if(event.target.id==="accountSettingsModal")closeAccountSettings();});
-$("accountInfoEnter")?.addEventListener("click",()=>{const details=$("accountDetailsView");details.hidden=!details.hidden;$("accountInfoEnter").classList.toggle("selected",!details.hidden);$("accountSettingsCard").classList.toggle("expanded",!details.hidden);if(!details.hidden)requestAnimationFrame(()=>details.scrollIntoView({behavior:"smooth",block:"nearest"}));});
-$("accountNameEdit")?.addEventListener("click",()=>{$("accountNameValue").hidden=true;$("accountNameInput").hidden=false;$("accountNameInput").value=$("accountNameValue").textContent;$("accountNameEdit").hidden=true;$("accountNameSave").hidden=false;$("accountNameCancel").hidden=false;$("accountNameInput").focus();$("accountNameInput").select();});
-$("accountNameCancel")?.addEventListener("click",()=>{$("accountNameInput").value=$("accountNameValue").textContent;$("accountNameInput").hidden=true;$("accountNameValue").hidden=false;$("accountNameEdit").hidden=false;$("accountNameSave").hidden=true;$("accountNameCancel").hidden=true;});
-$("accountNameSave")?.addEventListener("click",async()=>{
- const name=$("accountNameInput").value.trim(),message=$("accountSettingsMessage");if(!/^[a-zA-Z0-9_]{3,20}$/.test(name)){message.textContent=lang==="tr"?"Kullanıcı adı 3-20 karakter olmalı; harf, sayı ve _ kullan.":"Username must be 3–20 characters and use letters, numbers or _.";return;}
- try{const {error}=await supabaseClient.from("profiles").update({username:name}).eq("id",currentUser.id);if(error)throw error;const meta=await supabaseClient.auth.updateUser({data:{username:name}});if(meta.error)throw meta.error;currentProfile={...currentProfile,username:name};activeUsername=name;await refreshAccountIndicator();$("accountModalName").textContent=name;$("accountNameValue").textContent=name;$("accountLauncherName").textContent=name;$("accountNameInput").hidden=true;$("accountNameValue").hidden=false;$("accountNameEdit").hidden=false;$("accountNameSave").hidden=true;$("accountNameCancel").hidden=true;message.textContent=lang==="tr"?"Kullanıcı adı başarıyla güncellendi.":"Username updated successfully.";}catch(error){message.textContent=(lang==="tr"?"Güncellenemedi: ":"Could not update: ")+(error.message||"Unknown error");}
+function closeAccountSettings(){
+ const dropdown=$("accountDropdown");
+ if(!dropdown)return;
+ dropdown.classList.remove("open");
+ setTimeout(()=>{dropdown.hidden=true;$("accountDetailsView").hidden=true;$("accountInfoEnter").setAttribute("aria-expanded","false");},180);
+}
+$("accountIndicator")?.addEventListener("click",event=>{event.stopPropagation();openAccountSettings();});
+$("accountInfoEnter")?.addEventListener("click",()=>{
+ const details=$("accountDetailsView"),button=$("accountInfoEnter");
+ details.hidden=!details.hidden;
+ button.setAttribute("aria-expanded",String(!details.hidden));
+ button.classList.toggle("selected",!details.hidden);
+ if(!details.hidden)requestAnimationFrame(()=>details.scrollIntoView({behavior:"smooth",block:"nearest"}));
 });
-function openPasswordChange(){const modal=$("passwordChangeModal");modal.hidden=false;modal.setAttribute("aria-hidden","false");requestAnimationFrame(()=>modal.classList.add("visible"));$("passwordChangeForm").reset();$("passwordOldStep").hidden=false;$("passwordNewStep").hidden=true;$("passwordStepOne").classList.add("active");$("passwordStepTwo").classList.remove("active");$("passwordChangeNext").textContent=lang==="tr"?"Devam":"Continue";$("passwordChangeMessage").textContent="";$("passwordChangeTitle").textContent=lang==="tr"?"Mevcut şifreni doğrula":"Verify your current password";$("passwordChangeDescription").textContent=lang==="tr"?"Devam etmek için mevcut şifreni gir.":"Enter your current password to continue.";setTimeout(()=>$("accountOldPassword").focus(),180);}
+document.addEventListener("click",event=>{if(!$("accountDropdown")?.hidden&&!event.target.closest("#accountDropdown")&&!event.target.closest("#accountIndicator"))closeAccountSettings();});
+$("accountNameEdit")?.addEventListener("click",()=>{
+ $("accountNameValue").hidden=true;$("accountNameInput").hidden=false;
+ $("accountNameInput").value=$("accountNameValue").textContent;
+ $("accountNameEdit").hidden=true;$("accountNameSave").hidden=false;$("accountNameCancel").hidden=false;
+ $("accountNameInput").focus();$("accountNameInput").select();
+});
+$("accountNameCancel")?.addEventListener("click",()=>{
+ $("accountNameInput").value=$("accountNameValue").textContent;
+ $("accountNameInput").hidden=true;$("accountNameValue").hidden=false;
+ $("accountNameEdit").hidden=false;$("accountNameSave").hidden=true;$("accountNameCancel").hidden=true;
+});
+$("accountNameSave")?.addEventListener("click",async()=>{
+ const name=$("accountNameInput").value.trim(),message=$("accountSettingsMessage");
+ if(!/^[a-zA-Z0-9_]{3,20}$/.test(name)){message.textContent=lang==="tr"?"Kullanıcı adı 3-20 karakter olmalı; harf, sayı ve _ kullan.":"Username must be 3–20 characters and use letters, numbers or _.";return;}
+ try{
+  const {error}=await supabaseClient.from("profiles").update({username:name}).eq("id",currentUser.id);if(error)throw error;
+  const meta=await supabaseClient.auth.updateUser({data:{username:name}});if(meta.error)throw meta.error;
+  currentProfile={...currentProfile,username:name};activeUsername=name;await refreshAccountIndicator();
+  $("accountModalName").textContent=name;$("accountNameValue").textContent=name;
+  $("accountNameInput").hidden=true;$("accountNameValue").hidden=false;$("accountNameEdit").hidden=false;$("accountNameSave").hidden=true;$("accountNameCancel").hidden=true;
+  message.textContent=lang==="tr"?"Kullanıcı adı başarıyla güncellendi.":"Username updated successfully.";
+ }catch(error){message.textContent=(lang==="tr"?"Güncellenemedi: ":"Could not update: ")+(error.message||"Unknown error");}
+});
+function openPasswordChange(){const modal=$("passwordChangeModal");dropdown.hidden=false;$("passwordChangeForm").reset();$("passwordOldStep").hidden=false;$("passwordNewStep").hidden=true;$("passwordStepOne").classList.add("active");$("passwordStepTwo").classList.remove("active");$("passwordChangeNext").textContent=lang==="tr"?"Devam":"Continue";$("passwordChangeMessage").textContent="";$("passwordChangeTitle").textContent=lang==="tr"?"Mevcut şifreni doğrula":"Verify your current password";$("passwordChangeDescription").textContent=lang==="tr"?"Devam etmek için mevcut şifreni gir.":"Enter your current password to continue.";setTimeout(()=>$("accountOldPassword").focus(),180);}
 function closePasswordChange(){const modal=$("passwordChangeModal");modal.classList.remove("visible");setTimeout(()=>{modal.hidden=true;modal.setAttribute("aria-hidden","true");},240);}
 $("accountPasswordEdit")?.addEventListener("click",openPasswordChange);$("passwordChangeClose")?.addEventListener("click",closePasswordChange);$("passwordChangeCancel")?.addEventListener("click",closePasswordChange);$("passwordChangeModal")?.addEventListener("click",event=>{if(event.target.id==="passwordChangeModal")closePasswordChange();});
 $("passwordChangeForm")?.addEventListener("submit",async event=>{
@@ -188,13 +229,13 @@ $("passwordChangeForm")?.addEventListener("submit",async event=>{
  const next=$("accountNewPassword").value,repeat=$("accountRepeatPassword").value;if(next.length<10){message.textContent=lang==="tr"?"Yeni şifre en az 10 karakter olmalı.":"New password must be at least 10 characters.";return;}if(next!==repeat){message.textContent=lang==="tr"?"Yeni şifreler eşleşmiyor.":"New passwords do not match.";return;}
  try{const changed=await supabaseClient.auth.updateUser({password:next});if(changed.error)throw changed.error;closePasswordChange();$("accountSettingsMessage").textContent=lang==="tr"?"Şifre başarıyla güncellendi.":"Password updated successfully.";}catch(error){message.textContent=error.message||(lang==="tr"?"Şifre güncellenemedi.":"Password could not be updated.");}
 });
-$("accountIndicator")?.addEventListener("click",openAccountSettings);
-$("accountModalClose")?.addEventListener("click",closeAccountSettings);
-$("accountSettingsModal")?.addEventListener("click",event=>{if(event.target.id==="accountSettingsModal")closeAccountSettings();});
-$("accountNameEdit")?.addEventListener("click",()=>{$("accountNameForm").hidden=false;$("accountNameInput").focus();});
-$("accountPasswordEdit")?.addEventListener("click",()=>{$("accountPasswordForm").hidden=false;$("accountOldPassword").focus();});
-$("accountNameCancel")?.addEventListener("click",()=>{$("accountNameForm").hidden=true;});
-$("accountPasswordCancel")?.addEventListener("click",()=>{$("accountPasswordForm").hidden=true;$("accountPasswordForm").reset();});
+
+
+
+
+
+
+
 $("accountNameForm")?.addEventListener("submit",async event=>{
  event.preventDefault();const name=$("accountNameInput").value.trim(),message=$("accountSettingsMessage");
  if(!/^[a-zA-Z0-9_]{3,20}$/.test(name)){message.textContent=lang==="tr"?"Kullanıcı adı 3-20 karakter olmalı; harf, sayı ve _ kullan.":"Username must be 3–20 characters and use letters, numbers or _.";return;}
