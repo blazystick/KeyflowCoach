@@ -43,6 +43,34 @@ Deno.serve(async (req) => {
     const { data: authData, error: authError } = await callerClient.auth.getUser();
     if (authError || !authData.user) return json({ error: "Invalid session." }, 401);
 
+    if (action === "security-status") {
+      const { data, error } = await adminClient.from("account_security_questions").select("user_id").eq("user_id", authData.user.id).maybeSingle();
+      if (error) throw error;
+      return json({ configured: !!data });
+    }
+    if (action === "security-save") {
+      const answers = body.answers || {};
+      const clean = (value: unknown) => String(value || "").normalize("NFKC").trim().replace(/\\s+/g, " ").toLowerCase();
+      const values = [clean(answers.teacher), clean(answers.film), clean(answers.country)];
+      if (values.some((value) => value.length < 2 || value.length > 120)) return json({ error: "All three answers must contain 2–120 characters." }, 400);
+      const hashAnswer = async (value: string) => {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(value), "PBKDF2", false, ["deriveBits"]);
+        const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 150000, hash: "SHA-256" }, key, 256);
+        const toBase64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
+        return { salt: toBase64(salt), hash: toBase64(new Uint8Array(bits)) };
+      };
+      const [teacher, film, country] = await Promise.all(values.map(hashAnswer));
+      const { error } = await adminClient.from("account_security_questions").insert({
+        user_id: authData.user.id,
+        teacher_salt: teacher.salt, teacher_hash: teacher.hash,
+        film_salt: film.salt, film_hash: film.hash,
+        country_salt: country.salt, country_hash: country.hash,
+      });
+      if (error?.code === "23505") return json({ error: "Security questions have already been saved for this account." }, 409);
+      if (error) throw error;
+      return json({ success: true });
+    }
     if (action === "announcements-list") {
       const { data, error } = await adminClient.from("site_announcements")
         .select("id,title,message,type,created_at,expires_at")
