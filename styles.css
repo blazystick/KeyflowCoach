@@ -2279,3 +2279,19 @@ header .pills .account-dropdown.open .account-info-entry{
 .admin-announcement-card-foot{padding-top:10px;border-top:1px solid var(--border)}
 .admin-announcement-card-foot button{flex:0 0 auto;font-size:10px;padding:7px 10px}
 @media(max-width:600px){.site-announcement{margin:0 10px 12px;padding:12px}.admin-announcement-card-head,.admin-announcement-card-foot{align-items:flex-start}.admin-announcement-card-foot{flex-direction:column}}
+
+
+/* Mandatory authentication gate: no page or navigation is reachable before sign-in. */
+#authGate{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ z-index:2147483000!important;display:none;place-items:center!important;
+ overflow-y:auto!important;padding:22px!important;box-sizing:border-box!important;
+ background:rgba(2,6,15,.94)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(.65)!important;
+ backdrop-filter:blur(24px) saturate(.65)!important;
+}
+#authGate[style*="display: grid"]{display:grid!important}
+#authGate .authCard{position:relative!important;z-index:1;max-height:calc(100dvh - 44px);overflow-y:auto}
+body.auth-required{overflow:hidden!important}
+body.auth-required> :not(#authGate):not(script):not(style){pointer-events:none!important;user-select:none!important}
+body.auth-required #authGate,body.auth-required #authGate *{pointer-events:auto!important;user-select:auto!important}
