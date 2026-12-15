@@ -2065,3 +2065,19 @@ body.theme-christmas nav#nav:has(button:focus-visible)::before{
   bottom:13px!important;
   transform:translateX(var(--dock-x,0px)) scale(1.2)!important;
 }
+
+
+/* Snowflakes are positioned and paused by the Christmas snow physics in JS. */
+body.theme-christmas nav#nav button.active .category-real-snowflake{
+  position:absolute!important;
+  width:var(--flake-size,8px)!important;
+  height:var(--flake-size,8px)!important;
+  display:block!important;
+  z-index:7!important;
+  pointer-events:none!important;
+  filter:none!important;
+  animation:none!important;
+}
+body.theme-christmas nav#nav button.active .category-real-snowflake svg{
+  display:block!important;width:100%!important;height:100%!important;overflow:visible!important;
+}
