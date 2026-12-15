@@ -1212,7 +1212,8 @@ body.theme-phantom:before{opacity:1;background:radial-gradient(ellipse at 12% 14
 body.theme-phantom .card,body.theme-phantom .stat{box-shadow:inset 0 1px #ead5ff13,0 12px 36px #a36aff18}
 body.theme-phantom .heading h1,body.theme-phantom .section-title{text-shadow:0 0 26px #bd8cff48}
 body.theme-phantom button.primary{background:linear-gradient(115deg,#59358a,#9060c9);border-color:#d0aaff;color:#fff}
-.auth-forgot-link{border:0!important;background:transparent!important;color:var(--accent)!important;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+.auth-forgot-link{display:block;width:100%;box-sizing:border-box;margin:5px 0 12px;text-align:right;color:#fff!important;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;font-size:13px;font-weight:500;cursor:pointer;background:transparent!important;border:0!important;padding:0!important;line-height:1.5}
+.auth-forgot-link:hover{color:#e5e5e5!important}
 .auth-forgot-link[hidden]{display:none}
 .admin-security-status{display:inline-flex;align-items:center;gap:6px;margin:8px 0;padding:5px 9px;border:1px solid var(--border);border-radius:999px;font-size:10px;font-weight:850}
 .admin-security-status.is-configured{color:#58d69b;border-color:#2c9c70;background:#16845218}
