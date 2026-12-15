@@ -644,8 +644,8 @@ function setChristmasSanta(enabled){
    const moved=Math.hypot(christmasMouse.x-christmasHug.x,christmasMouse.y-christmasHug.y);
    if(moved>34){christmasHug=null;document.body.classList.remove("xmas-cursor-captured");document.body.classList.remove("xmas-cursor-caught");christmasResumeUntil=performance.now()+700;}
    else{
-    christmasSantaPos.x+=(christmasHug.x-56-christmasSantaPos.x)*.48;
-    christmasSantaPos.y+=(christmasHug.y-52-christmasSantaPos.y)*.48;
+    christmasSantaPos.x+=(christmasHug.x-34-christmasSantaPos.x)*.48;
+    christmasSantaPos.y+=(christmasHug.y-39-christmasSantaPos.y)*.48;
    }
   }
   if(!christmasHug){
