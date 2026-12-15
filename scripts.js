@@ -169,11 +169,11 @@ function openAccountSettings(){
  if(!currentUser){openGuestAuth("login");return;}const modal=$("accountSettingsModal"),card=$("accountSettingsCard");if(!modal)return;
  const name=currentProfile?.username||currentUser.user_metadata?.username||currentUser.email?.split("@")[0]||"User";
  $("accountModalName").textContent=name;$("accountNameValue").textContent=name;$("accountNameInput").value=name;$("accountLauncherName").textContent=name;$("accountModalRole").textContent=(currentProfile?.role||"user").toUpperCase();updateAccountAvatar(name);$("accountSettingsMessage").textContent="";
- $("accountNameValue").hidden=false;$("accountNameInput").hidden=true;$("accountNameEdit").hidden=false;$("accountNameSave").hidden=true;$("accountNameCancel").hidden=true;$("accountLauncherView").hidden=false;$("accountDetailsView").hidden=true;card.classList.remove("expanded");refreshAccountModalLanguage();modal.hidden=false;modal.setAttribute("aria-hidden","false");requestAnimationFrame(()=>modal.classList.add("visible"));
+ $("accountNameValue").hidden=false;$("accountNameInput").hidden=true;$("accountNameEdit").hidden=false;$("accountNameSave").hidden=true;$("accountNameCancel").hidden=true;$("accountLauncherView").hidden=false;$("accountDetailsView").hidden=true;$("accountInfoEnter").classList.remove("selected");card.classList.remove("expanded");refreshAccountModalLanguage();modal.hidden=false;modal.setAttribute("aria-hidden","false");requestAnimationFrame(()=>modal.classList.add("visible"));
 }
 function closeAccountSettings(){const modal=$("accountSettingsModal"),card=$("accountSettingsCard");if(!modal)return;modal.classList.remove("visible");card?.classList.remove("expanded");setTimeout(()=>{modal.hidden=true;modal.setAttribute("aria-hidden","true");},260);}
 $("accountModalClose")?.addEventListener("click",closeAccountSettings);$("accountSettingsModal")?.addEventListener("click",event=>{if(event.target.id==="accountSettingsModal")closeAccountSettings();});
-$("accountInfoEnter")?.addEventListener("click",()=>{$("accountLauncherView").hidden=true;$("accountDetailsView").hidden=false;$("accountSettingsCard").classList.add("expanded");});
+$("accountInfoEnter")?.addEventListener("click",()=>{const details=$("accountDetailsView");details.hidden=!details.hidden;$("accountInfoEnter").classList.toggle("selected",!details.hidden);$("accountSettingsCard").classList.toggle("expanded",!details.hidden);if(!details.hidden)requestAnimationFrame(()=>details.scrollIntoView({behavior:"smooth",block:"nearest"}));});
 $("accountNameEdit")?.addEventListener("click",()=>{$("accountNameValue").hidden=true;$("accountNameInput").hidden=false;$("accountNameInput").value=$("accountNameValue").textContent;$("accountNameEdit").hidden=true;$("accountNameSave").hidden=false;$("accountNameCancel").hidden=false;$("accountNameInput").focus();$("accountNameInput").select();});
 $("accountNameCancel")?.addEventListener("click",()=>{$("accountNameInput").value=$("accountNameValue").textContent;$("accountNameInput").hidden=true;$("accountNameValue").hidden=false;$("accountNameEdit").hidden=false;$("accountNameSave").hidden=true;$("accountNameCancel").hidden=true;});
 $("accountNameSave")?.addEventListener("click",async()=>{
@@ -601,10 +601,25 @@ function setSakuraPetals(enabled){
 }
 function setChristmasSnow(enabled){let layer=document.getElementById("christmasSnow");if(!enabled){layer?.remove();return;}if(layer)return;layer=document.createElement("div");layer.id="christmasSnow";layer.setAttribute("aria-hidden","true");for(let i=0;i<85;i++){const f=document.createElement("span");f.className="christmas-snowflake";f.textContent=i%9===0?"✦":"•";f.style.left=(Math.random()*100)+"%";f.style.animationDuration=(7+Math.random()*13)+"s";f.style.animationDelay=(-Math.random()*18)+"s";f.style.setProperty("--snow-drift",(Math.random()*130-65)+"px");f.style.opacity=(.35+Math.random()*.6).toFixed(2);f.style.fontSize=(4+Math.random()*9)+"px";layer.appendChild(f);}document.body.appendChild(layer);}
 let christmasSantaFrame=0,christmasSanta=null,christmasMouse={x:innerWidth*.72,y:innerHeight*.55,last:0},christmasSantaPos={x:80,y:innerHeight-150},christmasHug=null,christmasTrailAt=0,christmasResumeUntil=0;
+
+const CHRISTMAS_DEER_CURSOR="https://cdn.custom-cursor.com/db/21305/32/kawaii-christmas-deer-pointer.png";
+const CHRISTMAS_CAUGHT_CURSOR="https://raw.githubusercontent.com/blazystick/KeyflowCoach/main/Gemini_Generated_Image_9jddy19jddy19jdd.jpeg";
+let christmasCaughtCursorUrl="";
+function prepareChristmasCaughtCursor(){
+ if(christmasCaughtCursorUrl)return;
+ const img=new Image();img.crossOrigin="anonymous";
+ img.onload=()=>{const canvas=document.createElement("canvas"),size=64;canvas.width=size;canvas.height=size;const ctx=canvas.getContext("2d");ctx.clearRect(0,0,size,size);ctx.drawImage(img,0,0,size,size);christmasCaughtCursorUrl='url("'+canvas.toDataURL("image/png")+'") 32 32, grabbing';document.documentElement.style.setProperty("--xmas-caught-cursor",christmasCaughtCursorUrl);};
+ img.src=CHRISTMAS_CAUGHT_CURSOR;
+}
+function setChristmasCursor(enabled){
+ if(enabled){document.documentElement.style.setProperty("--xmas-deer-cursor",'url("'+CHRISTMAS_DEER_CURSOR+'") 3 2, auto');prepareChristmasCaughtCursor();}
+ else{document.documentElement.style.removeProperty("--xmas-deer-cursor");document.documentElement.style.removeProperty("--xmas-caught-cursor");}
+}
+
 function setChristmasSanta(enabled){
  if(!enabled){
   if(christmasSantaFrame)cancelAnimationFrame(christmasSantaFrame);
-  christmasSantaFrame=0;christmasSanta?.remove();christmasSanta=null;christmasHug=null;document.body.classList.remove("xmas-cursor-captured");
+  christmasSantaFrame=0;christmasSanta?.remove();christmasSanta=null;christmasHug=null;document.body.classList.remove("xmas-cursor-captured","xmas-cursor-caught");
   document.removeEventListener("pointermove",trackChristmasMouse);
   document.removeEventListener("pointerdown",makeChristmasSpark);
   document.getElementById("christmasDecor")?.remove();
@@ -627,14 +642,14 @@ function setChristmasSanta(enabled){
   const distance=Math.hypot(dx,dy);
   if(christmasHug){
    const moved=Math.hypot(christmasMouse.x-christmasHug.x,christmasMouse.y-christmasHug.y);
-   if(moved>34){christmasHug=null;document.body.classList.remove("xmas-cursor-captured");christmasResumeUntil=performance.now()+700;}
+   if(moved>34){christmasHug=null;document.body.classList.remove("xmas-cursor-captured");document.body.classList.remove("xmas-cursor-caught");christmasResumeUntil=performance.now()+700;}
    else{
-    christmasSantaPos.x+=(christmasHug.x-45-christmasSantaPos.x)*.34;
-    christmasSantaPos.y+=(christmasHug.y-44-christmasSantaPos.y)*.34;
+    christmasSantaPos.x+=(christmasHug.x-70-christmasSantaPos.x)*.48;
+    christmasSantaPos.y+=(christmasHug.y-65-christmasSantaPos.y)*.48;
    }
   }
   if(!christmasHug){
-   if(distance<75&&performance.now()>christmasResumeUntil){christmasHug={x:christmasMouse.x,y:christmasMouse.y};christmasSanta.classList.add("hugging");document.body.classList.add("xmas-cursor-captured");}
+   if(distance<75&&performance.now()>christmasResumeUntil){christmasHug={x:christmasMouse.x,y:christmasMouse.y};christmasSanta.classList.add("hugging");document.body.classList.add("xmas-cursor-captured");document.body.classList.add("xmas-cursor-caught");}
    else{
     christmasSanta.classList.remove("hugging");
     const speed=Math.min(8.5,Math.max(2.3,distance*.035));
@@ -642,7 +657,7 @@ function setChristmasSanta(enabled){
     christmasSantaPos.y+=dy/distance*speed;
    }
   }else christmasSanta.classList.add("hugging");
-  christmasSanta.style.transform='translate3d('+Math.max(-20,Math.min(innerWidth-52,christmasSantaPos.x))+'px,'+Math.max(45,Math.min(innerHeight-62,christmasSantaPos.y))+'px,0)';
+  christmasSanta.style.transform='translate3d('+Math.max(-70,Math.min(innerWidth-70,christmasSantaPos.x))+'px,'+Math.max(45,Math.min(innerHeight-65,christmasSantaPos.y))+'px,0)';
   christmasSanta.style.setProperty("--santa-turn",dx<0?"1":"-1");
   christmasSantaFrame=requestAnimationFrame(animate);
  };
@@ -665,6 +680,7 @@ function setThemeMode(name){
  document.body.classList.add("theme-"+name);
  setSakuraPetals(name==="sakura");
  setChristmasSnow(name==="christmas");
+ setChristmasCursor(name==="christmas");
  setChristmasSanta(name==="christmas");
  data.settings.theme=name;
  const colors={valorant:"#ff4655",phantom:"#bd8cff",matrix:"#39ff91",ice:"#70eaff",sunset:"#ffad5c",crimson:"#ff526f",cyberpunk:"#61f4ff",sakura:"#ff9fc8",christmas:"#e7c66b"};
