@@ -223,37 +223,14 @@ async function saveSecuritySetup(){
  try{await securityQuestionsRequest("security-save",{questionKey,answer});$("securitySetupModal").hidden=true;$("securitySetupModal").setAttribute("aria-hidden","true");await loadUserData(pendingSecurityUsername);await refreshAccountIndicator();$("authPassword").value="";pendingSecurityUsername="";}
  catch(error){message.textContent=error.message||(lang==="tr"?"Kaydetme başarısız.":"Could not save your answer.");}finally{button.disabled=false}
 }
-function openForgotPassword(){
- if(authMode!=="login")return;
- $("forgotPasswordTitle").textContent=lang==="tr"?"Şifreni sıfırla":"Reset your password";
- $("forgotPasswordDescription").textContent=lang==="tr"?"Kullanıcı adını, hesabına kaydettiğin güvenlik sorusunu ve yeni şifreni gir.":"Enter your username, the security question saved to your account, and a new password.";
- $("forgotUsernameLabel").textContent=lang==="tr"?"Kullanıcı adı":"Username";
- $("forgotQuestionLabel").textContent=lang==="tr"?"Güvenlik sorusu":"Security question";
- $("forgotQuestion").innerHTML=lang==="tr"?'<option value="teacher">İlkokul öğretmeninin adı</option><option value="film">En sevdiğin film</option><option value="country">En çok gitmek istediğin ülke</option>':'<option value="teacher">Your primary school teacher\'s name</option><option value="film">Your favorite movie</option><option value="country">The country you want to visit most</option>';
- $("forgotAnswerLabel").textContent=lang==="tr"?"Güvenlik sorusunun cevabı":"Security answer";
- $("forgotNewPasswordLabel").textContent=lang==="tr"?"Yeni şifre (en az 10 karakter)":"New password (at least 10 characters)";
- $("forgotPasswordApply").textContent=lang==="tr"?"Şifreyi sıfırla":"Reset password";
- $("forgotPasswordBack").textContent=lang==="tr"?"Girişe dön":"Back to login";
- $("forgotPasswordMessage").textContent="";
- $("forgotPasswordModal").hidden=false;$("forgotPasswordModal").setAttribute("aria-hidden","false");
-}
-function closeForgotPassword(){
- const modal=$("forgotPasswordModal");modal.hidden=true;modal.setAttribute("aria-hidden","true");
- ["forgotUsername","forgotAnswer","forgotNewPassword"].forEach(id=>$(id).value="");
-}
-async function submitForgotPassword(){
- const username=$("forgotUsername").value.trim(),questionKey=$("forgotQuestion").value,answer=$("forgotAnswer").value.trim(),newPassword=$("forgotNewPassword").value,message=$("forgotPasswordMessage"),button=$("forgotPasswordApply");
- if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)){message.textContent=lang==="tr"?"Geçerli bir kullanıcı adı gir.":"Enter a valid username.";return}
- if(answer.length<2||newPassword.length<10||newPassword.length>100){message.textContent=lang==="tr"?"Güvenlik cevabı en az 2 karakter, yeni şifre en az 10 karakter olmalı.":"The answer must contain at least 2 characters and the new password at least 10.";return}
- button.disabled=true;message.textContent=lang==="tr"?"Güvenlik cevabı kontrol ediliyor...":"Verifying security answer...";
- try{
-  const response=await fetch(SUPABASE_URL+"/functions/v1/admin-users",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action:"password-reset-with-security",username,questionKey,answer,newPassword})});
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(result.error||(lang==="tr"?"Şifre sıfırlanamadı.":"Password reset failed."));
-  closeForgotPassword();$("authUsername").value=username;$("authPassword").value="";$("authMessage").textContent=lang==="tr"?"Şifren yenilendi. Yeni şifrenle giriş yapabilirsin.":"Password reset. You can now log in with your new password.";
- }catch(error){message.textContent=error.message|| (lang==="tr"?"Şifre sıfırlanamadı.":"Password reset failed.");}
- finally{button.disabled=false}
-}
+let forgotStep=1,forgotMaxStep=1,forgotResetToken="",forgotResetUsername="";
+function openForgotPassword(){if(authMode!=="login")return;$("forgotPasswordTitle").textContent=lang==="tr"?"Şifreni sıfırla":"Reset your password";$("forgotPasswordDescription").textContent=lang==="tr"?"Üç aşamayı tamamlayarak şifreni yenile.":"Complete the three steps to reset your password.";const labels={forgotUsernameLabel:["Kullanıcı adı","Username"],forgotQuestionLabel:["Hesabına kayıtlı güvenlik sorusu","Security question saved to your account"],forgotAnswerLabel:["Güvenlik sorusunun cevabı","Security answer"],forgotNewPasswordLabel:["Yeni şifre (en az 10 karakter)","New password (at least 10 characters)"],forgotConfirmPasswordLabel:["Yeni şifreyi tekrar yaz","Confirm new password"],forgotContinue1:["Devam et","Continue"],forgotContinue2:["Devam et","Continue"],forgotPasswordApply:["Şifreyi sıfırla","Reset password"],forgotPasswordBack:["Girişe dön","Back to login"]};for(const [id,v] of Object.entries(labels))$(id).textContent=v[lang==="tr"?0:1];$("forgotPasswordMessage").textContent="";["forgotUsername","forgotSecurityAnswer","forgotNewPassword","forgotConfirmPassword"].forEach(id=>$(id).value="");forgotResetToken="";forgotResetUsername="";forgotMaxStep=1;goForgotStep(1);$("forgotPasswordModal").hidden=false;$("forgotPasswordModal").setAttribute("aria-hidden","false");}
+function goForgotStep(n){if(!Number.isInteger(n)||n<1||n>forgotMaxStep)return;forgotStep=n;for(let i=1;i<=3;i++){$("forgotStage"+i).hidden=i!==n;const x=$("forgotStep"+i);x.classList.toggle("active",i===n);x.classList.toggle("completed",i<forgotMaxStep);x.disabled=i>forgotMaxStep;x.setAttribute("aria-current",i===n?"step":"false");}$("forgotPasswordMessage").textContent="";}
+function closeForgotPassword(){const m=$("forgotPasswordModal");m.hidden=true;m.setAttribute("aria-hidden","true");["forgotUsername","forgotSecurityAnswer","forgotNewPassword","forgotConfirmPassword"].forEach(id=>$(id).value="");forgotResetToken="";forgotResetUsername="";forgotStep=1;forgotMaxStep=1;}
+async function forgotRequest(data){const r=await fetch(SUPABASE_URL+"/functions/v1/admin-users",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify(data)});const x=await r.json().catch(()=>({}));if(!r.ok)throw Error(x.error||(lang==="tr"?"İşlem başarısız.":"Request failed."));return x;}
+async function submitForgotUsername(){const username=$("forgotUsername").value.trim(),m=$("forgotPasswordMessage"),btn=$("forgotContinue1");if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)){m.textContent=lang==="tr"?"3-20 karakterli geçerli kullanıcı adı gir.":"Enter a valid username (3–20 characters).";return;}btn.disabled=true;m.textContent=lang==="tr"?"Hesap kontrol ediliyor...":"Checking account...";try{const x=await forgotRequest({action:"password-reset-question",username});const q=lang==="tr"?{teacher:"İlkokul öğretmeninin adı",film:"En sevdiğin film",country:"En çok gitmek istediğin ülke"}:{teacher:"Your primary school teacher's name",film:"Your favorite movie",country:"The country you want to visit most"};if(!q[x.questionKey])throw Error(lang==="tr"?"Güvenlik sorusu bulunamadı.":"No security question found.");$("forgotSecurityQuestion").textContent=q[x.questionKey];forgotResetUsername=username;forgotMaxStep=2;goForgotStep(2);}catch(e){m.textContent=e.message;}finally{btn.disabled=false;}}
+async function submitForgotAnswer(){const answer=$("forgotSecurityAnswer").value.trim(),m=$("forgotPasswordMessage"),btn=$("forgotContinue2");if(answer.length<2||answer.length>120){m.textContent=lang==="tr"?"Cevap 2-120 karakter olmalı.":"Answer must be 2–120 characters.";return;}btn.disabled=true;m.textContent=lang==="tr"?"Cevap doğrulanıyor...":"Verifying answer...";try{const x=await forgotRequest({action:"password-reset-verify",username:forgotResetUsername,answer});if(!x.resetToken)throw Error("Verification failed.");forgotResetToken=x.resetToken;forgotMaxStep=3;goForgotStep(3);}catch(e){m.textContent=e.message;}finally{btn.disabled=false;}}
+async function submitForgotPassword(){const p=$("forgotNewPassword").value,c=$("forgotConfirmPassword").value,m=$("forgotPasswordMessage"),btn=$("forgotPasswordApply");if(p.length<10||p.length>100){m.textContent=lang==="tr"?"Şifre 10-100 karakter olmalı.":"Password must be 10–100 characters.";return;}if(p!==c){m.textContent=lang==="tr"?"Şifreler eşleşmiyor.":"Passwords do not match.";return;}if(!forgotResetToken){m.textContent=lang==="tr"?"Önce güvenlik doğrulamasını tamamla.":"Complete security verification first.";return;}btn.disabled=true;m.textContent=lang==="tr"?"Şifre güncelleniyor...":"Updating password...";try{await forgotRequest({action:"password-reset-complete",resetToken:forgotResetToken,newPassword:p});const u=forgotResetUsername;closeForgotPassword();$("authUsername").value=u;$("authPassword").value="";$("authMessage").textContent=lang==="tr"?"Şifren yenilendi. Yeni şifrenle giriş yapabilirsin.":"Password reset. You can now log in with your new password.";}catch(e){m.textContent=e.message;}finally{btn.disabled=false;}}
 async function submitAuth(){
  const usernameInput=$("authUsername"),passwordInput=$("authPassword"),msg=$("authMessage");
  if(!usernameInput||!passwordInput||!msg){
