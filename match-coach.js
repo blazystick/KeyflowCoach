@@ -1,4 +1,4 @@
-/* KEYFLOW COACH — vision-backed match review and persistent chat. */
+                                                                     
 (()=> {
  const $=id=>document.getElementById(id),form=$("coachChatForm");if(!form)return;
  const langNow=()=>typeof lang!=="undefined"&&lang==="tr"?"tr":"en",tr=(a,b)=>langNow()==="tr"?a:b;
