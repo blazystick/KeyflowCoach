@@ -134,11 +134,14 @@ async function refreshAccountIndicator(){
  const nameEl=$("accountName"),roleEl=$("accountRole"),adminBtn=$("adminNavButton"),avatar=$("accountAvatar");
  if(!currentUser){
   if(nameEl)nameEl.textContent="Guest";
-  if(roleEl)roleEl.textContent="Not signed in";
+  if(roleEl)roleEl.textContent=lang==="tr"?"Giriş yapılmadı":"Not signed in";
+  const logoutButton=document.querySelector(".header-logout");if(logoutButton)logoutButton.hidden=true;
   if(avatar)avatar.textContent="?";
   if(adminBtn)adminBtn.style.display="none";
+  syncGuestPageLocks();
   return;
  }
+ const logoutButton=document.querySelector(".header-logout");if(logoutButton)logoutButton.hidden=false;
  const username=currentProfile?.username||currentUser.user_metadata?.username||currentUser.email?.split("@")[0]||"User";
  let role=currentProfile?.role||"user";
  try{
@@ -153,6 +156,7 @@ async function refreshAccountIndicator(){
  if(avatar)avatar.textContent=displayName.trim().charAt(0).toUpperCase()||"?";
  if(adminBtn)adminBtn.style.display=role==="admin"?"block":"none";
  rememberBrowserAccount(currentUser,{username:displayName,role});
+ syncGuestPageLocks();
 }
 
 async function checkAccountBan(username){
@@ -278,7 +282,7 @@ async function logoutUser(){
  const securityModal=$("securitySetupModal");if(securityModal){securityModal.hidden=true;securityModal.setAttribute("aria-hidden","true");}
  const banScreen=$("accountBanScreen");if(banScreen){banScreen.hidden=true;banScreen.setAttribute("aria-hidden","true");}
  await refreshAccountIndicator();
- $("authPassword").value="";$("authGate").style.display="grid";toast("Oturum kapatıldı.");
+ $("authPassword").value="";$("authGate").style.display="none";syncGuestPageLocks();toast(lang==="tr"?"Oturum kapatıldı.":"Signed out.");
 }
 let adminUnlocked=false;
 async function unlockAdmin(){
@@ -401,6 +405,43 @@ function sound(bad=false){
  if(!data.settings.sound)return;
  try{let c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=bad?160:600;g.gain.value=.04;o.start();o.stop(c.currentTime+.07)}catch{}
 }
+
+const GUEST_LOCKED_PAGES=["training","reflex","aim","lineups","matchAnalyzer","coach","stats"];
+function syncGuestPageLocks(){
+ const guest=!currentUser;
+ document.querySelectorAll(".page").forEach(page=>{
+  const shouldLock=guest&&GUEST_LOCKED_PAGES.includes(page.id);
+  page.classList.toggle("guest-locked",shouldLock);
+  let overlay=page.querySelector(":scope > .guest-access-overlay");
+  if(!shouldLock){overlay?.remove();return;}
+  if(!overlay){
+   overlay=document.createElement("div");
+   overlay.className="guest-access-overlay";
+   overlay.setAttribute("role","dialog");
+   overlay.setAttribute("aria-modal","false");
+   page.appendChild(overlay);
+  }
+  overlay.innerHTML='<div class="guest-access-card"><div class="guest-access-icon">🔒</div><div class="guest-access-kicker">'+(lang==="tr"?"KEYFLOW COACH HESABI":"KEYFLOW COACH ACCOUNT")+'</div><h2>'+(lang==="tr"?"Devam etmek için hesabın olmalı":"You need an account to continue")+'</h2><p>'+(lang==="tr"?"Antrenman yapmak, maç videosu yüklemek ve lineup kütüphanesini kullanmak için giriş yap veya ücretsiz hesap oluştur.":"Sign in or create a free account to train, upload match videos and use the lineup library.")+'</p><div class="guest-access-actions"><a href="#" data-guest-auth="register">'+(lang==="tr"?"Kayıt ol":"Sign up")+'</a><span>·</span><a href="#" data-guest-auth="login">'+(lang==="tr"?"Giriş yap":"Log in")+'</a></div><div class="guest-access-foot">'+(lang==="tr"?"Hesabın varsa giriş yapman yeterli.":"Already have an account? Just log in.")+'</div></div>';
+ });
+}
+function openGuestAuth(mode){
+ authMode=mode==="register"?"register":"login";
+ $("authTitle").textContent=authMode==="login"?(lang==="tr"?"Hesabına giriş yap":"Log in to your account"):(lang==="tr"?"Yeni hesap oluştur":"Create a new account");
+ $("authSubmit").textContent=authMode==="login"?(lang==="tr"?"Giriş yap":"Log in"):(lang==="tr"?"Kayıt ol":"Sign up");
+ $("authToggle").textContent=authMode==="login"?(lang==="tr"?"Hesap oluştur":"Create account"):(lang==="tr"?"Giriş ekranına dön":"Back to log in");
+ $("forgotPasswordOpen").textContent=lang==="tr"?"Şifremi unuttum":"Forgot password?";
+ $("forgotPasswordOpen").hidden=authMode!=="login";
+ $("authMessage").textContent="";
+ $("authGate").style.display="grid";
+ $("authUsername").focus();
+}
+document.addEventListener("click",event=>{
+ const link=event.target.closest("[data-guest-auth]");
+ if(!link)return;
+ event.preventDefault();
+ openGuestAuth(link.dataset.guestAuth);
+});
+
 function showPage(id){
  if(id==="admin"){if(adminUnlocked)renderAdminUsers();else{$("adminLock").style.display="block";$("adminContent").style.display="none";$("adminLoginMessage").textContent="";}}
  else if(adminUnlocked)lockAdmin();
@@ -409,6 +450,7 @@ function showPage(id){
  if(id==="coach")refreshCoach();
  if(id==="stats")renderStats();
  if(id==="aim"&&renderer)setTimeout(resize3D,50);
+ syncGuestPageLocks();
 }
 $("nav").addEventListener("click",e=>{let b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)});
 function level(){return Math.floor(data.xp/250)+1}
@@ -856,6 +898,7 @@ function setLanguage(language){
  if(typeof refreshMatchAnalyzerLanguage==="function")refreshMatchAnalyzerLanguage();
  if(typeof refreshMatchCoachLanguage==="function")refreshMatchCoachLanguage();
  $("languageSelect").value=lang;$("languageHeading").textContent=lang==="en"?"English":"Türkçe";
+ if(typeof syncGuestPageLocks==="function")syncGuestPageLocks();
  $("trainingCoach").textContent=tr("ready");$("reflexStatus").textContent=tr("reflexReady");updateReflexSettings();updateAimLabels();refreshCoach();
  localStorage.setItem(STORE,JSON.stringify(data));
 }
@@ -1455,8 +1498,8 @@ $("authGate").style.display="grid";
  try{
   const {data:sessionData,error}=await supabaseClient.auth.getSession();if(error)throw error;
   if(sessionData.session){currentUser=sessionData.session.user;const securityStatus=await securityQuestionsRequest("security-status");if(!securityStatus.configured)showSecuritySetup(currentUser.user_metadata?.username||currentUser.email?.split("@")[0]);else{await loadUserData(currentUser.user_metadata?.username||currentUser.email?.split("@")[0]);await refreshAccountIndicator();}}
-  else $("authGate").style.display="grid";
- }catch(err){$("authGate").style.display="grid";$("authMessage").textContent=err.message||"Supabase bağlantısı kurulamadı."}
+  else {$("authGate").style.display="none";await refreshAccountIndicator();syncGuestPageLocks();}
+ }catch(err){$("authGate").style.display="none";await refreshAccountIndicator();syncGuestPageLocks();$("authMessage").textContent=err.message||"Supabase bağlantısı kurulamadı."}
 })();
 
 
