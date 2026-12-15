@@ -1942,23 +1942,25 @@ body.theme-christmas nav#nav button.active .category-real-snowflake svg{
 }
 
 
-/* Compact Santa tracking switch at the top-right of the Christmas theme tile. */
-.theme-preview .theme-option.christmas-featured{position:relative!important;padding-right:64px!important}
+/* Santa tracking switch with its label at the top-right of the Christmas theme tile. */
+.theme-preview .theme-option.christmas-featured{position:relative!important;padding-right:128px!important}
 .christmas-santa-toggle{
  position:absolute!important;right:9px!important;top:9px!important;transform:none!important;
- z-index:8!important;display:flex!important;align-items:center!important;justify-content:center!important;
- width:42px!important;min-width:42px!important;height:26px!important;padding:3px!important;
+ z-index:8!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;
+ min-width:0!important;height:29px!important;padding:4px 8px!important;
  border:1px solid #d6bd78!important;border-radius:99px!important;
- background:rgba(3,19,15,.82)!important;color:#fff2c7!important;
+ background:rgba(3,19,15,.86)!important;color:#fff2c7!important;
  cursor:pointer!important;box-shadow:0 2px 7px #0004!important;
 }
-.christmas-santa-toggle .santa-toggle-copy{display:none!important}
-.christmas-santa-toggle .santa-toggle-track{display:block!important;width:34px!important;height:18px!important;flex:0 0 34px!important;border-radius:99px!important;background:#5a3034!important;padding:2px!important;transition:background .2s ease!important}
-.christmas-santa-toggle .santa-toggle-track i{display:block!important;width:14px!important;height:14px!important;border-radius:50%!important;background:#fff!important;box-shadow:0 1px 3px #0007!important;transition:transform .2s ease!important}
+.christmas-santa-toggle .santa-toggle-track{display:block!important;width:32px!important;height:17px!important;flex:0 0 32px!important;border-radius:99px!important;background:#5a3034!important;padding:2px!important;transition:background .2s ease!important}
+.christmas-santa-toggle .santa-toggle-track i{display:block!important;width:13px!important;height:13px!important;border-radius:50%!important;background:#fff!important;box-shadow:0 1px 3px #0007!important;transition:transform .2s ease!important}
 .christmas-santa-toggle.is-on .santa-toggle-track{background:#21885b!important}
-.christmas-santa-toggle.is-on .santa-toggle-track i{transform:translateX(16px)!important}
+.christmas-santa-toggle.is-on .santa-toggle-track i{transform:translateX(15px)!important}
+.christmas-santa-toggle .santa-toggle-copy{display:block!important;flex:0 0 auto!important;white-space:nowrap!important}
+.christmas-santa-toggle .santa-toggle-copy b{display:block!important;font-size:10px!important;line-height:1!important;font-weight:800!important;letter-spacing:.1px!important}
+.christmas-santa-toggle .santa-toggle-state{display:none!important}
 .christmas-santa-toggle:focus-visible{outline:2px solid #fff0a6!important;outline-offset:3px!important}
 @media(max-width:560px){
- .theme-preview .theme-option.christmas-featured{padding-right:64px!important;padding-bottom:0!important}
+ .theme-preview .theme-option.christmas-featured{padding-right:128px!important;padding-bottom:0!important}
  .christmas-santa-toggle{top:8px!important;bottom:auto!important;right:8px!important;transform:none!important}
 }
