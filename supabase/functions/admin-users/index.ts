@@ -118,20 +118,46 @@ Deno.serve(async (req) => {
       const durationDays = Number(body.durationDays);
       if (!title || !message) return json({ error: "Announcement title and message are required." }, 400);
       if (!Number.isInteger(durationDays) || durationDays < 0 || durationDays > 365) return json({ error: "Invalid announcement duration." }, 400);
-      const now = new Date().toISOString();
-      const { data: activeAnnouncements, error: activeError } = await adminClient.from("site_announcements")
-        .select("id").or("expires_at.is.null,expires_at.gt." + now).limit(1);
-      if (activeError) throw activeError;
-      if (activeAnnouncements?.length) return json({ error: "Yayında zaten bir duyuru var. Önce mevcut duyuruyu yayından kaldır." }, 409);
       const expiresAt = durationDays === 0 ? null : new Date(Date.now() + durationDays * 86400000).toISOString();
-      const { data, error } = await adminClient.from("site_announcements").insert({ title, message, type, expires_at: expiresAt, created_by: authData.user.id }).select("id").single();
-      if (error) throw error;
-      return json({ success: true, id: data.id });
+      const { data, error } = await adminClient.rpc("create_site_announcement", {
+        p_title: title, p_message: message, p_type: type, p_expires_at: expiresAt, p_created_by: authData.user.id
+      });
+      if (error) {
+        if (String(error.message || "").includes("ACTIVE_ANNOUNCEMENT_EXISTS")) return json({ error: "Yayında zaten bir duyuru var. Önce mevcut duyuruyu yayından kaldır." }, 409);
+        throw error;
+      }
+      return json({ success: true, id: data });
     }
     if (action === "announcement-delete") {
       const announcementId = String(body.announcementId || "");
       if (!announcementId) return json({ error: "Missing announcement ID." }, 400);
       const { error } = await adminClient.from("site_announcements").delete().eq("id", announcementId);
+      if (error) throw error;
+      return json({ success: true });
+    }
+
+    if (action === "releases-admin-list") {
+      const { data, error } = await adminClient.from("site_releases")
+        .select("id,slug,version,title,description,category,detected,created_at,sort_order")
+        .order("sort_order", { ascending: true }).order("created_at", { ascending: true });
+      if (error) throw error;
+      return json({ releases: data || [] });
+    }
+    if (action === "release-upsert") {
+      const slug = String(body.slug || "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 80);
+      const version = String(body.version || "1.0.0").trim().slice(0, 24);
+      const title = String(body.title || "").trim().slice(0, 100);
+      const description = String(body.description || "").trim().slice(0, 700);
+      const category = String(body.category || "feature").trim().slice(0, 30);
+      if (!slug || !title || !description) return json({ error: "Release slug, title and description are required." }, 400);
+      const { data, error } = await adminClient.from("site_releases").upsert({ slug, version, title, description, category, detected: Boolean(body.detected), sort_order: Number.isFinite(Number(body.sort_order)) ? Number(body.sort_order) : 0 }, { onConflict: "slug" }).select("id,slug").single();
+      if (error) throw error;
+      return json({ success: true, release: data });
+    }
+    if (action === "release-delete") {
+      const id = String(body.releaseId || "");
+      if (!id) return json({ error: "Missing release ID." }, 400);
+      const { error } = await adminClient.from("site_releases").delete().eq("id", id);
       if (error) throw error;
       return json({ success: true });
     }
