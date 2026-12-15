@@ -1373,3 +1373,12 @@ body.xmas-cursor-captured #christmasSanta{filter:drop-shadow(0 0 13px #ffe49a) d
 #banCategoryNav .nav-label{font-size:11px;white-space:nowrap}
 @media(max-width:650px){.account-ban-screen{padding:14px;gap:14px}.account-ban-card{padding:24px 18px}#banCategoryNav{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}#banCategoryNav button{flex:0 0 auto}}
 /* Santa chase character v2 END */
+
+/* Hug pose: Santa wraps arms and kicks both boots around the cursor */
+#christmasSanta.hugging .santa-arms{transform:scale(.65,1.15) translateY(9px)}
+#christmasSanta.hugging .santa-arm-left{transform:rotate(145deg)}
+#christmasSanta.hugging .santa-arm-right{transform:rotate(-145deg)}
+#christmasSanta.hugging .santa-mitten-left{transform:translate(8px,5px) rotate(35deg)}
+#christmasSanta.hugging .santa-mitten-right{transform:translate(-8px,5px) rotate(-35deg)}
+#christmasSanta.hugging .santa-leg-left{transform:rotate(150deg)}
+#christmasSanta.hugging .santa-leg-right{transform:rotate(-130deg)}
