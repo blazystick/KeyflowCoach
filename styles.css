@@ -1731,3 +1731,44 @@ body.theme-christmas nav#nav button.active .nav-icon{
   body.theme-christmas nav#nav button.active:before,
   body.theme-christmas nav#nav button.active:after{animation:none!important}
 }
+
+
+/* Make snow visibly fall across the selected Christmas category; hide its logo. */
+@keyframes selectedCategoryRealSnow{
+  0%{
+    background-position:4px -18px,18px -42px,31px -8px,45px -55px,9px -70px,37px -92px,23px -115px,50px -130px;
+  }
+  100%{
+    background-position:10px 70px,12px 48px,38px 82px,40px 35px,15px 22px,43px 0px,17px -18px,56px -34px;
+  }
+}
+body.theme-christmas nav#nav button.active:before{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  z-index:5!important;
+  border-radius:inherit!important;
+  pointer-events:none!important;
+  background-image:
+    radial-gradient(circle,rgba(255,255,255,1) 0 1.35px,transparent 1.9px),
+    radial-gradient(circle,rgba(239,250,255,.98) 0 1.1px,transparent 1.8px),
+    radial-gradient(circle,rgba(255,255,255,.95) 0 1.55px,transparent 2.1px),
+    radial-gradient(circle,rgba(226,246,255,.95) 0 1px,transparent 1.7px),
+    radial-gradient(circle,rgba(255,255,255,.9) 0 1.2px,transparent 1.9px),
+    radial-gradient(circle,rgba(255,255,255,.95) 0 1.4px,transparent 2px),
+    radial-gradient(circle,rgba(225,245,255,.9) 0 1px,transparent 1.7px),
+    radial-gradient(circle,rgba(255,255,255,.9) 0 1.25px,transparent 1.9px)!important;
+  background-size:13px 22px,19px 27px,23px 31px,29px 25px,17px 30px,31px 34px,25px 28px,21px 32px!important;
+  background-repeat:repeat!important;
+  animation:selectedCategoryRealSnow 2.1s linear infinite!important;
+  opacity:1!important;
+}
+body.theme-christmas nav#nav button.active .nav-icon{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+}
+@media(prefers-reduced-motion:reduce){
+  body.theme-christmas nav#nav button.active:before{animation:none!important}
+}
