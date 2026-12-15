@@ -49,25 +49,29 @@ Deno.serve(async (req) => {
       return json({ configured: !!data });
     }
     if (action === "security-save") {
-      const answers = body.answers || {};
-      const clean = (value: unknown) => String(value || "").normalize("NFKC").trim().replace(/\\s+/g, " ").toLowerCase();
-      const values = [clean(answers.teacher), clean(answers.film), clean(answers.country)];
-      if (values.some((value) => value.length < 2 || value.length > 120)) return json({ error: "All three answers must contain 2–120 characters." }, 400);
+      const questionKey = String(body.answers?.questionKey || "");
+      const answer = String(body.answers?.answer || "").normalize("NFKC").trim().replace(/\\s+/g, " ").toLowerCase();
+      if (!["teacher", "film", "country"].includes(questionKey)) return json({ error: "Choose one valid security question." }, 400);
+      if (answer.length < 2 || answer.length > 120) return json({ error: "The answer must contain 2–120 characters." }, 400);
+      const toBase64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
       const hashAnswer = async (value: string) => {
         const salt = crypto.getRandomValues(new Uint8Array(16));
         const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(value), "PBKDF2", false, ["deriveBits"]);
         const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 150000, hash: "SHA-256" }, key, 256);
-        const toBase64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
         return { salt: toBase64(salt), hash: toBase64(new Uint8Array(bits)) };
       };
-      const [teacher, film, country] = await Promise.all(values.map(hashAnswer));
+      const emptyValue = () => ({ salt: toBase64(crypto.getRandomValues(new Uint8Array(16))), hash: toBase64(crypto.getRandomValues(new Uint8Array(32))) });
+      const selected = await hashAnswer(answer);
+      const teacher = questionKey === "teacher" ? selected : emptyValue();
+      const film = questionKey === "film" ? selected : emptyValue();
+      const country = questionKey === "country" ? selected : emptyValue();
       const { error } = await adminClient.from("account_security_questions").insert({
-        user_id: authData.user.id,
+        user_id: authData.user.id, question_key: questionKey,
         teacher_salt: teacher.salt, teacher_hash: teacher.hash,
         film_salt: film.salt, film_hash: film.hash,
         country_salt: country.salt, country_hash: country.hash,
       });
-      if (error?.code === "23505") return json({ error: "Security questions have already been saved for this account." }, 409);
+      if (error?.code === "23505") return json({ error: "A security question has already been saved for this account and cannot be changed." }, 409);
       if (error) throw error;
       return json({ success: true });
     }
