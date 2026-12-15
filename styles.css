@@ -2326,18 +2326,18 @@ body.auth-required #authGate,body.auth-required #authGate *{pointer-events:auto!
 @media(max-width:760px){.admin-workspace{grid-template-columns:minmax(0,1fr)!important}.admin-release-panel,.admin-announcement-panel,.admin-users-panel,.admin-side-tools{grid-column:1;grid-row:auto}.release-notes-card{padding:23px 18px}}
 
 
-/* Keep the category selection glow directly behind the selected navigation item. */
+/* Keep the hover-following blue glow aligned with the hovered category. */
 nav#nav::before{
-  left:var(--dock-x,0px)!important;
+  left:0!important;
   top:50%!important;
   bottom:auto!important;
-  transform:translateY(-50%)!important;
-  transition:left .38s cubic-bezier(.2,.8,.2,1),transform .25s,border-radius .25s,box-shadow .25s!important;
+  transform:translate(var(--dock-x,0px),-50%)!important;
+  transition:transform .38s cubic-bezier(.2,.8,.2,1),border-radius .25s,box-shadow .25s!important;
 }
 nav#nav:has(button:hover)::before,
 nav#nav:has(button:focus-visible)::before{
-  left:var(--dock-x,0px)!important;
+  left:0!important;
   top:50%!important;
   bottom:auto!important;
-  transform:translateY(-50%) scale(1.2)!important;
+  transform:translate(var(--dock-x,0px),-50%) scale(1.2)!important;
 }
