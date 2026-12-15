@@ -635,10 +635,10 @@ function showPage(id){
    flake.className="category-real-snowflake";
    flake.setAttribute("aria-hidden","true");
    const size=6+Math.random()*3;
-   flake.style.setProperty("--flake-left",(8+Math.random()*78)+"%");
+   flake.style.setProperty("--flake-left",(24+Math.random()*52)+"%");
    flake.style.setProperty("--flake-size",size+"px");
    flake.style.setProperty("--flake-duration",(1.35+Math.random()*.65)+"s");
-   flake.style.setProperty("--flake-drift",(-9+Math.random()*18)+"px");
+   flake.style.setProperty("--flake-drift",(-2.5+Math.random()*5)+"px");
    flake.innerHTML=flakeSvg;
    active.appendChild(flake);
    flake.addEventListener("animationend",()=>flake.remove(),{once:true});
@@ -807,7 +807,7 @@ function installChristmasSantaToggle(){
  toggle.className="christmas-santa-toggle is-on";
  toggle.setAttribute("role","switch");
  toggle.setAttribute("tabindex","0");
- toggle.innerHTML='<span class="santa-toggle-copy"><b data-tr="Noel Baba takibi" data-en="Santa tracking">Santa tracking</b><small class="santa-toggle-state">ON</small></span><span class="santa-toggle-track"><i></i></span>';
+ toggle.innerHTML='<span class="santa-toggle-track"><i></i></span><span class="santa-toggle-copy"><b data-tr="Noel Baba takibi" data-en="Santa tracking">Santa tracking</b><small class="santa-toggle-state">ON</small></span>';
  toggle.addEventListener("click",toggleChristmasSantaTracking);
  toggle.addEventListener("keydown",event=>{if(event.key===" "||event.key==="Enter"){toggleChristmasSantaTracking(event);}});
  tile.appendChild(toggle);
