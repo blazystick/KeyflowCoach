@@ -434,7 +434,7 @@ function setSakuraPetals(enabled){
  document.body.appendChild(layer);
 }
 function setChristmasSnow(enabled){let layer=document.getElementById("christmasSnow");if(!enabled){layer?.remove();return;}if(layer)return;layer=document.createElement("div");layer.id="christmasSnow";layer.setAttribute("aria-hidden","true");for(let i=0;i<85;i++){const f=document.createElement("span");f.className="christmas-snowflake";f.textContent=i%9===0?"✦":"•";f.style.left=(Math.random()*100)+"%";f.style.animationDuration=(7+Math.random()*13)+"s";f.style.animationDelay=(-Math.random()*18)+"s";f.style.setProperty("--snow-drift",(Math.random()*130-65)+"px");f.style.opacity=(.35+Math.random()*.6).toFixed(2);f.style.fontSize=(4+Math.random()*9)+"px";layer.appendChild(f);}document.body.appendChild(layer);}
-let christmasSantaFrame=0,christmasSanta=null,christmasMouse={x:innerWidth*.72,y:innerHeight*.55,last:0},christmasSantaPos={x:80,y:innerHeight-150},christmasHug=null,christmasTrailAt=0;
+let christmasSantaFrame=0,christmasSanta=null,christmasMouse={x:innerWidth*.72,y:innerHeight*.55,last:0},christmasSantaPos={x:80,y:innerHeight-150},christmasHug=null,christmasTrailAt=0,christmasResumeUntil=0;
 function setChristmasSanta(enabled){
  if(!enabled){
   if(christmasSantaFrame)cancelAnimationFrame(christmasSantaFrame);
@@ -461,14 +461,14 @@ function setChristmasSanta(enabled){
   const distance=Math.hypot(dx,dy);
   if(christmasHug){
    const moved=Math.hypot(christmasMouse.x-christmasHug.x,christmasMouse.y-christmasHug.y);
-   if(moved>34)christmasHug=null;
+   if(moved>34){christmasHug=null;christmasResumeUntil=performance.now()+700;}
    else{
     christmasSantaPos.x+=(christmasHug.x-48-christmasSantaPos.x)*.12;
     christmasSantaPos.y+=(christmasHug.y+8-christmasSantaPos.y)*.12;
    }
   }
   if(!christmasHug){
-   if(distance<62){christmasHug={x:christmasMouse.x,y:christmasMouse.y};christmasSanta.classList.add("hugging");}
+   if(distance<62&&performance.now()>christmasResumeUntil){christmasHug={x:christmasMouse.x,y:christmasMouse.y};christmasSanta.classList.add("hugging");}
    else{
     christmasSanta.classList.remove("hugging");
     const speed=Math.min(8.5,Math.max(2.3,distance*.035));
