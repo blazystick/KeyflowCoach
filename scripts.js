@@ -200,21 +200,26 @@ function showSecuritySetup(username){
  const modal=$("securitySetupModal");if(!modal)return;
  $("authGate").style.display="none";
  $("securitySetupTitle").textContent=lang==="tr"?"Güvenlik sorularını kaydet":"Set up your security questions";
- $("securitySetupDescription").textContent=lang==="tr"?"Hesabını kullanmadan önce üç soruyu da cevaplamalısın. Cevaplarını daha sonra değiştiremezsin.":"Answer all three questions before entering your account. Your answers cannot be changed later.";
- $("securityTeacherLabel").textContent=lang==="tr"?"İlkokul öğretmeninin adı":"Your primary school teacher's name";
- $("securityFilmLabel").textContent=lang==="tr"?"En sevdiğin film":"Your favorite movie";
- $("securityCountryLabel").textContent=lang==="tr"?"En çok gitmek istediğin ülke":"The country you want to visit most";
- $("securitySetupSubmit").textContent=lang==="tr"?"Kaydet ve devam et":"Save and continue";
+ $("securitySetupDescription").textContent=lang==="tr"?"Aşağıdaki üç sorudan yalnızca birini seç ve cevabını yaz. Kaydettikten sonra soru ve cevabını değiştiremezsin.":"Choose just one of the three questions below and enter your answer. Once saved, neither the question nor its answer can be changed.";
+ const choice=$("securityQuestionChoice");choice.innerHTML=lang==="tr"?'<option value="teacher">İlkokul öğretmeninin adı</option><option value="film">En sevdiğin film</option><option value="country">En çok gitmek istediğin ülke</option>':'<option value="teacher">Your primary school teacher\'s name</option><option value="film">Your favorite movie</option><option value="country">The country you want to visit most</option>';
+ $("securityQuestionAnswer").value="";updateSecurityQuestionLabel();
+ $("securitySetupSubmit").textContent=lang==="tr"?"Uygula":"Apply";
  $("securitySetupLogout").textContent=lang==="tr"?"Çıkış yap":"Log out";
  $("securitySetupMessage").textContent="";modal.hidden=false;modal.setAttribute("aria-hidden","false");
 }
+function updateSecurityQuestionLabel(){
+ const key=$("securityQuestionChoice")?.value||"teacher",label=$("securityQuestionLabel"),answer=$("securityQuestionAnswer");
+ if(!label||!answer)return;
+ const labels=lang==="tr"?{teacher:"İlkokul öğretmeninin adı",film:"En sevdiğin film",country:"En çok gitmek istediğin ülke"}:{teacher:"Your primary school teacher's name",film:"Your favorite movie",country:"The country you want to visit most"};
+ label.textContent=labels[key];answer.placeholder=lang==="tr"?"Cevabını yaz...":"Enter your answer";
+}
 async function saveSecuritySetup(){
- const answers={teacher:$("securityTeacherAnswer").value.trim(),film:$("securityFilmAnswer").value.trim(),country:$("securityCountryAnswer").value.trim()};
+ const questionKey=$("securityQuestionChoice").value,answer=$("securityQuestionAnswer").value.trim();
  const message=$("securitySetupMessage"),button=$("securitySetupSubmit");
- if(Object.values(answers).some(x=>x.length<2||x.length>120)){message.textContent=lang==="tr"?"Lütfen üç sorunun tamamını en az 2 karakterle cevapla.":"Please answer all three questions using at least 2 characters.";return}
- button.disabled=true;message.textContent=lang==="tr"?"Güvenlik cevapları kaydediliyor...":"Saving your security answers...";
- try{await securityQuestionsRequest("security-save",answers);$("securitySetupModal").hidden=true;$("securitySetupModal").setAttribute("aria-hidden","true");await loadUserData(pendingSecurityUsername);await refreshAccountIndicator();$("authPassword").value="";pendingSecurityUsername="";}
- catch(error){message.textContent=error.message|| (lang==="tr"?"Kaydetme başarısız.":"Could not save your answers.");}finally{button.disabled=false}
+ if(answer.length<2||answer.length>120){message.textContent=lang==="tr"?"Cevap en az 2, en fazla 120 karakter olmalı.":"Your answer must contain 2–120 characters.";return}
+ button.disabled=true;message.textContent=lang==="tr"?"Güvenlik cevabı kaydediliyor...":"Saving your security answer...";
+ try{await securityQuestionsRequest("security-save",{questionKey,answer});$("securitySetupModal").hidden=true;$("securitySetupModal").setAttribute("aria-hidden","true");await loadUserData(pendingSecurityUsername);await refreshAccountIndicator();$("authPassword").value="";pendingSecurityUsername="";}
+ catch(error){message.textContent=error.message||(lang==="tr"?"Kaydetme başarısız.":"Could not save your answer.");}finally{button.disabled=false}
 }
 async function submitAuth(){
  const usernameInput=$("authUsername"),passwordInput=$("authPassword"),msg=$("authMessage");
