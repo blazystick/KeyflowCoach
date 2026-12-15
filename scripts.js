@@ -434,6 +434,63 @@ function setSakuraPetals(enabled){
  document.body.appendChild(layer);
 }
 function setChristmasSnow(enabled){let layer=document.getElementById("christmasSnow");if(!enabled){layer?.remove();return;}if(layer)return;layer=document.createElement("div");layer.id="christmasSnow";layer.setAttribute("aria-hidden","true");for(let i=0;i<85;i++){const f=document.createElement("span");f.className="christmas-snowflake";f.textContent=i%9===0?"✦":"•";f.style.left=(Math.random()*100)+"%";f.style.animationDuration=(7+Math.random()*13)+"s";f.style.animationDelay=(-Math.random()*18)+"s";f.style.setProperty("--snow-drift",(Math.random()*130-65)+"px");f.style.opacity=(.35+Math.random()*.6).toFixed(2);f.style.fontSize=(4+Math.random()*9)+"px";layer.appendChild(f);}document.body.appendChild(layer);}
+let christmasSantaFrame=0,christmasSanta=null,christmasMouse={x:innerWidth*.72,y:innerHeight*.55,last:0},christmasSantaPos={x:80,y:innerHeight-150},christmasHug=null,christmasTrailAt=0;
+function setChristmasSanta(enabled){
+ if(!enabled){
+  if(christmasSantaFrame)cancelAnimationFrame(christmasSantaFrame);
+  christmasSantaFrame=0;christmasSanta?.remove();christmasSanta=null;christmasHug=null;
+  document.removeEventListener("pointermove",trackChristmasMouse);
+  document.removeEventListener("pointerdown",makeChristmasSpark);
+  document.getElementById("christmasDecor")?.remove();
+  return;
+ }
+ if(christmasSanta)return;
+ const decor=document.createElement("div");decor.id="christmasDecor";decor.setAttribute("aria-hidden","true");
+ decor.innerHTML='<div class="xmas-garland"></div><div class="xmas-corner xmas-left">🎁</div><div class="xmas-corner xmas-right">🔔</div>';
+ document.body.appendChild(decor);
+ christmasSanta=document.createElement("div");christmasSanta.id="christmasSanta";christmasSanta.setAttribute("aria-hidden","true");
+ christmasSanta.innerHTML='<span class="santa-shadow"></span><span class="santa-body">🎅</span><span class="santa-heart">❤️</span><span class="santa-caption">HO HO HO!</span>';
+ document.body.appendChild(christmasSanta);
+ christmasSantaPos={x:Math.max(20,innerWidth*.12),y:Math.max(80,innerHeight*.72)};
+ christmasMouse={x:innerWidth*.72,y:innerHeight*.5,last:performance.now()};
+ document.addEventListener("pointermove",trackChristmasMouse,{passive:true});
+ document.addEventListener("pointerdown",makeChristmasSpark,{passive:true});
+ const animate=()=>{
+  if(!christmasSanta||!document.body.classList.contains("theme-christmas")){christmasSantaFrame=0;return;}
+  const dx=christmasMouse.x-christmasSantaPos.x,dy=christmasMouse.y-christmasSantaPos.y;
+  const distance=Math.hypot(dx,dy);
+  if(christmasHug){
+   const moved=Math.hypot(christmasMouse.x-christmasHug.x,christmasMouse.y-christmasHug.y);
+   if(moved>34)christmasHug=null;
+   else{
+    christmasSantaPos.x+=(christmasHug.x-48-christmasSantaPos.x)*.12;
+    christmasSantaPos.y+=(christmasHug.y+8-christmasSantaPos.y)*.12;
+   }
+  }
+  if(!christmasHug){
+   if(distance<62){christmasHug={x:christmasMouse.x,y:christmasMouse.y};christmasSanta.classList.add("hugging");}
+   else{
+    christmasSanta.classList.remove("hugging");
+    const speed=Math.min(8.5,Math.max(2.3,distance*.035));
+    christmasSantaPos.x+=dx/distance*speed;
+    christmasSantaPos.y+=dy/distance*speed;
+   }
+  }else christmasSanta.classList.add("hugging");
+  christmasSanta.style.transform='translate3d('+Math.max(-20,Math.min(innerWidth-76,christmasSantaPos.x))+'px,'+Math.max(45,Math.min(innerHeight-95,christmasSantaPos.y))+'px,0)';
+  christmasSanta.style.setProperty("--santa-turn",dx<0?"1":"-1");
+  christmasSantaFrame=requestAnimationFrame(animate);
+ };
+ christmasSantaFrame=requestAnimationFrame(animate);
+}
+function trackChristmasMouse(event){
+ christmasMouse.x=event.clientX;christmasMouse.y=event.clientY;christmasMouse.last=performance.now();
+ const now=christmasMouse.last;
+ if(now-christmasTrailAt>105){christmasTrailAt=now;const trail=document.createElement("span");trail.className="christmas-cursor-spark";trail.textContent=Math.random()>.5?"❄":"✨";trail.style.left=event.clientX+"px";trail.style.top=event.clientY+"px";document.body.appendChild(trail);setTimeout(()=>trail.remove(),950);}
+}
+function makeChristmasSpark(event){
+ const spark=document.createElement("span");spark.className="christmas-click-spark";spark.textContent="✦";spark.style.left=event.clientX+"px";spark.style.top=event.clientY+"px";document.body.appendChild(spark);setTimeout(()=>spark.remove(),650);
+}
+
 function setThemeMode(name){
  const themes=["valorant","phantom","matrix","ice","sunset","crimson","cyberpunk","sakura","christmas"];
  if(!themes.includes(name))return;
@@ -442,6 +499,7 @@ function setThemeMode(name){
  document.body.classList.add("theme-"+name);
  setSakuraPetals(name==="sakura");
  setChristmasSnow(name==="christmas");
+ setChristmasSanta(name==="christmas");
  data.settings.theme=name;
  const colors={valorant:"#ff4655",phantom:"#bd8cff",matrix:"#39ff91",ice:"#70eaff",sunset:"#ffad5c",crimson:"#ff526f",cyberpunk:"#61f4ff",sakura:"#ff9fc8",christmas:"#e7c66b"};
  data.settings.color=colors[name];
