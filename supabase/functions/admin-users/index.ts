@@ -90,6 +90,14 @@ Deno.serve(async (req) => {
       return json({ announcements: data || [] });
     }
 
+    if (action === "releases-list") {
+      const { data, error } = await adminClient.from("site_releases")
+        .select("id,slug,version,title,description,category,detected,created_at,sort_order")
+        .order("sort_order", { ascending: true }).order("created_at", { ascending: true });
+      if (error) throw error;
+      return json({ releases: data || [] });
+    }
+
     const { data: callerProfile, error: profileError } = await adminClient
       .from("profiles").select("role").eq("id", authData.user.id).single();
     if (profileError || callerProfile?.role !== "admin") {
