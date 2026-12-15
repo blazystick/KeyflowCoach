@@ -1060,3 +1060,25 @@ body.theme-sakura button:hover{box-shadow:0 0 22px #ff9fc855}
 .account-ban-detail{text-align:left;padding:14px 16px;margin:12px 0;border:1px solid var(--border);border-radius:12px;background:var(--card)}
 .account-ban-detail b{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.account-ban-detail p{margin:7px 0 0;line-height:1.5;overflow-wrap:anywhere}
 .account-ban-note{font-size:13px;color:var(--muted);line-height:1.6;margin:20px 0 0}.admin-ban-reason-label{display:block;text-align:left;font-size:12px;color:var(--muted);margin:16px 0 7px}#adminBanReason{width:100%;resize:vertical;min-height:72px}
+
+
+/* Announcement manager: left column and full-width announcement cards */
+.admin-workspace{grid-template-columns:minmax(270px,.82fr) minmax(0,1.7fr)}
+.admin-announcement-manager{grid-column:1;grid-row:1;align-self:start;min-width:0}
+.admin-users-panel{grid-column:2;grid-row:1}
+.admin-side-tools{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:static;align-items:start}
+.admin-announcement-row{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:9px;margin:10px 0;padding:13px;border:1px solid var(--border);border-radius:13px;background:color-mix(in srgb,var(--panel) 88%,transparent);min-width:0}
+.admin-announcement-row>div{display:block;min-width:0;width:100%}
+.admin-announcement-row strong{display:block;font-size:13px;line-height:1.45;overflow-wrap:anywhere;word-break:normal}
+.admin-announcement-row p{display:block;margin:7px 0 8px;color:var(--text);font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+.admin-announcement-row small{display:block;font-size:10px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.admin-announcement-row button{align-self:flex-end;flex:0 0 auto;min-width:76px;width:auto;margin:2px 0 0;padding:7px 13px}
+@media(max-width:950px){
+ .admin-workspace{grid-template-columns:minmax(0,1fr)}
+ .admin-announcement-manager,.admin-users-panel,.admin-side-tools{grid-column:1;grid-row:auto}
+ .admin-side-tools{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
+@media(max-width:600px){
+ .admin-side-tools{grid-template-columns:minmax(0,1fr)}
+ .admin-announcement-row{padding:12px}
+}
