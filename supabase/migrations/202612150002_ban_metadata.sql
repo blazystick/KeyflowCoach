@@ -1,4 +1,4 @@
--- Keyflow Coach: persistent ban metadata for custom ban screens
+                                                                
 alter table public.profiles
   add column if not exists ban_reason text,
   add column if not exists ban_expires_at timestamptz,
