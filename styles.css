@@ -1843,10 +1843,10 @@ body.theme-christmas nav#nav button.active:after{
   position:absolute!important;
   z-index:3!important;
   left:-2px!important;right:-2px!important;bottom:-1px!important;top:auto!important;
-  height:calc(var(--snow-depth,0%) + 5px)!important;
+  height:calc(var(--snow-depth,0%) + 12px)!important;
   border:0!important;
-  border-radius:45% 55% 0 0 / 12% 18% 0 0!important;
-  clip-path:polygon(0 5%,13% 0,27% 7%,42% 1%,58% 8%,73% 0,88% 6%,100% 1%,100% 100%,0 100%)!important;
+  border-radius:48% 52% 0 0 / 22% 26% 0 0!important;
+  clip-path:polygon(0 24%,7% 18%,14% 5%,21% 13%,29% 0,37% 12%,45% 19%,53% 4%,61% 12%,69% 0,77% 15%,85% 8%,93% 19%,100% 12%,100% 100%,0 100%)!important;
   background:linear-gradient(180deg,#fff 0%,#f8fcff 58%,#e6f1f5 100%)!important;
   box-shadow:0 -2px 7px #fff,0 -5px 12px #dff7ff88!important;
   transform-origin:var(--snow-center,50%) 100%!important;
@@ -1894,7 +1894,7 @@ body.theme-christmas nav#nav button.snow-enter{overflow:visible!important}
 body.theme-christmas nav#nav button .xmas-tree-center{
  position:absolute!important;
  left:50%!important;
- bottom:calc(var(--snow-depth,0%) + 5px)!important;
+ bottom:calc(var(--snow-depth,0%) + 12px)!important;
  z-index:8!important;
  width:23px!important;
  height:29px!important;
