@@ -1160,3 +1160,18 @@ body.theme-sakura button:hover{box-shadow:0 0 22px #ff9fc855}
 .ban-action-section button,.full-unban-button{font-family:inherit;font-size:12px;line-height:1.35}
 .full-unban-divider{margin:22px 0 14px}
 .full-unban-button{display:block;width:100%;min-height:52px;font-size:13px}
+
+/* Required account security-question setup gate */
+.security-setup-modal{position:fixed;inset:0;z-index:200000;display:grid;place-items:center;padding:18px;background:rgba(3,7,14,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow-y:auto}
+.security-setup-modal[hidden]{display:none}
+.security-setup-card{width:min(100%,470px);box-sizing:border-box;padding:28px;border:1px solid var(--border);border-radius:20px;background:var(--panel);box-shadow:0 28px 100px #000b;display:flex;flex-direction:column;gap:10px;font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif}
+.security-setup-icon{text-align:center;font-size:38px}
+.security-setup-card h2{margin:0;text-align:center;font-size:23px;font-weight:850;letter-spacing:-.4px}
+.security-setup-card>p{text-align:center;color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 8px}
+.security-setup-card label{font-size:12px;font-weight:750;color:var(--text);margin-top:5px}
+.security-setup-card input{width:100%;box-sizing:border-box;min-height:43px;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:inherit}
+.security-setup-card input:focus{outline:2px solid var(--accent);outline-offset:1px}
+#securitySetupMessage{min-height:18px;color:#ff8793;font-size:12px;line-height:1.4}
+#securitySetupSubmit,.security-logout{width:100%;min-height:46px;font:inherit;font-weight:800}
+.security-logout{border:1px solid var(--border);border-radius:10px;background:transparent;color:var(--muted)}
+@media(max-width:520px){.security-setup-card{padding:22px 18px}.security-setup-card h2{font-size:20px}}
