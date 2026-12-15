@@ -1434,3 +1434,13 @@ body.theme-christmas .christmas-egg{display:grid;place-items:center}.christmas-e
 body.theme-christmas,body.theme-christmas *{cursor:var(--xmas-deer-cursor,auto)}
 body.theme-christmas button,body.theme-christmas a,body.theme-christmas [role=button],body.theme-christmas label[for]{cursor:var(--xmas-deer-cursor,pointer)}
 body.xmas-cursor-captured,body.xmas-cursor-captured *{cursor:var(--xmas-caught-cursor,grabbing)!important}
+
+/* Use the supplied cutout photo for the caught/hugging state. */
+#christmasSanta{width:112px!important;height:104px!important;overflow:visible!important}
+#christmasSanta .santa-hug-photo{display:none;position:absolute;width:150px;height:150px;max-width:none;object-fit:contain;left:50%;top:50%;transform:translate(-50%,-54%);pointer-events:none;filter:drop-shadow(0 7px 12px #0009)}
+#christmasSanta .santa-smile{display:none;position:absolute;z-index:4;top:-27px;right:-25px;font-size:23px;line-height:1;filter:drop-shadow(0 2px 3px #0009);pointer-events:none}
+#christmasSanta .santa-caption{content:"";bottom:-29px!important;left:50%;font-size:11px!important;letter-spacing:2px!important;padding:4px 11px!important;opacity:0;z-index:5}
+#christmasSanta.hugging .santa-runner{display:none!important}
+#christmasSanta.hugging .santa-hug-photo,#christmasSanta.hugging .santa-smile{display:block}
+#christmasSanta.hugging .santa-caption{opacity:1!important}
+#christmasSanta.hugging .santa-shadow{opacity:.5}
