@@ -2050,3 +2050,18 @@ body.theme-christmas nav#nav button .nav-icon,
 body.theme-christmas nav#nav button.active .nav-icon{
   transform:none!important;
 }
+
+
+/* Christmas dock highlight: restore its original vertical placement,
+   independently from the regular-theme centered highlight. */
+body.theme-christmas nav#nav::before{
+  top:auto!important;
+  bottom:13px!important;
+  transform:translateX(var(--dock-x,0px))!important;
+}
+body.theme-christmas nav#nav:has(button:hover)::before,
+body.theme-christmas nav#nav:has(button:focus-visible)::before{
+  top:auto!important;
+  bottom:13px!important;
+  transform:translateX(var(--dock-x,0px)) scale(1.2)!important;
+}
