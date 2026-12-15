@@ -615,8 +615,48 @@ function showPage(id){
   });
  };
  addTrees();
+
+ /* Drop exactly five individually drawn, crystalline snowflakes in sequence. */
+ let snowSequenceTimers=[];
+ const clearSnowSequence=()=>{
+  snowSequenceTimers.forEach(clearTimeout);
+  snowSequenceTimers=[];
+  nav?.querySelectorAll(".category-real-snowflake").forEach(node=>node.remove());
+ };
+ const startSnowSequence=()=>{
+  clearSnowSequence();
+  if(!document.body.classList.contains("theme-christmas"))return;
+  const active=nav?.querySelector('button[data-page].active');
+  if(!active)return;
+  const flakeSvg='<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2v28M3.9 9.5l24.2 13M3.9 22.5l24.2-13"/><path d="m11.5 5 4.5 4.5L20.5 5M11.5 27 16 22.5 20.5 27M4.2 15l6.1-.8-.8-6.1M27.8 17l-6.1.8.8 6.1M10.3 24.1l-.8-6.1-6.1.8M21.7 7.9l.8 6.1 6.1-.8"/></g><circle cx="16" cy="16" r="1.5" fill="#fff"/></svg>';
+  const drop=(index)=>{
+   if(!active.isConnected||!active.classList.contains("active"))return;
+   const flake=document.createElement("span");
+   flake.className="category-real-snowflake";
+   flake.setAttribute("aria-hidden","true");
+   const size=11+Math.random()*7;
+   flake.style.setProperty("--flake-left",(8+Math.random()*78)+"%");
+   flake.style.setProperty("--flake-size",size+"px");
+   flake.style.setProperty("--flake-duration",(1.35+Math.random()*.65)+"s");
+   flake.style.setProperty("--flake-drift",(-9+Math.random()*18)+"px");
+   flake.innerHTML=flakeSvg;
+   active.appendChild(flake);
+   flake.addEventListener("animationend",()=>flake.remove(),{once:true});
+   if(index<4){
+    const nextDelay=520+Math.random()*520;
+    snowSequenceTimers.push(setTimeout(()=>drop(index+1),nextDelay));
+   }
+  };
+  snowSequenceTimers.push(setTimeout(()=>drop(0),180+Math.random()*350));
+ };
+ startSnowSequence();
  const originalShowPage=showPage;
- showPage=function(id){originalShowPage(id);addTrees()};
+ showPage=function(id){
+  clearSnowSequence();
+  originalShowPage(id);
+  addTrees();
+  startSnowSequence();
+ };
 })();
 
 $("nav").addEventListener("click",e=>{let b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)});
