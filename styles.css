@@ -1888,3 +1888,20 @@ body.theme-christmas nav#nav button.snow-enter{overflow:visible!important}
  body.theme-christmas nav#nav button.snow-exit:after,
  body.theme-christmas nav#nav button.snow-enter:after{animation:none!important}
 }
+
+
+/* Small evergreen tree planted in the middle of the Christmas snow globe. */
+body.theme-christmas nav#nav button .xmas-tree-center{
+ position:absolute!important;
+ left:50%!important;
+ top:50%!important;
+ z-index:8!important;
+ display:none;
+ transform:translate(-50%,-54%)!important;
+ font-family:"Segoe UI Emoji",sans-serif!important;
+ font-size:18px!important;
+ line-height:1!important;
+ pointer-events:none!important;
+ filter:drop-shadow(0 1px 2px #071b14) drop-shadow(0 0 3px #f5df9a66)!important;
+}
+body.theme-christmas nav#nav button.active .xmas-tree-center{display:block!important}
