@@ -1493,7 +1493,7 @@ updateReflexSettings();
 renderAll();
 refreshCoach();
 loadSettings();
-$("authGate").style.display="grid";
+$("authGate").style.display="none";
 (async()=>{
  try{
   const {data:sessionData,error}=await supabaseClient.auth.getSession();if(error)throw error;
