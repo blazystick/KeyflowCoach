@@ -1465,3 +1465,36 @@ body.theme-christmas nav button.active:nth-of-type(odd) .nav-label:before{conten
 body.theme-christmas nav button.active:nth-of-type(even) .nav-label:before{content:"☃️"}
 body.theme-christmas nav button.active:after{content:"";position:absolute;left:7px;right:7px;top:-2px;height:5px;border-radius:8px 8px 3px 3px;background:linear-gradient(90deg,#fff,#dcecf4,#fff);box-shadow:0 2px 5px #fff8;pointer-events:none}
 body.theme-christmas nav button.active .nav-label{position:relative}
+
+/* Account menu: anchored below the account name, never a full-screen modal. */
+header .pills{position:relative}
+.account-dropdown{position:absolute;right:0;top:calc(100% + 12px);z-index:100120;width:min(390px,calc(100vw - 28px));padding:10px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(145deg,#172b40f5,#091722f7);box-shadow:0 22px 70px #000b;transform:translateY(-8px) scale(.97);opacity:0;transform-origin:top right;transition:transform .2s ease,opacity .2s ease;backdrop-filter:blur(18px)}
+.account-dropdown[hidden]{display:none}
+.account-dropdown.open{transform:translateY(0) scale(1);opacity:1}
+.account-dropdown .account-info-entry{display:flex;width:100%;justify-content:space-between;align-items:center;padding:11px 13px;border:0;border-bottom:1px solid var(--border);border-radius:8px;background:#ffffff08;color:var(--text);font-weight:800;text-align:left}
+.account-dropdown .account-info-entry:hover,.account-dropdown .account-info-entry.selected{background:#ffffff12;color:var(--accent)}
+.account-info-entry-label{flex:1}
+.account-dropdown .account-details-view{padding:13px 4px 4px;animation:accountDetailsIn .3s ease both}
+.account-dropdown .account-profile-editor{padding-bottom:12px}
+.account-dropdown .account-settings-columns{margin-top:12px}
+.account-dropdown .account-edit-panel{padding:12px 8px}
+.account-dropdown .account-settings-message{margin:10px 4px 0}
+@media(max-width:650px){.account-dropdown{right:-5px;width:min(360px,calc(100vw - 20px))}}
+/* Christmas is a full-width featured theme tile (two regular theme slots). */
+.theme-preview .theme-option.christmas-featured{grid-column:1/-1;min-height:88px;display:flex;flex-direction:column;justify-content:center;padding:19px 22px}
+.theme-preview .theme-option.christmas-featured b{font-size:17px;letter-spacing:1.5px}
+.theme-preview .theme-option.christmas-featured span{font-size:13px}
+body.theme-christmas nav#nav button.active .nav-icon{display:none!important}
+body.theme-christmas nav#nav button.active:before{display:grid;place-items:center;content:"🎄";position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:23px;line-height:1;filter:drop-shadow(0 2px 5px #f2d57a99)}
+body.theme-christmas nav#nav button[data-page="training"].active:before{content:"☃️"}
+body.theme-christmas nav#nav button[data-page="reflex"].active:before{content:"🎅"}
+body.theme-christmas nav#nav button[data-page="aim"].active:before{content:"🎁"}
+body.theme-christmas nav#nav button[data-page="lineups"].active:before{content:"❄️"}
+body.theme-christmas nav#nav button[data-page="matchAnalyzer"].active:before{content:"🦌"}
+body.theme-christmas nav#nav button[data-page="coach"].active:before{content:"🔔"}
+body.theme-christmas nav#nav button[data-page="stats"].active:before{content:"⭐"}
+body.theme-christmas nav#nav button[data-page="settings"].active:before{content:"🎄"}
+body.theme-christmas nav#nav button[data-page="admin"].active:before{content:"🎅"}
+body.theme-christmas nav#nav button.active .nav-label{padding-left:31px}
+#christmasSanta.hugging .santa-hug-photo{width:44px!important;height:44px!important}
+body.theme-christmas.xmas-cursor-caught,body.theme-christmas.xmas-cursor-caught *{cursor:none!important}
