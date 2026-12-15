@@ -2227,3 +2227,17 @@ header .pills .account-dropdown .account-info-entry:hover{
  transform:none!important;
  color:var(--accent)!important;
 }
+
+
+/* Profile dropdown: User Information springs out from the profile button. */
+header .pills .account-dropdown.open .account-info-entry{
+ transform-origin:top center;
+ animation:accountInfoPopOut .34s cubic-bezier(.16,1.25,.35,1) both;
+}
+@keyframes accountInfoPopOut{
+ 0%{opacity:0;transform:translateY(-19px) scale(.82);filter:blur(4px)}
+ 68%{opacity:1;transform:translateY(3px) scale(1.035);filter:blur(0)}
+ 100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+.password-change-modal{opacity:0;transition:opacity .22s ease}
+.password-change-modal.visible{opacity:1}
