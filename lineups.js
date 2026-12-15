@@ -1,4 +1,4 @@
-/* KEYFLOW COACH — researched video-first VALORANT Lineup Library */
+                                                                    
 const LINEUP_DATA = [
   {
     "id": "sova-ascent-b-lobby-stairs",
@@ -32036,7 +32036,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   const host=mapPicker,current=host.dataset.selectedMap||"",next=tile.dataset.map,expanded=host.dataset.showAllMaps==="true";
   if(current&&!expanded&&current===next){
    const origin=tile.getBoundingClientRect();
-   /* Returning to the full map gallery also clears every secondary filter. */
+                                                                              
    const agentHost=document.getElementById("lineupAgentPicker");if(agentHost)agentHost.dataset.selectedAgent="";
    const side=document.getElementById("lineupSideToggle");if(side)side.setAttribute("aria-checked","false");
    const sideLabel=document.getElementById("lineupSideValue");if(sideLabel)sideLabel.textContent=lineupText("SALDIRI","ATTACKER");
