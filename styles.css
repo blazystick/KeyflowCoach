@@ -1498,3 +1498,5 @@ body.theme-christmas nav#nav button[data-page="admin"].active:before{content:"ðŸ
 body.theme-christmas nav#nav button.active .nav-label{padding-left:31px}
 #christmasSanta.hugging .santa-hug-photo{width:44px!important;height:44px!important}
 body.theme-christmas.xmas-cursor-caught,body.theme-christmas.xmas-cursor-caught *{cursor:none!important}
+
+body.theme-christmas.xmas-cursor-caught,body.theme-christmas.xmas-cursor-caught *{cursor:none!important}
