@@ -605,7 +605,7 @@ function showPage(id){
 (()=>{
  const nav=document.getElementById("nav");
  const addTrees=()=>{
-  nav?.querySelectorAll('button[data-page]').forEach(button=>{
+  nav?.querySelectorAll('button[data-page]:not([data-page="admin"])').forEach(button=>{
    if(button.querySelector(".xmas-tree-center"))return;
    const tree=document.createElement("span");
    tree.className="xmas-tree-center";
@@ -1764,7 +1764,7 @@ function clearAllData(){
 
 /* BAŞLANGIÇ */
 function loadSettings(){
- setThemeMode(data.settings.theme||"valorant");
+ setThemeMode("valorant");
  $("languageSelect").value=data.settings.language||"en";
  $("aimTargetColor").value=data.settings.aimTargetColor||"#ff405f";
  setLanguage(data.settings.language||"en");
