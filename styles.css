@@ -2180,3 +2180,22 @@ body.theme-christmas .christmas-egg{position:absolute;z-index:15;left:48%;top:7p
  .account-info-modal{padding:12px}
  .account-info-modal .account-details-view{width:calc(100vw - 24px);padding:15px!important}
 }
+
+/* Default theme picker dialog */
+.default-theme-heading{display:none!important}
+.default-theme-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0 18px;padding:13px 14px;border:1px solid var(--border);border-radius:12px;background:linear-gradient(110deg,#ffffff0c,#ffffff03)}
+.default-theme-row strong{font-size:14px;letter-spacing:.2px}
+.default-theme-open{flex:0 0 auto;padding:9px 15px!important;border:1px solid var(--accent)!important;border-radius:9px!important;background:color-mix(in srgb,var(--accent) 17%,#101722)!important;color:var(--text)!important;font-size:12px;font-weight:900;transition:transform .2s,box-shadow .2s!important}
+.default-theme-open:hover{transform:translateY(-2px)!important;box-shadow:0 7px 20px color-mix(in srgb,var(--accent) 25%,transparent)!important}
+.default-theme-modal{position:fixed;inset:0;z-index:100150;display:grid;place-items:center;padding:18px;background:#020711c9;backdrop-filter:blur(15px);opacity:0;transition:opacity .22s ease}
+.default-theme-modal[hidden]{display:none}
+.default-theme-modal.visible{opacity:1}
+.default-theme-picker-panel{width:min(680px,calc(100vw - 30px));max-height:min(84vh,760px);overflow:auto;padding:22px;border:1px solid var(--border);border-radius:20px;background:linear-gradient(145deg,#172b40fa,#091722fc);box-shadow:0 28px 90px #000c;transform:translateY(18px) scale(.97);transition:transform .25s cubic-bezier(.18,.88,.22,1.1)}
+.default-theme-modal.visible .default-theme-picker-panel{transform:translateY(0) scale(1)}
+.default-theme-picker-header{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:18px}
+.default-theme-picker-header h3{margin:0 0 5px}
+.default-theme-picker-header p{margin:0}
+.default-theme-picker-close{width:34px;height:34px;flex:0 0 34px;border:1px solid var(--border)!important;border-radius:10px!important;background:#ffffff0b!important;color:var(--text)!important;font-size:23px;line-height:1}
+.default-theme-deck{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:0}
+.default-theme-tile{min-height:92px!important;padding:14px!important}
+@media(max-width:600px){.default-theme-picker-panel{padding:16px}.default-theme-deck{grid-template-columns:repeat(2,minmax(0,1fr))}.default-theme-row{padding:11px}.default-theme-row strong{font-size:13px}}
