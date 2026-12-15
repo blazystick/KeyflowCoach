@@ -1,4 +1,4 @@
-/* KEYFLOW MATCH ANALYZER — timestamped visual samples for Gemini. */
+                                                                     
 (()=> {
  const $=id=>document.getElementById(id),input=$("matchVideoInput"),video=$("matchVideoPreview");
  if(!input||!video)return;
