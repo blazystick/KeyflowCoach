@@ -634,7 +634,7 @@ function showPage(id){
    const flake=document.createElement("span");
    flake.className="category-real-snowflake";
    flake.setAttribute("aria-hidden","true");
-   const size=11+Math.random()*7;
+   const size=6+Math.random()*3;
    flake.style.setProperty("--flake-left",(8+Math.random()*78)+"%");
    flake.style.setProperty("--flake-size",size+"px");
    flake.style.setProperty("--flake-duration",(1.35+Math.random()*.65)+"s");
