@@ -616,7 +616,7 @@ function showPage(id){
  };
  addTrees();
 
- /* Drop exactly five individually drawn, crystalline snowflakes in sequence. */
+ /* Keep individually drawn, crystalline snowflakes falling continuously. */
  let snowSequenceTimers=[];
  const clearSnowSequence=()=>{
   snowSequenceTimers.forEach(clearTimeout);
@@ -642,10 +642,8 @@ function showPage(id){
    flake.innerHTML=flakeSvg;
    active.appendChild(flake);
    flake.addEventListener("animationend",()=>flake.remove(),{once:true});
-   if(index<4){
-    const nextDelay=520+Math.random()*520;
-    snowSequenceTimers.push(setTimeout(()=>drop(index+1),nextDelay));
-   }
+   const nextDelay=520+Math.random()*520;
+   snowSequenceTimers.push(setTimeout(()=>drop(index+1),nextDelay));
   };
   snowSequenceTimers.push(setTimeout(()=>drop(0),180+Math.random()*350));
  };
