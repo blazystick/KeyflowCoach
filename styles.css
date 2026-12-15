@@ -1175,3 +1175,20 @@ body.theme-sakura button:hover{box-shadow:0 0 22px #ff9fc855}
 #securitySetupSubmit,.security-logout{width:100%;min-height:46px;font:inherit;font-weight:800}
 .security-logout{border:1px solid var(--border);border-radius:10px;background:transparent;color:var(--muted)}
 @media(max-width:520px){.security-setup-card{padding:22px 18px}.security-setup-card h2{font-size:20px}}
+
+/* Theme-specific atmosphere: each palette has its own ambient identity. */
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.72;transition:background 1s ease,opacity 1s ease;background:radial-gradient(ellipse at 12% 8%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 42%),radial-gradient(ellipse at 88% 82%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 38%)}
+body.theme-valorant:before{background:linear-gradient(125deg,transparent 0 72%,#ff465512 72% 73%,transparent 73%),radial-gradient(ellipse at 90% 10%,#ff465522,transparent 42%)}
+body.theme-phantom:before{background:radial-gradient(ellipse at 18% 20%,#bd8cff25,transparent 42%),radial-gradient(ellipse at 85% 75%,#7544d622,transparent 45%)}
+body.theme-matrix:before{background:repeating-linear-gradient(90deg,transparent 0 54px,#39ff9108 55px 56px),radial-gradient(ellipse at 50% 0,#39ff911b,transparent 55%)}
+body.theme-ice:before{background:radial-gradient(ellipse at 12% 5%,#b8f5ff22,transparent 40%),radial-gradient(ellipse at 90% 90%,#70eaff20,transparent 42%)}
+body.theme-sunset:before{background:radial-gradient(ellipse at 50% 0,#ffad5c2b,transparent 48%),radial-gradient(ellipse at 100% 100%,#d75c4822,transparent 42%)}
+body.theme-crimson:before{background:radial-gradient(ellipse at 0 50%,#ff244522,transparent 40%),radial-gradient(ellipse at 100% 10%,#8c173522,transparent 40%)}
+body.theme-cyberpunk:before{background:linear-gradient(115deg,transparent 0 48%,#61f4ff0b 48.2% 48.6%,transparent 49%),linear-gradient(25deg,transparent 0 70%,#ff4bd80c 70.2% 70.6%,transparent 71%),radial-gradient(ellipse at 80% 15%,#61f4ff22,transparent 40%)}
+body.theme-sakura:before{background:radial-gradient(ellipse at 15% 8%,#ffb7d52c,transparent 42%),radial-gradient(ellipse at 88% 28%,#f48fbd20,transparent 38%),radial-gradient(ellipse at 55% 100%,#9d47751b,transparent 45%)}
+body.theme-sakura .card,body.theme-sakura .stat{box-shadow:0 8px 30px #f18ab00c,inset 0 1px #ffd9e510}
+body.theme-sakura .heading h1{text-shadow:0 0 24px #ff9fc833}
+body.theme-ice .card{box-shadow:inset 0 1px #c6f5ff0c,0 10px 28px #35bce40b}
+body.theme-phantom .card{box-shadow:0 10px 28px #9a69ff0c,inset 0 1px #d8c4ff0b}
+body.theme-cyberpunk button:hover{filter:saturate(1.35)}
+body.theme-matrix .card{box-shadow:inset 0 1px #7dffb00a,0 10px 30px #00ff6a0a}
