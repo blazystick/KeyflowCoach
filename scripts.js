@@ -170,8 +170,8 @@ function showBanScreen(ban){
  const totalDays=Math.floor(totalHours/24);
  let duration="";
  if(permanent){
-  duration=lang==="tr"?"Süresiz":"Permanent";
- }else if(lang==="tr"){
+  duration="Permanent";
+ }else if(false){
   if(totalDays>0)duration=totalDays+" gün "+(totalHours%24)+" saat";
   else if(totalHours>0)duration=totalHours+" saat "+(totalMinutes%60)+" dakika";
   else duration=totalMinutes+" dakika";
@@ -180,13 +180,13 @@ function showBanScreen(ban){
   else if(totalHours>0)duration=totalHours+" hours "+(totalMinutes%60)+" minutes";
   else duration=totalMinutes+" minutes";
  }
- $("banScreenTitle").textContent=lang==="tr"?"Hesabın banlandı":"Your account is banned";
- $("banScreenReasonLabel").textContent=lang==="tr"?"Ban sebebi":"Ban reason";
+ $("banScreenTitle").textContent="YOUR ACCOUNT IS BANNED";
+ $("banScreenReasonLabel").textContent="BAN REASON";
  $("banScreenReason").textContent=ban.reason||(lang==="tr"?"Sebep belirtilmedi.":"No reason provided.");
- $("banScreenDurationLabel").textContent=lang==="tr"?"Ban süresi":"Ban duration";
+ $("banScreenDurationLabel").textContent="BAN DURATION";
  $("banScreenDuration").textContent=duration;
- $("banScreenNote").textContent=lang==="tr"?"Ban süresi dolmadan bu ekranı kapatamaz veya hesabına giriş yapamazsın.":"You cannot dismiss this screen or access your account until the ban expires.";
- screen.hidden=false;
+ $("banScreenNote").textContent="You cannot access this account until the ban expires. If you are signed in, use the button below to log out.";
+ screen.hidden=false;const logoutButton=$("banScreenLogout");if(logoutButton)logoutButton.hidden=!currentUser;
  screen.setAttribute("aria-hidden","false");
 }
 async function submitAuth(){
@@ -291,6 +291,7 @@ async function adminUsersRequest(action="list",extra={}){
 function escapeAdminText(value){
  return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
+function formatBanRemaining(ms){const total=Math.max(0,Math.ceil(ms/60000)),days=Math.floor(total/1440),hours=Math.floor((total%1440)/60),minutes=total%60;return lang==="tr"?(days?days+" gün "+hours+" sa":hours?hours+" sa "+minutes+" dk":minutes+" dk"):(days?days+"d "+hours+"h":hours?hours+"h "+minutes+"m":minutes+"m")}
 let pendingBanUserId=null;
 async function runAdminUserAction(action,userId,extra={}){
  const user=adminUsersCache.find(x=>x.id===userId);if(!user)return;
@@ -298,7 +299,24 @@ async function runAdminUserAction(action,userId,extra={}){
  if(["delete","ban"].includes(action)&&typeof currentUser!=="undefined"&&currentUser?.id===userId){toast(lang==="tr"?"Kendi hesabına bu işlemi uygulayamazsın.":"You cannot apply this action to your own account.");return}
  try{await adminUsersRequest(action,{userId,...extra});toast(action==="delete"?(lang==="tr"?"Hesap silindi.":"Account deleted."):action==="ban"?(lang==="tr"?"Ban uygulandı.":"User banned."):(lang==="tr"?"Ban kaldırıldı.":"Ban removed."));await renderAdminUsers(true)}catch(err){toast(err.message)}
 }
-function openBanModal(userId){const user=adminUsersCache.find(x=>x.id===userId);if(!user)return;pendingBanUserId=userId;$("adminBanTarget").textContent=user.username;$("adminBanReason").value="";const modal=$("adminBanModal");modal.classList.add("open");modal.setAttribute("aria-hidden","false")}
+function isAdminUserBanned(user){return user?.ban_permanent===true||!!(user?.ban_expires_at&&new Date(user.ban_expires_at).getTime()>Date.now())||!!(user?.banned_until&&new Date(user.banned_until).getTime()>Date.now())}
+function openBanModal(userId){const user=adminUsersCache.find(x=>x.id===userId);if(!user)return;pendingBanUserId=userId;renderBanModal(user);const modal=$("adminBanModal");modal.classList.add("open");modal.setAttribute("aria-hidden","false")}
+function renderBanModal(user){
+ const host=$("adminBanModalBody"),banned=isAdminUserBanned(user),permanent=user.ban_permanent===true;
+ if(!host)return;
+ if(!banned){
+  host.innerHTML='<div class="admin-modal-icon">⛔</div><h3 id="adminBanTitle">'+(lang==="tr"?"Kullanıcıyı banla":"Ban user")+'</h3><p><strong>'+escapeAdminText(user.username)+'</strong> · '+(lang==="tr"?"Ban süresini seç.":"Choose a ban duration.")+'</p><label class="admin-ban-reason-label" for="adminBanReason">'+(lang==="tr"?"Ban sebebi (isteğe bağlı)":"Ban reason (optional)")+'</label><textarea id="adminBanReason" rows="3" maxlength="300" placeholder="'+(lang==="tr"?"Ban sebebini yaz...":"Enter a reason...")+'"></textarea><div class="admin-ban-options"><button class="primary" data-ban-action="ban" data-ban-duration="1d">'+(lang==="tr"?"1 Gün Banla":"Ban for 1 day")+'</button><button class="primary" data-ban-action="ban" data-ban-duration="7d">'+(lang==="tr"?"7 Gün Banla":"Ban for 7 days")+'</button><button class="danger" data-ban-action="ban" data-ban-duration="permanent">'+(lang==="tr"?"Süresiz Ban":"Permanent ban")+'</button></div>';
+ }else{
+  const remaining=permanent?0:Math.max(0,Math.ceil((new Date(user.ban_expires_at||user.banned_until).getTime()-Date.now())/1000));
+  const original=Math.max(3600,Number(user.ban_duration_seconds)||remaining);
+  const maxReduce=permanent?0:Math.max(0,Math.min(original-3600,remaining-3600));
+  const maxHours=Math.floor(maxReduce/3600);
+  host.innerHTML='<div class="admin-modal-icon">🛡️</div><h3>'+(lang==="tr"?"Ban Yönetimi":"Manage ban")+'</h3><p><strong>'+escapeAdminText(user.username)+'</strong> · <span class="ban-status-inline">'+(lang==="tr"?"BANLI":"BANNED")+'</span></p><section class="ban-action-section reduce-section"><h4>'+(lang==="tr"?"Ban süresini azalt":"Reduce ban duration")+'</h4><p>'+(lang==="tr"?"Ne kadar azaltmak istiyorsun? En az 1 saat ban kalır.":"How much time should be removed? At least 1 hour will remain.")+'</p><div class="ban-slider-value"><b id="banReduceValue">0 saat</b><span>'+(lang==="tr"?"En fazla":"Maximum")+': '+maxHours+' '+(lang==="tr"?"saat":"hours")+'</span></div><input id="banReduceSlider" type="range" min="0" max="'+maxHours+'" step="1" value="0" '+(maxHours===0?'disabled':'')+'><button class="primary reduce-apply" data-ban-action="reduce" '+(maxHours===0?'disabled':'')+'>'+(lang==="tr"?"AZALTMAYI UYGULA":"APPLY REDUCTION")+'</button></section><div class="ban-or-divider"><span>'+(lang==="tr"?"VEYA":"OR")+'</span></div><button class="danger full-unban-button" data-ban-action="unban">'+(lang==="tr"?"BANı TAMAMEN KALDIR":"REMOVE BAN COMPLETELY")+'</button><section class="ban-action-section extend-section"><h4>'+(lang==="tr"?"Banı uzat":"Extend ban")+'</h4><p>'+(lang==="tr"?"Eklenecek süreyi seç. Saatlik uzatma en fazla 48 saattir.":"Choose extra time. Hourly extension is capped at 48 hours.")+'</p><div class="ban-slider-value"><b id="banExtendValue">1 saat</b><span>1–48 '+(lang==="tr"?"saat":"hours")+'</span></div><input id="banExtendSlider" type="range" min="1" max="48" step="1" value="1"><button class="primary extend-apply" data-ban-action="extend">'+(lang==="tr"?"UZATMAYI UYGULA":"APPLY EXTENSION")+'</button><div class="ban-presets"><span>'+(lang==="tr"?"VEYA HIZLI UZAT":"OR QUICK EXTENSION")+'</span><button data-ban-action="extend-preset" data-ban-seconds="86400">1 '+(lang==="tr"?"GÜN":"DAY")+'</button><button data-ban-action="extend-preset" data-ban-seconds="604800">7 '+(lang==="tr"?"GÜN":"DAYS")+'</button><button data-ban-action="extend-preset" data-ban-seconds="2592000">1 '+(lang==="tr"?"AY":"MONTH")+'</button></div></section>';
+  const reduce=host.querySelector("#banReduceSlider"),extend=host.querySelector("#banExtendSlider");
+  reduce?.addEventListener("input",()=>{$("banReduceValue").textContent=reduce.value+" "+(lang==="tr"?"saat":"hours")});
+  extend?.addEventListener("input",()=>{$("banExtendValue").textContent=extend.value+" "+(lang==="tr"?"saat":"hours")});
+ }
+}
 function closeBanModal(){const modal=$("adminBanModal");if(!modal)return;modal.classList.remove("open");modal.setAttribute("aria-hidden","true");pendingBanUserId=null}
 async function applyAdminProgress(kind){
  const username=$(kind==="xp"?"adminXpUsername":"adminLevelUsername")?.value.trim().toLowerCase(),field=$(kind==="xp"?"adminXpValue":"adminLevelValue"),value=Number(field?.value);
@@ -314,10 +332,10 @@ async function renderAdminUsers(force=false){
   $("adminAnnouncementCreate")?.addEventListener("click",createAdminAnnouncement);
   $("adminContent").addEventListener("click",async e=>{
    const announcementDelete=e.target.closest("[data-announcement-delete]");if(announcementDelete){await deleteAdminAnnouncement(announcementDelete.dataset.announcementDelete);return}
-   const button=e.target.closest("[data-admin-action],[data-admin-global-action],[data-ban-duration]");if(!button)return;
+   const button=e.target.closest("[data-admin-action],[data-admin-global-action],[data-ban-action]");if(!button)return;
    if(button.dataset.adminAction){const id=button.dataset.userId;if(button.dataset.adminAction==="ban")openBanModal(id);else await runAdminUserAction(button.dataset.adminAction,id);return}
    if(button.dataset.adminGlobalAction){await applyAdminProgress(button.dataset.adminGlobalAction);return}
-   if(button.dataset.banDuration&&pendingBanUserId){const id=pendingBanUserId,duration=button.dataset.banDuration,reason=$("adminBanReason").value.trim();closeBanModal();await runAdminUserAction("ban",id,{duration,reason})}
+   if(button.dataset.banAction&&pendingBanUserId){const id=pendingBanUserId,action=button.dataset.banAction,user=adminUsersCache.find(x=>x.id===id);if(action==="ban"){const duration=button.dataset.banDuration,reason=$("adminBanReason")?.value.trim()||"";closeBanModal();await runAdminUserAction("ban",id,{duration,reason});return}if(action==="reduce"){const hours=Number($("banReduceSlider")?.value||0);if(hours<1)return;button.disabled=true;await runAdminUserAction("reduce-ban",id,{reduceSeconds:hours*3600});closeBanModal();return}if(action==="extend"||action==="extend-preset"){const seconds=action==="extend"?Number($("banExtendSlider")?.value||1)*3600:Number(button.dataset.banSeconds);button.disabled=true;await runAdminUserAction("extend-ban",id,{addSeconds:seconds});closeBanModal();return}if(action==="unban"){closeBanModal();await runAdminUserAction("unban",id);return}}
   });
   $("adminBanModal")?.addEventListener("click",e=>{if(e.target===$("adminBanModal")||e.target.closest("[data-ban-close]"))closeBanModal()});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")closeBanModal()});
@@ -327,8 +345,8 @@ async function renderAdminUsers(force=false){
  $("adminUserCount").textContent=adminUsersCache.length;const multiInfo=$("adminMultiAccountInfo");if(multiInfo)multiInfo.textContent=(lang==="tr"?"Bu tarayıcıda görülen hesap: ":"Accounts seen in this browser: ")+multiAccountCount+(multiAccountCount>1?(lang==="tr"?" · olası çoklu hesap":" · possible multi-account"):"");
  if(!users.length){root.textContent=lang==="tr"?"Kullanıcı bulunamadı.":"No users found.";return}
  root.innerHTML=users.map(u=>{
-  const banned=!!u.banned_until&&new Date(u.banned_until)>new Date(),created=u.created_at?new Date(u.created_at).toLocaleDateString(lang==="tr"?"tr-TR":"en-US"):"—",multiTag=multiAccountCount>1&&browserAccountIds.has(u.id)?(lang==="tr"?" · BU TARAYICIDA ÇOKLU HESAP":" · MULTI-ACCOUNT ON THIS BROWSER"):"",safeId=escapeAdminText(u.id),xp=Math.max(0,Math.floor(Number(u.xp)||0)),lvl=Math.floor(xp/250)+1,self=typeof currentUser!=="undefined"&&currentUser?.id===u.id;
-  return '<article class="stat admin-user-row"><div class="admin-user-main"><div class="admin-user-heading"><b>'+escapeAdminText(u.username)+'</b><span class="admin-role">'+(u.role==="admin"?"ADMIN":"USER")+'</span></div><div class="small">'+created+(banned?' · '+(lang==="tr"?"BANLI":"BANNED"):'')+multiTag+'</div><div class="admin-xp-current"><b>'+xp+' XP</b><span>LEVEL '+lvl+'</span></div></div><div class="admin-user-actions"><button class="admin-ban-button" data-admin-action="ban" data-user-id="'+safeId+'" '+(self?'disabled':'')+'>'+(lang==="tr"?"Banla":"Ban")+'</button><button data-admin-action="unban" data-user-id="'+safeId+'">'+(lang==="tr"?"Banı Kaldır":"Unban")+'</button><button class="danger" data-admin-action="delete" data-user-id="'+safeId+'" '+(self?'disabled':'')+'>'+(lang==="tr"?"Sil":"Delete")+'</button></div></article>';
+  const banned=isAdminUserBanned(u),permanent=u.ban_permanent===true,expiry=u.ban_expires_at||u.banned_until,remaining=expiry?Math.max(0,new Date(expiry).getTime()-Date.now()):0,created=u.created_at?new Date(u.created_at).toLocaleDateString(lang==="tr"?"tr-TR":"en-US"):"—",multiTag=multiAccountCount>1&&browserAccountIds.has(u.id)?(lang==="tr"?" · BU TARAYICIDA ÇOKLU HESAP":" · MULTI-ACCOUNT ON THIS BROWSER"):"",safeId=escapeAdminText(u.id),xp=Math.max(0,Math.floor(Number(u.xp)||0)),lvl=Math.floor(xp/250)+1,self=typeof currentUser!=="undefined"&&currentUser?.id===u.id,banText=permanent?(lang==="tr"?"SÜRESİZ BAN":"PERMANENT BAN"):banned?(lang==="tr"?"BANLI · ":"BANNED · ")+formatBanRemaining(remaining):u.role==="admin"?"ADMIN":(lang==="tr"?"KULLANICI":"USER");
+  return '<article class="stat admin-user-row '+(banned?'is-banned':'')+'"><div class="admin-user-main"><div class="admin-user-heading"><span class="admin-user-avatar" aria-hidden="true">👤</span><b>'+escapeAdminText(u.username)+'</b></div><div class="admin-user-status '+(banned?'banned-status':'role-status')+'">'+banText+'</div><div class="small">'+created+multiTag+'</div><div class="admin-xp-current"><b>'+xp+' XP</b><span>LEVEL '+lvl+'</span></div></div><div class="admin-user-actions"><button class="admin-ban-button" data-admin-action="ban" data-user-id="'+safeId+'" '+(self?'disabled':'')+'>'+(banned?(lang==="tr"?"Banı Yönet":"Manage Ban"):(lang==="tr"?"Banla":"Ban"))+'</button>'+(banned?'':'')+'<button class="danger" data-admin-action="delete" data-user-id="'+safeId+'" '+(self?'disabled':'')+'>'+(lang==="tr"?"Sil":"Delete")+'</button></div></article>';
  }).join("");
 }
 function sound(bad=false){
