@@ -600,6 +600,88 @@ function showPage(id){
  if(id==="aim"&&renderer)setTimeout(resize3D,50);
  syncGuestPageLocks();
 }
+
+/* Snow accumulation and cinematic category-to-category snow transfer. */
+(()=>{
+ const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+ let busy=false;
+ const states=new WeakMap();
+ const timers=new WeakMap();
+ const getState=button=>states.get(button)||{depth:0,full:false};
+ const paint=button=>{
+  const s=getState(button);
+  button.style.setProperty("--snow-depth",Math.min(100,s.depth)+"%");
+  button.style.setProperty("--snow-center",s.center||"50%");
+  button.classList.toggle("snow-full",s.full);
+ };
+ const clearFlakes=button=>button.querySelectorAll(".category-snowflake").forEach(x=>x.remove());
+ const stopTimer=button=>{const t=timers.get(button);if(t)clearInterval(t);timers.delete(button)};
+ const startSnow=button=>{
+  if(!document.body.classList.contains("theme-christmas")||reduced)return;
+  stopTimer(button);clearFlakes(button);
+  states.set(button,{depth:0,full:false,center:"50%"});paint(button);
+  const spawn=()=>{
+   const s=getState(button);
+   if(s.full||!button.classList.contains("active")){stopTimer(button);return}
+   const flake=document.createElement("i");
+   flake.className="category-snowflake";
+   const x=5+Math.random()*90;
+   flake.style.setProperty("--snow-left",x+"%");
+   flake.style.setProperty("--snow-size",(2.2+Math.random()*2.4)+"px");
+   flake.style.setProperty("--snow-duration",(1.65+Math.random()*.85)+"s");
+   flake.style.setProperty("--snow-drift",(-5+Math.random()*10)+"px");
+   button.appendChild(flake);
+   const landingDelay=parseFloat(flake.style.getPropertyValue("--snow-duration"))*1000;
+   window.setTimeout(()=>{
+    if(!flake.isConnected)return;
+    const current=getState(button);
+    if(!button.classList.contains("active")){flake.remove();return}
+    flake.classList.add("snow-landed");
+    current.depth=Math.min(100,current.depth+4.2+Math.random()*1.5);
+    current.center=x+"%";
+    if(current.depth>=100){current.depth=100;current.full=true;stopTimer(button)}
+    states.set(button,current);paint(button);
+    window.setTimeout(()=>flake.remove(),260);
+   },landingDelay);
+  };
+  spawn();timers.set(button,setInterval(spawn,430));
+ };
+ const enter=button=>{
+  button.classList.remove("snow-exit","snow-enter");
+  void button.offsetWidth;
+  button.classList.add("snow-enter");
+  startSnow(button);
+  window.setTimeout(()=>button.classList.remove("snow-enter"),850);
+ };
+ const exit=button=>{
+  stopTimer(button);clearFlakes(button);
+  button.classList.remove("snow-enter","snow-exit");
+  void button.offsetWidth;button.classList.add("snow-exit");
+ };
+ const originalShowPage=showPage;
+ showPage=function(id){
+  if(busy){return}
+  const next=document.querySelector('#nav button[data-page="'+CSS.escape(id)+'"]');
+  const current=document.querySelector("#nav button.active");
+  if(!document.body.classList.contains("theme-christmas")||!current||!next||current===next||reduced){
+   originalShowPage(id);
+   if(next&&document.body.classList.contains("theme-christmas"))enter(next);
+   return;
+  }
+  busy=true;exit(current);
+  window.setTimeout(()=>{
+   originalShowPage(id);
+   busy=false;
+   if(next)enter(next);
+  },720);
+ };
+ const nav=document.getElementById("nav");
+ nav?.querySelectorAll("button[data-page]").forEach(button=>{
+  if(button.classList.contains("active"))enter(button);
+ });
+ window.addEventListener("beforeunload",()=>nav?.querySelectorAll("button").forEach(stopTimer));
+})();
+
 $("nav").addEventListener("click",e=>{let b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)});
 function level(){return Math.floor(data.xp/250)+1}
 
@@ -1732,31 +1814,4 @@ $("authGate").style.display="none";
  });
  const active=dock.querySelector("button.active");
  if(active)moveGlow(active);
-})();
-
-
-/* Spawn separate flakes at staggered intervals for natural top-to-bottom snowfall. */
-(()=>{
- const startCategorySnow=()=>{
-  if(window.__keyflowCategorySnowStarted)return;
-  window.__keyflowCategorySnowStarted=true;
-  const spawn=()=>{
-   if(!document.body.classList.contains("theme-christmas"))return;
-   const active=document.querySelector("#nav button.active");
-   if(!active)return;
-   const flake=document.createElement("i");
-   flake.className="category-snowflake";
-   flake.setAttribute("aria-hidden","true");
-   flake.style.setProperty("--snow-left",(5+Math.random()*88)+"%");
-   flake.style.setProperty("--snow-size",(2+Math.random()*2.2)+"px");
-   flake.style.setProperty("--snow-duration",(2.1+Math.random()*1.5)+"s");
-   flake.style.setProperty("--snow-drift",(-7+Math.random()*14)+"px");
-   active.appendChild(flake);
-   window.setTimeout(()=>flake.remove(),3900);
-  };
-  window.setInterval(spawn,420);
-  spawn();
- };
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startCategorySnow,{once:true});
- else startCategorySnow();
 })();
