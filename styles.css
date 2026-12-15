@@ -1894,7 +1894,7 @@ body.theme-christmas nav#nav button.snow-enter{overflow:visible!important}
 body.theme-christmas nav#nav button .xmas-tree-center{
  position:absolute!important;
  left:50%!important;
- bottom:calc(var(--snow-depth,0%) + 8px)!important;
+ bottom:calc(var(--snow-depth,0%) + 2px)!important;
  z-index:8!important;
  width:23px!important;
  height:29px!important;
