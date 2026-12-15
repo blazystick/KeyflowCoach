@@ -161,32 +161,33 @@ async function refreshAccountIndicator(){
 
 
 function refreshAccountModalLanguage(){
- const trMode=lang==="tr",labels={
-  title:["Hesap bilgileri","Account information"],name:["İsim","Name"],password:["Şifre","Password"],edit:["Düzenle","Edit"],
-  newName:["Yeni kullanıcı adı","New username"],save:["Kaydet","Save"],cancel:["İptal","Cancel"],
-  old:["Eski şifre","Current password"],next:["Yeni şifre","New password"],repeat:["Yeni şifre tekrarı","Repeat new password"],savePassword:["Şifreyi kaydet","Save password"],change:["Değiştir","Change"]
- };
- $("accountSettingsTitle").textContent=labels.title[+!trMode];
- $("accountNameLabel").textContent=labels.name[+!trMode];$("accountPasswordLabel").textContent=labels.password[+!trMode];
- $("accountNameEdit").textContent=labels.edit[+!trMode];$("accountPasswordEdit").textContent=labels.edit[+!trMode];
- $("accountNameForm").querySelector("label").textContent=labels.newName[+!trMode];
- $("accountNameForm").querySelector('[type="submit"]').textContent=labels.save[+!trMode];$("accountNameCancel").textContent=labels.cancel[+!trMode];
- const pl=$("accountPasswordForm").querySelectorAll("label");
- pl[0].textContent=labels.old[+!trMode];pl[1].textContent=labels.next[+!trMode];pl[2].textContent=labels.repeat[+!trMode];
- $("accountPasswordForm").querySelector('[type="submit"]').textContent=labels.savePassword[+!trMode];$("accountPasswordCancel").textContent=labels.cancel[+!trMode];
- $("accountPhotoInput").previousElementSibling.querySelector(".account-photo-hover").textContent=labels.change[+!trMode];
+ const n=lang==="tr"?0:1,t={title:["Hesap bilgileri","Account information"],edit:["Düzenle","Edit"],save:["Kaydet","Save"],cancel:["Vazgeç","Cancel"],change:["Değiştir","Change"],old:["Eski şifre","Current password"],next:["Yeni şifre","New password"],repeat:["Yeni şifre tekrarı","Repeat new password"],cont:["Devam","Continue"],step1:["Mevcut şifreni doğrula","Verify your current password"],desc1:["Devam etmek için mevcut şifreni gir.","Enter your current password to continue."]};
+ $("accountSettingsTitle").textContent=t.title[n];$("accountNameEdit").textContent=t.edit[n];$("accountPasswordEdit").textContent=t.edit[n];$("accountNameSave").textContent=t.save[n];$("accountNameCancel").textContent=t.cancel[n];$("accountPhotoInput").previousElementSibling.querySelector(".account-photo-hover").textContent=t.change[n];$("passwordOldLabel").textContent=t.old[n];$("passwordNewLabel").textContent=t.next[n];$("passwordRepeatLabel").textContent=t.repeat[n];$("passwordChangeCancel").textContent=t.cancel[n];$("passwordChangeNext").textContent=t.cont[n];$("passwordChangeTitle").textContent=t.step1[n];$("passwordChangeDescription").textContent=t.desc1[n];
 }
+function updateAccountAvatar(name){const photo=data.settings?.avatarDataUrl;for(const id of ["accountModalAvatar","accountLauncherAvatar"]){const el=$(id);if(!el)continue;el.innerHTML="";if(photo){const img=document.createElement("img");img.src=photo;img.alt="Profile photo";el.appendChild(img);}else el.textContent=(name||"?").charAt(0).toUpperCase();}}
 function openAccountSettings(){
- if(!currentUser){openGuestAuth("login");return;}
- const modal=$("accountSettingsModal");if(!modal)return;
+ if(!currentUser){openGuestAuth("login");return;}const modal=$("accountSettingsModal"),card=$("accountSettingsCard");if(!modal)return;
  const name=currentProfile?.username||currentUser.user_metadata?.username||currentUser.email?.split("@")[0]||"User";
- $("accountModalName").textContent=name;$("accountNameValue").textContent=name;$("accountNameInput").value=name;$("accountModalRole").textContent=(currentProfile?.role||"user").toUpperCase();
- const photo=data.settings?.avatarDataUrl,avatar=$("accountModalAvatar");avatar.innerHTML="";
- if(photo){const img=document.createElement("img");img.src=photo;img.alt="Profile photo";avatar.appendChild(img);}else avatar.textContent=name.charAt(0).toUpperCase()||"?";
- $("accountSettingsMessage").textContent="";$("accountNameForm").hidden=true;$("accountPasswordForm").hidden=true;
- refreshAccountModalLanguage();modal.hidden=false;modal.setAttribute("aria-hidden","false");
+ $("accountModalName").textContent=name;$("accountNameValue").textContent=name;$("accountNameInput").value=name;$("accountLauncherName").textContent=name;$("accountModalRole").textContent=(currentProfile?.role||"user").toUpperCase();updateAccountAvatar(name);$("accountSettingsMessage").textContent="";
+ $("accountNameValue").hidden=false;$("accountNameInput").hidden=true;$("accountNameEdit").hidden=false;$("accountNameSave").hidden=true;$("accountNameCancel").hidden=true;$("accountLauncherView").hidden=false;$("accountDetailsView").hidden=true;card.classList.remove("expanded");refreshAccountModalLanguage();modal.hidden=false;modal.setAttribute("aria-hidden","false");requestAnimationFrame(()=>modal.classList.add("visible"));
 }
-function closeAccountSettings(){const modal=$("accountSettingsModal");if(modal){modal.hidden=true;modal.setAttribute("aria-hidden","true");}}
+function closeAccountSettings(){const modal=$("accountSettingsModal"),card=$("accountSettingsCard");if(!modal)return;modal.classList.remove("visible");card?.classList.remove("expanded");setTimeout(()=>{modal.hidden=true;modal.setAttribute("aria-hidden","true");},260);}
+$("accountModalClose")?.addEventListener("click",closeAccountSettings);$("accountSettingsModal")?.addEventListener("click",event=>{if(event.target.id==="accountSettingsModal")closeAccountSettings();});
+$("accountInfoEnter")?.addEventListener("click",()=>{$("accountLauncherView").hidden=true;$("accountDetailsView").hidden=false;$("accountSettingsCard").classList.add("expanded");});
+$("accountNameEdit")?.addEventListener("click",()=>{$("accountNameValue").hidden=true;$("accountNameInput").hidden=false;$("accountNameInput").value=$("accountNameValue").textContent;$("accountNameEdit").hidden=true;$("accountNameSave").hidden=false;$("accountNameCancel").hidden=false;$("accountNameInput").focus();$("accountNameInput").select();});
+$("accountNameCancel")?.addEventListener("click",()=>{$("accountNameInput").value=$("accountNameValue").textContent;$("accountNameInput").hidden=true;$("accountNameValue").hidden=false;$("accountNameEdit").hidden=false;$("accountNameSave").hidden=true;$("accountNameCancel").hidden=true;});
+$("accountNameSave")?.addEventListener("click",async()=>{
+ const name=$("accountNameInput").value.trim(),message=$("accountSettingsMessage");if(!/^[a-zA-Z0-9_]{3,20}$/.test(name)){message.textContent=lang==="tr"?"Kullanıcı adı 3-20 karakter olmalı; harf, sayı ve _ kullan.":"Username must be 3–20 characters and use letters, numbers or _.";return;}
+ try{const {error}=await supabaseClient.from("profiles").update({username:name}).eq("id",currentUser.id);if(error)throw error;const meta=await supabaseClient.auth.updateUser({data:{username:name}});if(meta.error)throw meta.error;currentProfile={...currentProfile,username:name};activeUsername=name;await refreshAccountIndicator();$("accountModalName").textContent=name;$("accountNameValue").textContent=name;$("accountLauncherName").textContent=name;$("accountNameInput").hidden=true;$("accountNameValue").hidden=false;$("accountNameEdit").hidden=false;$("accountNameSave").hidden=true;$("accountNameCancel").hidden=true;message.textContent=lang==="tr"?"Kullanıcı adı başarıyla güncellendi.":"Username updated successfully.";}catch(error){message.textContent=(lang==="tr"?"Güncellenemedi: ":"Could not update: ")+(error.message||"Unknown error");}
+});
+function openPasswordChange(){const modal=$("passwordChangeModal");modal.hidden=false;modal.setAttribute("aria-hidden","false");requestAnimationFrame(()=>modal.classList.add("visible"));$("passwordChangeForm").reset();$("passwordOldStep").hidden=false;$("passwordNewStep").hidden=true;$("passwordStepOne").classList.add("active");$("passwordStepTwo").classList.remove("active");$("passwordChangeNext").textContent=lang==="tr"?"Devam":"Continue";$("passwordChangeMessage").textContent="";$("passwordChangeTitle").textContent=lang==="tr"?"Mevcut şifreni doğrula":"Verify your current password";$("passwordChangeDescription").textContent=lang==="tr"?"Devam etmek için mevcut şifreni gir.":"Enter your current password to continue.";setTimeout(()=>$("accountOldPassword").focus(),180);}
+function closePasswordChange(){const modal=$("passwordChangeModal");modal.classList.remove("visible");setTimeout(()=>{modal.hidden=true;modal.setAttribute("aria-hidden","true");},240);}
+$("accountPasswordEdit")?.addEventListener("click",openPasswordChange);$("passwordChangeClose")?.addEventListener("click",closePasswordChange);$("passwordChangeCancel")?.addEventListener("click",closePasswordChange);$("passwordChangeModal")?.addEventListener("click",event=>{if(event.target.id==="passwordChangeModal")closePasswordChange();});
+$("passwordChangeForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();const message=$("passwordChangeMessage");if($("passwordNewStep").hidden){try{const check=await supabaseClient.auth.signInWithPassword({email:currentUser.email,password:$("accountOldPassword").value});if(check.error)throw new Error(lang==="tr"?"Eski şifre hatalı.":"Current password is incorrect.");$("passwordOldStep").hidden=true;$("passwordNewStep").hidden=false;$("passwordStepTwo").classList.add("active");$("passwordChangeTitle").textContent=lang==="tr"?"Yeni şifreni belirle":"Choose your new password";$("passwordChangeDescription").textContent=lang==="tr"?"Yeni şifreni iki alana da yaz.":"Enter your new password twice.";$("passwordChangeNext").textContent=lang==="tr"?"Kaydet":"Save";$("accountNewPassword").focus();}catch(error){message.textContent=error.message;}return;}
+ const next=$("accountNewPassword").value,repeat=$("accountRepeatPassword").value;if(next.length<10){message.textContent=lang==="tr"?"Yeni şifre en az 10 karakter olmalı.":"New password must be at least 10 characters.";return;}if(next!==repeat){message.textContent=lang==="tr"?"Yeni şifreler eşleşmiyor.":"New passwords do not match.";return;}
+ try{const changed=await supabaseClient.auth.updateUser({password:next});if(changed.error)throw changed.error;closePasswordChange();$("accountSettingsMessage").textContent=lang==="tr"?"Şifre başarıyla güncellendi.":"Password updated successfully.";}catch(error){message.textContent=error.message||(lang==="tr"?"Şifre güncellenemedi.":"Password could not be updated.");}
+});
 $("accountIndicator")?.addEventListener("click",openAccountSettings);
 $("accountModalClose")?.addEventListener("click",closeAccountSettings);
 $("accountSettingsModal")?.addEventListener("click",event=>{if(event.target.id==="accountSettingsModal")closeAccountSettings();});
@@ -229,7 +230,7 @@ $("accountPhotoInput")?.addEventListener("change",event=>{
    canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
    data.settings.avatarDataUrl=canvas.toDataURL("image/jpeg",.78);save();
-   const url=data.settings.avatarDataUrl;$("accountModalAvatar").innerHTML="";const preview=document.createElement("img");preview.alt="Profile photo";preview.src=url;$("accountModalAvatar").appendChild(preview);
+   updateAccountAvatar(currentProfile?.username||currentUser.user_metadata?.username||currentUser.email?.split("@")[0]||"User");
    refreshAccountIndicator();message.textContent=lang==="tr"?"Profil fotoğrafı başarıyla güncellendi.":"Profile photo updated successfully.";
   };img.src=reader.result;
  };reader.readAsDataURL(file);event.target.value="";
@@ -614,7 +615,7 @@ function setChristmasSanta(enabled){
  decor.innerHTML='<div class="xmas-garland"></div><div class="xmas-corner xmas-left">🎁</div><div class="xmas-corner xmas-right">🔔</div>';
  document.body.appendChild(decor);
  christmasSanta=document.createElement("div");christmasSanta.id="christmasSanta";christmasSanta.setAttribute("aria-hidden","true");
- christmasSanta.innerHTML='<span class="santa-shadow"></span><svg class="santa-runner" viewBox="0 0 140 130" aria-hidden="true"><g class="santa-legs"><path class="santa-leg santa-leg-left" d="M58 91 Q50 105 39 115 L23 116 Q18 121 25 124 L48 124 Q60 117 69 101Z"/><path class="santa-leg santa-leg-right" d="M79 91 Q91 103 101 110 L116 106 Q125 108 120 115 L99 121 Q83 117 70 104Z"/><path d="M21 116q-12 0-13 7 2 5 22 3l13-2q4-5-4-8zM109 108q13-6 18 0 2 5-15 11l-13 2q-6-4 0-9z" fill="#261a1b"/></g><path d="M49 49 Q70 40 91 49 L99 94 Q71 108 42 94Z" fill="#b51f32" stroke="#6e1422" stroke-width="3"/><path d="M49 88 Q70 96 95 88 L98 97 Q72 112 40 98Z" fill="#fff2df"/><path d="M51 70h39v8H51z" fill="#25252a"/><rect x="67" y="69" width="13" height="11" rx="2" fill="#e5bd62"/><g class="santa-arms"><path class="santa-arm santa-arm-left" d="M48 57 Q31 51 19 43 L9 34" fill="none" stroke="#b51f32" stroke-width="14" stroke-linecap="round"/><path class="santa-mitten santa-mitten-left" d="M10 34q-11-9-8-17 4-7 11-1l7 10q4 9-3 13z" fill="#fff0df" stroke="#b51f32" stroke-width="3"/><path class="santa-arm santa-arm-right" d="M92 57 Q109 51 121 43 L131 34" fill="none" stroke="#b51f32" stroke-width="14" stroke-linecap="round"/><path class="santa-mitten santa-mitten-right" d="M130 34q11-9 8-17-4-7-11-1l-7 10q-4 9 3 13z" fill="#fff0df" stroke="#b51f32" stroke-width="3"/></g><circle cx="70" cy="42" r="24" fill="#f0c39c" stroke="#a96d52" stroke-width="2"/><path d="M49 45q2 24 21 25 19-1 21-25-8 10-21 9-13 1-21-9" fill="#fff3e6"/><path d="M53 36q5-9 12-3m10 0q8-6 13 3" fill="none" stroke="#56362e" stroke-width="3" stroke-linecap="round"/><circle cx="62" cy="41" r="2.5" fill="#2d2424"/><circle cx="79" cy="41" r="2.5" fill="#2d2424"/><ellipse cx="70" cy="49" rx="5" ry="4" fill="#9b5c4a"/><path d="M49 26Q47 8 70 8q22-2 23 18l-10-4-8-9-7 11-9-3-8 8z" fill="#b51f32" stroke="#721728" stroke-width="3"/><path d="M48 25q21 8 45-1l-2 9q-22 10-44 0z" fill="#fff4e8"/><circle cx="94" cy="17" r="9" fill="#fff4e8"/></svg><span class="santa-caption">'+(lang==="tr"?"YAKALADIM!":"GOT YOU!")+'</span>';
+ christmasSanta.innerHTML='<span class="santa-shadow"></span><span class="santa-cursor-target"></span><svg class="santa-runner" viewBox="0 0 140 130" aria-hidden="true"><defs><linearGradient id="coatRed" x2="0" y2="1"><stop stop-color="#f34c5b"/><stop offset="1" stop-color="#8d1025"/></linearGradient><linearGradient id="furWhite" x2="0" y2="1"><stop stop-color="#fffdf3"/><stop offset="1" stop-color="#d8cbb8"/></linearGradient><radialGradient id="skinTone"><stop stop-color="#ffe0bd"/><stop offset="1" stop-color="#d79a72"/></radialGradient></defs><g class="santa-legs"><path class="santa-leg santa-leg-left" d="M58 91Q50 105 39 115L23 116Q18 121 25 124L48 124Q60 117 69 101Z" fill="url(#coatRed)" stroke="#651020" stroke-width="2"/><path class="santa-leg santa-leg-right" d="M79 91Q91 103 101 110L116 106Q125 108 120 115L99 121Q83 117 70 104Z" fill="url(#coatRed)" stroke="#651020" stroke-width="2"/><path d="M21 116q-12 0-13 7 2 5 22 3l13-2q4-5-4-8zM109 108q13-6 18 0 2 5-15 11l-13 2q-6-4 0-9z" fill="#241a20"/></g><path d="M49 49Q70 39 91 49L99 94Q71 108 42 94Z" fill="url(#coatRed)" stroke="#721326" stroke-width="3"/><path d="M49 88Q70 96 95 88L98 97Q72 112 40 98Z" fill="url(#furWhite)"/><path d="M51 70h39v8H51z" fill="#29242a"/><rect x="67" y="69" width="13" height="11" rx="2" fill="#f0ca70"/><circle cx="70" cy="42" r="24" fill="url(#skinTone)" stroke="#a96d52" stroke-width="2"/><path d="M49 45q2 24 21 25 19-1 21-25-8 10-21 9-13 1-21-9" fill="url(#furWhite)"/><path d="M53 36q5-9 12-3m10 0q8-6 13 3" fill="none" stroke="#56362e" stroke-width="3" stroke-linecap="round"/><circle cx="62" cy="41" r="2.5" fill="#2d2424"/><circle cx="79" cy="41" r="2.5" fill="#2d2424"/><ellipse cx="70" cy="49" rx="5" ry="4" fill="#9b5c4a"/><path d="M49 26Q47 8 70 8q22-2 23 18l-10-4-8-9-7 11-9-3-8 8z" fill="url(#coatRed)" stroke="#721728" stroke-width="3"/><path d="M48 25q21 8 45-1l-2 9q-22 10-44 0z" fill="url(#furWhite)"/><circle cx="94" cy="17" r="9" fill="#fff8e8"/><g class="santa-arms"><path class="santa-arm santa-arm-left" d="M48 57Q31 51 19 43L9 34" fill="none" stroke="url(#coatRed)" stroke-width="14" stroke-linecap="round"/><path class="santa-mitten santa-mitten-left" d="M10 34q-11-9-8-17 4-7 11-1l7 10q4 9-3 13z" fill="url(#furWhite)" stroke="#a51c30" stroke-width="3"/><path class="santa-arm santa-arm-right" d="M92 57Q109 51 121 43L131 34" fill="none" stroke="url(#coatRed)" stroke-width="14" stroke-linecap="round"/><path class="santa-mitten santa-mitten-right" d="M130 34q11-9 8-17-4-7-11-1l-7 10q-4 9 3 13z" fill="url(#furWhite)" stroke="#a51c30" stroke-width="3"/></g></svg><span class="santa-caption">'+(lang==="tr"?"YAKALADIM!":"GOT YOU!")+'</span>';
  document.body.appendChild(christmasSanta);
  christmasSantaPos={x:Math.max(20,innerWidth*.12),y:Math.max(80,innerHeight*.72)};
  christmasMouse={x:innerWidth*.72,y:innerHeight*.5,last:performance.now()};
@@ -628,12 +629,12 @@ function setChristmasSanta(enabled){
    const moved=Math.hypot(christmasMouse.x-christmasHug.x,christmasMouse.y-christmasHug.y);
    if(moved>34){christmasHug=null;document.body.classList.remove("xmas-cursor-captured");christmasResumeUntil=performance.now()+700;}
    else{
-    christmasSantaPos.x+=(christmasHug.x-70-christmasSantaPos.x)*.20;
-    christmasSantaPos.y+=(christmasHug.y-62-christmasSantaPos.y)*.20;
+    christmasSantaPos.x+=(christmasHug.x-45-christmasSantaPos.x)*.34;
+    christmasSantaPos.y+=(christmasHug.y-44-christmasSantaPos.y)*.34;
    }
   }
   if(!christmasHug){
-   if(distance<62&&performance.now()>christmasResumeUntil){christmasHug={x:christmasMouse.x,y:christmasMouse.y};christmasSanta.classList.add("hugging");document.body.classList.add("xmas-cursor-captured");}
+   if(distance<75&&performance.now()>christmasResumeUntil){christmasHug={x:christmasMouse.x,y:christmasMouse.y};christmasSanta.classList.add("hugging");document.body.classList.add("xmas-cursor-captured");}
    else{
     christmasSanta.classList.remove("hugging");
     const speed=Math.min(8.5,Math.max(2.3,distance*.035));
@@ -641,7 +642,7 @@ function setChristmasSanta(enabled){
     christmasSantaPos.y+=dy/distance*speed;
    }
   }else christmasSanta.classList.add("hugging");
-  christmasSanta.style.transform='translate3d('+Math.max(-20,Math.min(innerWidth-76,christmasSantaPos.x))+'px,'+Math.max(45,Math.min(innerHeight-95,christmasSantaPos.y))+'px,0)';
+  christmasSanta.style.transform='translate3d('+Math.max(-20,Math.min(innerWidth-52,christmasSantaPos.x))+'px,'+Math.max(45,Math.min(innerHeight-62,christmasSantaPos.y))+'px,0)';
   christmasSanta.style.setProperty("--santa-turn",dx<0?"1":"-1");
   christmasSantaFrame=requestAnimationFrame(animate);
  };
