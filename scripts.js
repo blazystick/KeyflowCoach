@@ -588,7 +588,7 @@ function canStartProtectedActivity(){
  return false;
 }
 
-const GUEST_LOCKED_PAGES=["home","training","reflex","aim","lineups","matchAnalyzer","coach","stats","settings","admin"];
+const GUEST_LOCKED_PAGES=["training","reflex","aim","lineups","matchAnalyzer","coach","stats","settings","admin"];
 function syncGuestPageLocks(){
  const guest=!currentUser;
  document.querySelectorAll(".page").forEach(page=>{
@@ -625,7 +625,7 @@ document.addEventListener("click",event=>{
 });
 
 function showPage(id){
- if(!currentUser){
+ if(!currentUser&&id!=="home"){
   syncGuestPageLocks();
   openGuestAuth("login");
   return;
