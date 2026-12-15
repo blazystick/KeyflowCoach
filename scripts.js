@@ -188,7 +188,7 @@ function openAccountSettings(){
  $("accountInfoEnter").setAttribute("aria-expanded","false");
  dropdown.hidden=!dropdown.hidden;
  dropdown.classList.toggle("open",!dropdown.hidden);$("accountIndicator").setAttribute("aria-expanded",String(!dropdown.hidden));
- if(!dropdown.hidden){const anchor=$("accountIndicator").getBoundingClientRect(),width=Math.min(390,innerWidth-28);dropdown.style.width=width+"px";dropdown.style.top=(anchor.bottom+9)+"px";dropdown.style.left=Math.max(14,Math.min(anchor.right-width,innerWidth-width-14))+"px";dropdown.style.right="auto";}
+ if(!dropdown.hidden){const anchor=$("accountIndicator").getBoundingClientRect(),width=Math.min(190,innerWidth-28);dropdown.style.width=width+"px";dropdown.style.top=(anchor.bottom+9)+"px";dropdown.style.left=Math.max(14,Math.min(anchor.right-width,innerWidth-width-14))+"px";dropdown.style.right="auto";}
 }
 function closeAccountSettings(){
  const dropdown=$("accountDropdown");
