@@ -63,10 +63,12 @@ function usernameToAuthEmail(username){
 }
 function toggleAuthMode(){
  authMode=authMode==="login"?"register":"login";
- $("authTitle").textContent=authMode==="login"?"Hesabına giriş yap":"Yeni hesap oluştur";
- $("authSubmit").textContent=authMode==="login"?"Giriş yap":"Kayıt ol";
- $("authToggle").textContent=authMode==="login"?"Hesap oluştur":"Giriş ekranına dön";
+ $("authTitle").textContent=authMode==="login"?(lang==="tr"?"Hesabına giriş yap":"Log in to your account"):(lang==="tr"?"Yeni hesap oluştur":"Create a new account");
+ $("authSubmit").textContent=authMode==="login"?(lang==="tr"?"Giriş yap":"Log in"):(lang==="tr"?"Kayıt ol":"Sign up");
+ $("authToggle").textContent=authMode==="login"?(lang==="tr"?"Hesap oluştur":"Create account"):(lang==="tr"?"Giriş ekranına dön":"Back to log in");
+ $("forgotPasswordOpen").textContent=lang==="tr"?"Şifremi unuttum":"Forgot password?";
  $("authPassword").value="";$("authMessage").textContent="";
+ $("forgotPasswordOpen").hidden=authMode!=="login";
 }
 let announcementsLoaded=false;
 function renderAnnouncement(announcement){
@@ -220,6 +222,37 @@ async function saveSecuritySetup(){
  button.disabled=true;message.textContent=lang==="tr"?"Güvenlik cevabı kaydediliyor...":"Saving your security answer...";
  try{await securityQuestionsRequest("security-save",{questionKey,answer});$("securitySetupModal").hidden=true;$("securitySetupModal").setAttribute("aria-hidden","true");await loadUserData(pendingSecurityUsername);await refreshAccountIndicator();$("authPassword").value="";pendingSecurityUsername="";}
  catch(error){message.textContent=error.message||(lang==="tr"?"Kaydetme başarısız.":"Could not save your answer.");}finally{button.disabled=false}
+}
+function openForgotPassword(){
+ if(authMode!=="login")return;
+ $("forgotPasswordTitle").textContent=lang==="tr"?"Şifreni sıfırla":"Reset your password";
+ $("forgotPasswordDescription").textContent=lang==="tr"?"Kullanıcı adını, hesabına kaydettiğin güvenlik sorusunu ve yeni şifreni gir.":"Enter your username, the security question saved to your account, and a new password.";
+ $("forgotUsernameLabel").textContent=lang==="tr"?"Kullanıcı adı":"Username";
+ $("forgotQuestionLabel").textContent=lang==="tr"?"Güvenlik sorusu":"Security question";
+ $("forgotQuestion").innerHTML=lang==="tr"?'<option value="teacher">İlkokul öğretmeninin adı</option><option value="film">En sevdiğin film</option><option value="country">En çok gitmek istediğin ülke</option>':'<option value="teacher">Your primary school teacher\'s name</option><option value="film">Your favorite movie</option><option value="country">The country you want to visit most</option>';
+ $("forgotAnswerLabel").textContent=lang==="tr"?"Güvenlik sorusunun cevabı":"Security answer";
+ $("forgotNewPasswordLabel").textContent=lang==="tr"?"Yeni şifre (en az 10 karakter)":"New password (at least 10 characters)";
+ $("forgotPasswordApply").textContent=lang==="tr"?"Şifreyi sıfırla":"Reset password";
+ $("forgotPasswordBack").textContent=lang==="tr"?"Girişe dön":"Back to login";
+ $("forgotPasswordMessage").textContent="";
+ $("forgotPasswordModal").hidden=false;$("forgotPasswordModal").setAttribute("aria-hidden","false");
+}
+function closeForgotPassword(){
+ const modal=$("forgotPasswordModal");modal.hidden=true;modal.setAttribute("aria-hidden","true");
+ ["forgotUsername","forgotAnswer","forgotNewPassword"].forEach(id=>$(id).value="");
+}
+async function submitForgotPassword(){
+ const username=$("forgotUsername").value.trim(),questionKey=$("forgotQuestion").value,answer=$("forgotAnswer").value.trim(),newPassword=$("forgotNewPassword").value,message=$("forgotPasswordMessage"),button=$("forgotPasswordApply");
+ if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)){message.textContent=lang==="tr"?"Geçerli bir kullanıcı adı gir.":"Enter a valid username.";return}
+ if(answer.length<2||newPassword.length<10||newPassword.length>100){message.textContent=lang==="tr"?"Güvenlik cevabı en az 2 karakter, yeni şifre en az 10 karakter olmalı.":"The answer must contain at least 2 characters and the new password at least 10.";return}
+ button.disabled=true;message.textContent=lang==="tr"?"Güvenlik cevabı kontrol ediliyor...":"Verifying security answer...";
+ try{
+  const response=await fetch(SUPABASE_URL+"/functions/v1/admin-users",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action:"password-reset-with-security",username,questionKey,answer,newPassword})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||(lang==="tr"?"Şifre sıfırlanamadı.":"Password reset failed."));
+  closeForgotPassword();$("authUsername").value=username;$("authPassword").value="";$("authMessage").textContent=lang==="tr"?"Şifren yenilendi. Yeni şifrenle giriş yapabilirsin.":"Password reset. You can now log in with your new password.";
+ }catch(error){message.textContent=error.message|| (lang==="tr"?"Şifre sıfırlanamadı.":"Password reset failed.");}
+ finally{button.disabled=false}
 }
 async function submitAuth(){
  const usernameInput=$("authUsername"),passwordInput=$("authPassword"),msg=$("authMessage");
@@ -383,7 +416,8 @@ async function renderAdminUsers(force=false){
  if(!users.length){root.textContent=lang==="tr"?"Kullanıcı bulunamadı.":"No users found.";return}
  root.innerHTML=users.map(u=>{
   const banned=isAdminUserBanned(u),permanent=u.ban_permanent===true,expiry=u.ban_expires_at||u.banned_until,remaining=expiry?Math.max(0,new Date(expiry).getTime()-Date.now()):0,created=u.created_at?new Date(u.created_at).toLocaleDateString(lang==="tr"?"tr-TR":"en-US"):"—",multiTag=multiAccountCount>1&&browserAccountIds.has(u.id)?(lang==="tr"?" · BU TARAYICIDA ÇOKLU HESAP":" · MULTI-ACCOUNT ON THIS BROWSER"):"",safeId=escapeAdminText(u.id),xp=Math.max(0,Math.floor(Number(u.xp)||0)),lvl=Math.floor(xp/250)+1,self=typeof currentUser!=="undefined"&&currentUser?.id===u.id,banText=permanent?(lang==="tr"?"SÜRESİZ BAN":"PERMANENT BAN"):banned?(lang==="tr"?"BANLI · ":"BANNED · ")+formatBanRemaining(remaining):u.role==="admin"?"ADMIN":(lang==="tr"?"KULLANICI":"USER");
-  return '<article class="stat admin-user-row '+(banned?'is-banned':'')+'"><div class="admin-user-main"><div class="admin-user-heading"><span class="admin-user-avatar" aria-hidden="true">👤</span><b>'+escapeAdminText(u.username)+'</b></div><div class="admin-user-status '+(banned?'banned-status':'role-status')+'">'+banText+'</div><div class="small">'+created+multiTag+'</div><div class="admin-xp-current"><b>'+xp+' XP</b><span>LEVEL '+lvl+'</span></div></div><div class="admin-user-actions"><button class="admin-ban-button" data-admin-action="ban" data-user-id="'+safeId+'" '+(self?'disabled':'')+'>'+(banned?(lang==="tr"?"Banı Uzat":"Extend Ban"):(lang==="tr"?"Banla":"Ban"))+'</button>'+(banned?'':'')+'<button class="danger" data-admin-action="delete" data-user-id="'+safeId+'" '+(self?'disabled':'')+'>'+(lang==="tr"?"Sil":"Delete")+'</button></div></article>';
+  const securityTag=u.has_security_question?(lang==="tr"?"🔐 Güvenlik sorusu: Eklendi":"🔐 Security question: Set"):(lang==="tr"?"⚠️ Güvenlik sorusu: Eklenmedi":"⚠️ Security question: Not set");
+   return '<article class="stat admin-user-row '+(banned?'is-banned':'')+'"><div class="admin-user-main"><div class="admin-user-heading"><span class="admin-user-avatar" aria-hidden="true">👤</span><b>'+escapeAdminText(u.username)+'</b></div><div class="admin-user-status '+(banned?'banned-status':'role-status')+'">'+banText+'</div><div class="small">'+created+multiTag+'</div><div class="admin-security-status '+(u.has_security_question?'is-configured':'is-missing')+'">'+securityTag+'</div><div class="admin-xp-current"><b>'+xp+' XP</b><span>LEVEL '+lvl+'</span></div></div><div class="admin-user-actions"><button class="admin-ban-button" data-admin-action="ban" data-user-id="'+safeId+'" '+(self?'disabled':'')+'>'+(banned?(lang==="tr"?"Banı Uzat":"Extend Ban"):(lang==="tr"?"Banla":"Ban"))+'</button>'+(banned?'':'')+'<button class="danger" data-admin-action="delete" data-user-id="'+safeId+'" '+(self?'disabled':'')+'>'+(lang==="tr"?"Sil":"Delete")+'</button></div></article>';
  }).join("");
 }
 function sound(bad=false){
