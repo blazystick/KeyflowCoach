@@ -188,7 +188,7 @@ function openAccountSettings(){
  $("accountInfoEnter").setAttribute("aria-expanded","false");
  dropdown.hidden=!dropdown.hidden;
  dropdown.classList.toggle("open",!dropdown.hidden);$("accountIndicator").setAttribute("aria-expanded",String(!dropdown.hidden));
- if(!dropdown.hidden){const anchor=$("accountIndicator").getBoundingClientRect(),width=Math.min(190,innerWidth-28);dropdown.style.width=width+"px";dropdown.style.top=(anchor.bottom+9)+"px";dropdown.style.left=Math.max(14,Math.min(anchor.right-width,innerWidth-width-14))+"px";dropdown.style.right="auto";}
+ if(!dropdown.hidden){const anchor=$("accountIndicator").getBoundingClientRect(),width=Math.min(190,innerWidth-28);dropdown.style.width=anchor.width+"px";dropdown.style.top=anchor.bottom+"px";dropdown.style.left=Math.max(8,Math.min(anchor.left,innerWidth-anchor.width-8))+"px";dropdown.style.right="auto";}
 }
 function closeAccountSettings(){
  const dropdown=$("accountDropdown");
@@ -572,7 +572,7 @@ function canStartProtectedActivity(){
  return false;
 }
 
-const GUEST_LOCKED_PAGES=["training","reflex","aim","lineups","matchAnalyzer","coach","stats"];
+const GUEST_LOCKED_PAGES=["home","training","reflex","aim","lineups","matchAnalyzer","coach","stats","settings","admin"];
 function syncGuestPageLocks(){
  const guest=!currentUser;
  document.querySelectorAll(".page").forEach(page=>{
@@ -1940,6 +1940,8 @@ updateReflexSettings();
 renderAll();
 refreshCoach();
 loadSettings();
+/* Lock every application page immediately, before Supabase restores any saved session. */
+syncGuestPageLocks();
 $("authGate").style.display="none";
 (async()=>{
  try{
