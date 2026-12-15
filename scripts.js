@@ -622,8 +622,9 @@ function showPage(id){
  const clearSnowSequence=()=>{
   snowSequenceTimers.forEach(clearTimeout);
   snowSequenceTimers=[];
-  snowflakeCleanups.forEach(cleanup=>cleanup());
+  const cleanups=[...snowflakeCleanups];
   snowflakeCleanups=[];
+  cleanups.forEach(cleanup=>cleanup());
   nav?.querySelectorAll(".category-real-snowflake").forEach(node=>node.remove());
  };
  const startSnowSequence=()=>{
@@ -649,6 +650,7 @@ function showPage(id){
     if(raf)cancelAnimationFrame(raf);
     if(pauseTimer)clearTimeout(pauseTimer);
     flake.remove();
+    snowflakeCleanups=snowflakeCleanups.filter(fn=>fn!==cleanup);
    };
    snowflakeCleanups.push(cleanup);
    flake.style.left=startX+"px";
@@ -663,7 +665,7 @@ function showPage(id){
      const x=startX+drift*((y+size)/58);
      const flakeCenterX=x+size/2;
      const flakeCenterY=buttonRect.top+y+size/2;
-     const hitTree=treeRect&&treeRect.width>0&&flakeCenterX>=treeRect.left-2&&flakeCenterX<=treeRect.right+2&&flakeCenterY>=treeRect.top&&flakeCenterY<=treeRect.bottom;
+     const hitTree=treeRect&&treeRect.width>0&&flakeCenterX>=(treeRect.left-buttonRect.left)-2&&flakeCenterX<=(treeRect.right-buttonRect.left)+2&&flakeCenterY>=treeRect.top&&flakeCenterY<=treeRect.bottom;
      const snowTop=buttonRect.height-12;
      const hitSnow= y+size>=snowTop && x>=0 && x+size<=buttonRect.width;
      if(hitTree||hitSnow){
