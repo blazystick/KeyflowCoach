@@ -124,7 +124,7 @@ async function loadUserData(username){
  data={...defaults(),...remoteData,settings:{...defaults().settings,...(remoteData.settings||{})}};
  data.keyErrors={...defaults().keyErrors,...(data.keyErrors||{})};
  localStorage.setItem(STORE,JSON.stringify(data));
- $("authGate").style.display="none";loadSettings();renderAll();refreshCoach();refreshAimProfiles();updateAimLabels();loadSiteAnnouncements();
+ $("authGate").style.display="none";$("authGate").setAttribute("aria-hidden","true");document.body.classList.remove("auth-required");loadSettings();renderAll();refreshCoach();refreshAimProfiles();updateAimLabels();loadSiteAnnouncements();
 }
 const BROWSER_ACCOUNTS_KEY="keyflow_browser_accounts_v1";
 function getBrowserAccountHistory(){
@@ -465,7 +465,7 @@ async function logoutUser(){
  const securityModal=$("securitySetupModal");if(securityModal){securityModal.hidden=true;securityModal.setAttribute("aria-hidden","true");}
  const banScreen=$("accountBanScreen");if(banScreen){banScreen.hidden=true;banScreen.setAttribute("aria-hidden","true");}
  await refreshAccountIndicator();
- $("authPassword").value="";$("authGate").style.display="none";syncGuestPageLocks();toast(lang==="tr"?"Oturum kapatıldı.":"Signed out.");
+ $("authPassword").value="";syncGuestPageLocks();openGuestAuth("login");toast(lang==="tr"?"Oturum kapatıldı.":"Signed out.");
 }
 let adminUnlocked=false;
 async function unlockAdmin(){
@@ -596,7 +596,7 @@ function canStartProtectedActivity(){
  return false;
 }
 
-const GUEST_LOCKED_PAGES=["training","reflex","aim","lineups","matchAnalyzer","coach","stats","settings","admin"];
+const GUEST_LOCKED_PAGES=["home","training","reflex","aim","lineups","matchAnalyzer","coach","stats","settings","admin"];
 function syncGuestPageLocks(){
  const guest=!currentUser;
  document.querySelectorAll(".page").forEach(page=>{
@@ -623,6 +623,8 @@ function openGuestAuth(mode){
  $("forgotPasswordOpen").hidden=authMode!=="login";
  $("authMessage").textContent="";
  $("authGate").style.display="grid";
+ $("authGate").setAttribute("aria-hidden","false");
+ document.body.classList.add("auth-required");
  $("authUsername").focus();
 }
 document.addEventListener("click",event=>{
@@ -633,7 +635,7 @@ document.addEventListener("click",event=>{
 });
 
 function showPage(id){
- if(!currentUser&&id!=="home"){
+ if(!currentUser){
   syncGuestPageLocks();
   openGuestAuth("login");
   return;
@@ -1972,15 +1974,16 @@ updateReflexSettings();
 renderAll();
 refreshCoach();
 loadSettings();
-/* Lock every application page immediately, before Supabase restores any saved session. */
+/* Keep the login gate visible until a valid account session is fully restored. */
 syncGuestPageLocks();
-$("authGate").style.display="none";
+document.body.classList.add("auth-required");
+openGuestAuth("login");
 (async()=>{
  try{
   const {data:sessionData,error}=await supabaseClient.auth.getSession();if(error)throw error;
   if(sessionData.session){currentUser=sessionData.session.user;const securityStatus=await securityQuestionsRequest("security-status");if(!securityStatus.configured)showSecuritySetup(currentUser.user_metadata?.username||currentUser.email?.split("@")[0]);else{await loadUserData(currentUser.user_metadata?.username||currentUser.email?.split("@")[0]);await refreshAccountIndicator();}}
-  else {$("authGate").style.display="none";await refreshAccountIndicator();syncGuestPageLocks();}
- }catch(err){$("authGate").style.display="none";await refreshAccountIndicator();syncGuestPageLocks();$("authMessage").textContent=err.message||"Supabase bağlantısı kurulamadı."}
+  else {currentUser=null;currentProfile=null;syncGuestPageLocks();openGuestAuth("login");await refreshAccountIndicator();}
+ }catch(err){currentUser=null;currentProfile=null;syncGuestPageLocks();openGuestAuth("login");$("authMessage").textContent=err.message||"Supabase bağlantısı kurulamadı."}
 })();
 
 
