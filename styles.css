@@ -1331,3 +1331,45 @@ body.theme-christmas .guest-access-kicker,body.theme-christmas .guest-access-act
 body.theme-christmas .guest-access-actions a{border-color:#f0d17a}
 @keyframes guestCardIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:650px){.guest-access-overlay{padding:16px 8px}.guest-access-card{padding:23px 18px}}
+
+
+/* Santa chase character v2 — animated runner, visible hand-and-foot hug */
+#christmasSanta{width:140px;height:130px;z-index:100020;filter:drop-shadow(0 8px 7px #000b)}
+#christmasSanta .santa-runner{width:140px;height:130px;overflow:visible;animation:santaRunBody .32s ease-in-out infinite alternate;transform-origin:70px 68px}
+#christmasSanta .santa-shadow{bottom:0;width:68px;height:12px}
+#christmasSanta .santa-legs{transform-origin:70px 91px;animation:santaRunLegs .28s ease-in-out infinite alternate}
+#christmasSanta .santa-leg-left{transform-origin:57px 94px;animation:santaLeftLeg .28s ease-in-out infinite alternate}
+#christmasSanta .santa-leg-right{transform-origin:82px 94px;animation:santaRightLeg .28s ease-in-out infinite alternate}
+#christmasSanta .santa-arms{transform-origin:70px 58px;animation:santaArmsRun .34s ease-in-out infinite alternate}
+#christmasSanta .santa-arm-left{transform-origin:48px 57px}
+#christmasSanta .santa-arm-right{transform-origin:92px 57px}
+#christmasSanta .santa-heart{display:none}
+#christmasSanta .santa-caption{bottom:-2px;left:50%;font-size:10px}
+#christmasSanta.hugging .santa-runner{animation:santaHugBody .65s ease-in-out infinite alternate}
+#christmasSanta.hugging .santa-arms{animation:none;transform:scale(.8,1.35) translateY(8px)}
+#christmasSanta.hugging .santa-arm-left{transform:rotate(-64deg) translate(12px,-2px)}
+#christmasSanta.hugging .santa-arm-right{transform:rotate(64deg) translate(-12px,-2px)}
+#christmasSanta.hugging .santa-mitten-left{transform:translate(14px,15px) rotate(20deg)}
+#christmasSanta.hugging .santa-mitten-right{transform:translate(-14px,15px) rotate(-20deg)}
+#christmasSanta.hugging .santa-legs{animation:santaHugFeet .55s ease-in-out infinite alternate}
+#christmasSanta.hugging .santa-leg-left{transform:rotate(-35deg) translate(4px,-4px)}
+#christmasSanta.hugging .santa-leg-right{transform:rotate(35deg) translate(-4px,-4px)}
+#christmasSanta.hugging .santa-caption{opacity:1}
+body.xmas-cursor-captured,body.xmas-cursor-captured *{cursor:none!important}
+body.xmas-cursor-captured #christmasSanta{filter:drop-shadow(0 0 13px #ffe49a) drop-shadow(0 8px 8px #000b)}
+@keyframes santaRunBody{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-5px) rotate(3deg)}}
+@keyframes santaRunLegs{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes santaLeftLeg{from{transform:rotate(22deg)}to{transform:rotate(-24deg)}}
+@keyframes santaRightLeg{from{transform:rotate(-24deg)}to{transform:rotate(22deg)}}
+@keyframes santaArmsRun{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes santaHugBody{from{transform:scale(1.03) rotate(-3deg)}to{transform:scale(1.1) rotate(3deg)}}
+@keyframes santaHugFeet{from{transform:translateY(0) rotate(-7deg)}to{transform:translateY(-8px) rotate(8deg)}}
+.account-ban-screen{grid-template-rows:1fr auto;gap:20px;align-content:stretch;overflow:auto}
+.account-ban-card{align-self:end;margin:auto auto 0}
+#banCategoryNav{position:relative!important;inset:auto!important;display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;width:min(1100px,100%);margin:0 auto 4px;padding:10px;border:1px solid #b99858;border-radius:18px;background:linear-gradient(120deg,#09251fee,#193c30f2);box-shadow:0 10px 35px #000b;z-index:100005}
+#banCategoryNav button{min-width:48px;min-height:44px;padding:8px 11px;border:1px solid #806b43;border-radius:12px;background:#102d24;color:#f8e8c5;display:flex;align-items:center;justify-content:center;gap:7px}
+#banCategoryNav button.active{background:linear-gradient(135deg,#92263a,#174b36);border-color:#f0d17a;box-shadow:0 0 16px #e8c96d55;color:#fff1bf}
+#banCategoryNav .nav-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#banCategoryNav .nav-label{font-size:11px;white-space:nowrap}
+@media(max-width:650px){.account-ban-screen{padding:14px;gap:14px}.account-ban-card{padding:24px 18px}#banCategoryNav{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}#banCategoryNav button{flex:0 0 auto}}
+/* Santa chase character v2 END */
