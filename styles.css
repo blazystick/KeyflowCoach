@@ -1940,3 +1940,26 @@ body.theme-christmas nav#nav button.active .category-real-snowflake svg{
 @media(prefers-reduced-motion:reduce){
   body.theme-christmas nav#nav button.active .category-real-snowflake{display:none!important}
 }
+
+
+/* Santa tracking switch inside the right side of the featured Christmas theme tile. */
+.theme-preview .theme-option.christmas-featured{position:relative!important;padding-right:190px!important}
+.christmas-santa-toggle{
+ position:absolute!important;right:17px!important;top:50%!important;transform:translateY(-50%)!important;
+ z-index:5!important;display:flex!important;align-items:center!important;gap:10px!important;
+ min-width:142px!important;padding:9px 11px!important;border:1px solid #d6bd78!important;
+ border-radius:12px!important;background:rgba(3,19,15,.72)!important;color:#fff2c7!important;
+ cursor:pointer!important;text-align:left!important;box-shadow:0 3px 12px #0005!important;
+}
+.christmas-santa-toggle .santa-toggle-copy{display:flex!important;flex-direction:column!important;gap:2px!important;flex:1!important}
+.christmas-santa-toggle .santa-toggle-copy b{font-size:11px!important;letter-spacing:.35px!important;white-space:nowrap!important}
+.christmas-santa-toggle .santa-toggle-state{font-size:10px!important;font-weight:900!important;color:#e5c979!important}
+.christmas-santa-toggle .santa-toggle-track{width:38px!important;height:21px!important;flex:0 0 38px!important;border-radius:99px!important;background:#5a3034!important;padding:3px!important;transition:background .2s ease!important}
+.christmas-santa-toggle .santa-toggle-track i{display:block!important;width:15px!important;height:15px!important;border-radius:50%!important;background:#fff!important;box-shadow:0 1px 4px #0008!important;transition:transform .2s ease!important}
+.christmas-santa-toggle.is-on .santa-toggle-track{background:#21885b!important}
+.christmas-santa-toggle.is-on .santa-toggle-track i{transform:translateX(17px)!important}
+.christmas-santa-toggle:focus-visible{outline:2px solid #fff0a6!important;outline-offset:3px!important}
+@media(max-width:560px){
+ .theme-preview .theme-option.christmas-featured{padding-right:15px!important;padding-bottom:68px!important}
+ .christmas-santa-toggle{top:auto!important;bottom:10px!important;right:12px!important;transform:none!important}
+}
