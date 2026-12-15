@@ -1,4 +1,4 @@
--- Keyflow Coach v1.0.0: release notes and atomic single-announcement publishing
+                                                                                
 create table if not exists public.site_releases (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
@@ -34,7 +34,7 @@ create table if not exists public.site_announcement_guard (
 );
 insert into public.site_announcement_guard(id) values (1) on conflict do nothing;
 
--- Remove duplicate active banners left by earlier non-atomic publishing.
+                                                                         
 delete from public.site_announcements
 where (expires_at is null or expires_at > now())
   and id not in (
