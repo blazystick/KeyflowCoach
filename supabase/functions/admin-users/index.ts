@@ -171,6 +171,7 @@ Deno.serve(async (req) => {
             id: u.id,
             username: p.username || u.user_metadata?.username || "Unknown",
             role: p.role || "user",
+            has_security_question: securityUserIds.has(u.id),
             xp,
             level: Math.floor(xp / 250) + 1,
             created_at: u.created_at,
