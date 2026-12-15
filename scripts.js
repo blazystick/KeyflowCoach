@@ -154,9 +154,9 @@ async function loadUserData(username){
  currentUser=(await supabaseClient.auth.getUser()).data.user;
  if(!currentUser)throw new Error("Oturum bulunamadı. Lütfen tekrar giriş yap.");
  window.dispatchEvent(new Event("keyflow:user-ready"));
- const p=await supabaseClient.from("profiles").select("username,role").eq("id",currentUser.id).single();
- if(p.error)throw new Error("Profil yüklenemedi: "+p.error.message);
- currentProfile=p.data;activeUsername=currentProfile.username||username||currentUser.email;
+ const p=await supabaseClient.from("profiles").select("username,role").eq("id",currentUser.id).maybeSingle();
+  if(p.error)throw new Error("Profil yüklenemedi: "+p.error.message);
+  currentProfile=p.data||{username:username||currentUser.user_metadata?.username||currentUser.email?.split("@")[0]||"User",role:"user"};activeUsername=currentProfile.username||username||currentUser.email;
  rememberBrowserAccount(currentUser,currentProfile);
  STORE="keyflow_user_"+currentUser.id;
  const r=await supabaseClient.from("user_data").select("data").eq("user_id",currentUser.id).maybeSingle();
@@ -488,9 +488,10 @@ async function submitAuth(){
    if(error)throw new Error("Kullanıcı adı veya şifre hatalı.");
    currentUser=result.user;
   }
-  const securityStatus=await securityQuestionsRequest("security-status");
-  if(!securityStatus.configured){showSecuritySetup(currentUser.user_metadata?.username||username);msg.textContent="";return}
-  await loadUserData(currentUser.user_metadata?.username||username);
+  let securityStatus=null;
+   try{securityStatus=await securityQuestionsRequest("security-status")}catch(securityError){console.warn("Security status check skipped; continuing sign-in.",securityError)}
+   if(securityStatus&&!securityStatus.configured){showSecuritySetup(currentUser.user_metadata?.username||username);msg.textContent="";return}
+   await loadUserData(currentUser.user_metadata?.username||username);
   await refreshAccountIndicator();
   $("authPassword").value="";msg.textContent="";
  }catch(err){msg.textContent=err.message||"Giriş işlemi başarısız oldu."}
