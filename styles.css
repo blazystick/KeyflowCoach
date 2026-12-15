@@ -2014,3 +2014,27 @@ nav#nav:has(button:focus-visible)::before{
   nav#nav button.active .nav-icon{width:19px!important;height:19px!important;flex-basis:19px!important}
 }
 body.theme-christmas nav#nav button[data-page="admin"] .xmas-tree-center{display:none!important}
+
+
+/* Final navigation logo stacking correction: keep category marks beneath
+   the active tile's visual layers instead of floating above its backdrop. */
+nav#nav button{
+  isolation:isolate!important;
+}
+nav#nav button .nav-icon{
+  position:relative!important;
+  z-index:0!important;
+}
+body.theme-christmas nav#nav button .xmas-tree-center{
+  z-index:1!important;
+}
+body.theme-christmas nav#nav button.active:before{
+  z-index:4!important;
+}
+body.theme-christmas nav#nav button.active:after{
+  z-index:5!important;
+}
+body.theme-christmas nav#nav button.active .category-real-snowflake,
+body.theme-christmas nav#nav button.active .category-snowflake{
+  z-index:6!important;
+}
