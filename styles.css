@@ -2199,3 +2199,31 @@ body.theme-christmas .christmas-egg{position:absolute;z-index:15;left:48%;top:7p
 .default-theme-deck{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:0}
 .default-theme-tile{min-height:92px!important;padding:14px!important}
 @media(max-width:600px){.default-theme-picker-panel{padding:16px}.default-theme-deck{grid-template-columns:repeat(2,minmax(0,1fr))}.default-theme-row{padding:11px}.default-theme-row strong{font-size:13px}}
+
+
+/* Keep User Information as a flush, separate row directly beneath the profile button. */
+header .pills .account-dropdown{
+ padding:0!important;
+ border:0!important;
+ border-radius:0 0 12px 12px!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ backdrop-filter:none!important;
+ overflow:hidden;
+}
+header .pills .account-dropdown .account-info-entry{
+ width:100%!important;
+ min-height:43px;
+ margin:0!important;
+ padding:10px 12px!important;
+ border:1px solid var(--border)!important;
+ border-top:0!important;
+ border-radius:0 0 12px 12px!important;
+ background:linear-gradient(145deg,#172b40f5,#091722f7)!important;
+ box-shadow:0 12px 28px #0007!important;
+ text-align:center!important;
+}
+header .pills .account-dropdown .account-info-entry:hover{
+ transform:none!important;
+ color:var(--accent)!important;
+}
