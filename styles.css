@@ -2081,3 +2081,31 @@ body.theme-christmas nav#nav button.active .category-real-snowflake{
 body.theme-christmas nav#nav button.active .category-real-snowflake svg{
   display:block!important;width:100%!important;height:100%!important;overflow:visible!important;
 }
+
+
+/* Custom visual default-theme deck (no dropdown). */
+.default-theme-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 10px}
+.default-theme-heading h3{margin:0 0 4px}
+.default-theme-heading p{margin:0}
+.default-theme-tag{font-size:9px;font-weight:900;letter-spacing:1.5px;padding:6px 9px;border:1px solid var(--accent);border-radius:20px;color:var(--accent)}
+.default-theme-deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 18px}
+.default-theme-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:76px;padding:11px!important;text-align:left!important;border:1px solid #ffffff20!important;border-radius:12px!important;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s!important}
+.default-theme-tile:hover{transform:translateY(-2px)!important}
+.default-theme-tile .default-theme-orb{width:23px;height:7px;border-radius:20px;background:var(--theme-swatch);box-shadow:0 0 13px var(--theme-swatch);margin-bottom:2px}
+.default-theme-name{font-size:11px;font-weight:950;letter-spacing:.7px}
+.default-theme-tile small{font-size:10px;opacity:.75}
+.default-theme-check{position:absolute;right:9px;top:8px;width:19px;height:19px;display:grid;place-items:center;border-radius:50%;background:#ffffff20;color:white;font-size:11px;opacity:0;transform:scale(.7);transition:.2s}
+.default-theme-tile.is-default{border:2px solid var(--theme-swatch)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--theme-swatch) 20%,transparent),0 7px 22px #0003!important}
+.default-theme-tile.is-default .default-theme-check{opacity:1;transform:scale(1);background:var(--theme-swatch);color:#101318}
+.default-theme-tile.theme-valorant{--theme-swatch:#ff4655;background:linear-gradient(135deg,#352129,#11151c)!important;color:#ff8490}
+.default-theme-tile.theme-phantom{--theme-swatch:#bd8cff;background:linear-gradient(135deg,#39265b,#100c1c)!important;color:#d9c0ff}
+.default-theme-tile.theme-matrix{--theme-swatch:#39ff91;background:linear-gradient(135deg,#123b26,#030d09)!important;color:#7dffb2}
+.default-theme-tile.theme-ice{--theme-swatch:#70eaff;background:linear-gradient(135deg,#174b68,#071725)!important;color:#a7f4ff}
+.default-theme-tile.theme-sunset{--theme-swatch:#ffad5c;background:linear-gradient(135deg,#603a27,#1d1420)!important;color:#ffd09a}
+.default-theme-tile.theme-crimson{--theme-swatch:#ff526f;background:linear-gradient(135deg,#501b2a,#160d18)!important;color:#ff9bac}
+.default-theme-tile.theme-cyberpunk{--theme-swatch:#61f4ff;background:linear-gradient(135deg,#153c50,#130d2d)!important;color:#a5faff}
+.default-theme-tile.theme-sakura{--theme-swatch:#ff9fc8;background:linear-gradient(135deg,#693b5b,#201326)!important;color:#ffc6df}
+.default-theme-tile.theme-christmas{--theme-swatch:#e7c66b;background:linear-gradient(135deg,#174c3d,#4b1728)!important;color:#ffe9a7}
+header{position:relative}
+body.theme-christmas .christmas-egg{position:absolute;z-index:15;left:48%;top:7px;right:auto;bottom:auto}
+@media(max-width:680px){.default-theme-deck{grid-template-columns:repeat(2,minmax(0,1fr))}}
