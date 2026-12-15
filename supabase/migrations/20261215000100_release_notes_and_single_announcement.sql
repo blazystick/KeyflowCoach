@@ -34,6 +34,16 @@ create table if not exists public.site_announcement_guard (
 );
 insert into public.site_announcement_guard(id) values (1) on conflict do nothing;
 
+-- Remove duplicate active banners left by earlier non-atomic publishing.
+delete from public.site_announcements
+where (expires_at is null or expires_at > now())
+  and id not in (
+    select id from public.site_announcements
+    where expires_at is null or expires_at > now()
+    order by created_at desc
+    limit 1
+  );
+
 create or replace function public.create_site_announcement(
   p_title text,
   p_message text,
