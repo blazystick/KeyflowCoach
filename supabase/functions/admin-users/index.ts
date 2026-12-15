@@ -16,6 +16,9 @@ Deno.serve(async (req) => {
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SERVICE_ROLE_KEY");
     if (!serviceKey) return json({ error: "Server admin key is not configured." }, 500);
+    const adminClient = createClient(url, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
 
     const body = await req.json().catch(() => ({}));
     const action = body.action || "list";
@@ -40,9 +43,6 @@ Deno.serve(async (req) => {
     const { data: authData, error: authError } = await callerClient.auth.getUser();
     if (authError || !authData.user) return json({ error: "Invalid session." }, 401);
 
-    const adminClient = createClient(url, serviceKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
     if (action === "announcements-list") {
       const { data, error } = await adminClient.from("site_announcements")
         .select("id,title,message,type,created_at,expires_at")
