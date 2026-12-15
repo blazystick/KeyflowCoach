@@ -608,7 +608,7 @@ let christmasCaughtCursorUrl="";
 function prepareChristmasCaughtCursor(){
  if(christmasCaughtCursorUrl)return;
  const img=new Image();img.crossOrigin="anonymous";
- img.onload=()=>{const canvas=document.createElement("canvas"),size=64;canvas.width=size;canvas.height=size;const ctx=canvas.getContext("2d");ctx.clearRect(0,0,size,size);ctx.drawImage(img,0,0,size,size);christmasCaughtCursorUrl='url("'+canvas.toDataURL("image/png")+'") 32 32, grabbing';document.documentElement.style.setProperty("--xmas-caught-cursor",christmasCaughtCursorUrl);};
+ img.onload=()=>{try{const canvas=document.createElement("canvas"),size=64;canvas.width=size;canvas.height=size;const ctx=canvas.getContext("2d");ctx.clearRect(0,0,size,size);ctx.drawImage(img,0,0,size,size);christmasCaughtCursorUrl='url("'+canvas.toDataURL("image/png")+'") 32 32, grabbing';}catch(error){christmasCaughtCursorUrl='url("'+CHRISTMAS_CAUGHT_CURSOR+'") 32 32, grabbing';}document.documentElement.style.setProperty("--xmas-caught-cursor",christmasCaughtCursorUrl);};
  img.src=CHRISTMAS_CAUGHT_CURSOR;
 }
 function setChristmasCursor(enabled){
@@ -644,8 +644,8 @@ function setChristmasSanta(enabled){
    const moved=Math.hypot(christmasMouse.x-christmasHug.x,christmasMouse.y-christmasHug.y);
    if(moved>34){christmasHug=null;document.body.classList.remove("xmas-cursor-captured");document.body.classList.remove("xmas-cursor-caught");christmasResumeUntil=performance.now()+700;}
    else{
-    christmasSantaPos.x+=(christmasHug.x-70-christmasSantaPos.x)*.48;
-    christmasSantaPos.y+=(christmasHug.y-65-christmasSantaPos.y)*.48;
+    christmasSantaPos.x+=(christmasHug.x-56-christmasSantaPos.x)*.48;
+    christmasSantaPos.y+=(christmasHug.y-52-christmasSantaPos.y)*.48;
    }
   }
   if(!christmasHug){
