@@ -1308,3 +1308,26 @@ body.theme-christmas .theme-option.christmas{outline:2px solid #e8c96e}
 @media(max-width:650px){.xmas-corner{font-size:22px;top:78px}#christmasSanta{transform-origin:top left;scale:.78}.xmas-garland{height:34px}}
 @media(prefers-reduced-motion:reduce){#christmasSanta,.xmas-corner,.christmas-cursor-spark{animation:none!important}}
 /* FULL CHRISTMAS WORLD END */
+
+
+/* Guest access lock overlay */
+.page{position:relative}
+.page.guest-locked{isolation:isolate}
+.page.guest-locked>:not(.guest-access-overlay){filter:blur(6px);opacity:.52;pointer-events:none!important;user-select:none}
+.guest-access-overlay{position:absolute;inset:0;z-index:25;display:grid;place-items:center;padding:28px 18px;min-height:100%;pointer-events:auto}
+.guest-access-card{width:min(480px,100%);padding:clamp(22px,4vw,38px);text-align:center;border:1px solid #7695c5;border-radius:22px;background:linear-gradient(145deg,#14243aF5,#0b1424F7);box-shadow:0 25px 80px #000b,0 0 45px #38d9ff18;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);animation:guestCardIn .35s ease both}
+.guest-access-icon{width:64px;height:64px;margin:0 auto 15px;display:grid;place-items:center;border-radius:20px;background:linear-gradient(145deg,#233e5c,#12243b);border:1px solid #5a789b;font-size:30px;box-shadow:0 8px 25px #0006}
+.guest-access-kicker{font-size:10px;font-weight:900;letter-spacing:2.4px;color:#7ddfff;margin-bottom:10px}
+.guest-access-card h2{font-size:clamp(21px,3vw,28px);line-height:1.2;margin:0 0 12px;color:#f2f7ff}
+.guest-access-card p{font-size:14px;line-height:1.7;color:#b9c9dc;margin:0 auto;max-width:370px}
+.guest-access-actions{display:flex;align-items:center;justify-content:center;gap:13px;margin-top:24px;font-size:15px;font-weight:800}
+.guest-access-actions a{color:#79dcff;text-decoration:none;border-bottom:1px solid #79dcff;padding:5px 2px;transition:.2s}
+.guest-access-actions a:hover{color:#fff;border-color:#fff;text-shadow:0 0 14px #79dcff;transform:translateY(-2px)}
+.guest-access-actions span{color:#71849d}
+.guest-access-foot{margin-top:19px;font-size:11px;color:#8194ad}
+body.theme-christmas .guest-access-card{background:linear-gradient(145deg,#123c2dF5,#28151fF7);border-color:#c5a75d;box-shadow:0 25px 80px #000b,0 0 45px #e7c66b25}
+body.theme-christmas .guest-access-icon{background:linear-gradient(145deg,#1b5a3e,#4a1c29);border-color:#d2b35f}
+body.theme-christmas .guest-access-kicker,body.theme-christmas .guest-access-actions a{color:#f0d17a}
+body.theme-christmas .guest-access-actions a{border-color:#f0d17a}
+@keyframes guestCardIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:650px){.guest-access-overlay{padding:16px 8px}.guest-access-card{padding:23px 18px}}
