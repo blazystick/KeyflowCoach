@@ -171,10 +171,6 @@ function showBanScreen(ban){
  let duration="";
  if(permanent){
   duration="Permanent";
- }else if(false){
-  if(totalDays>0)duration=totalDays+" gün "+(totalHours%24)+" saat";
-  else if(totalHours>0)duration=totalHours+" saat "+(totalMinutes%60)+" dakika";
-  else duration=totalMinutes+" dakika";
  }else{
   if(totalDays>0)duration=totalDays+" days "+(totalHours%24)+" hours";
   else if(totalHours>0)duration=totalHours+" hours "+(totalMinutes%60)+" minutes";
@@ -182,11 +178,11 @@ function showBanScreen(ban){
  }
  $("banScreenTitle").textContent="YOUR ACCOUNT IS BANNED";
  $("banScreenReasonLabel").textContent="BAN REASON";
- $("banScreenReason").textContent=ban.reason||(lang==="tr"?"Sebep belirtilmedi.":"No reason provided.");
+ $("banScreenReason").textContent=ban.reason||"No reason provided.";
  $("banScreenDurationLabel").textContent="BAN DURATION";
  $("banScreenDuration").textContent=duration;
  $("banScreenNote").textContent="You cannot access this account until the ban expires. If you are signed in, use the button below to log out.";
- screen.hidden=false;const logoutButton=$("banScreenLogout");if(logoutButton)logoutButton.hidden=!currentUser;
+ screen.hidden=false;const logoutButton=$("banScreenLogout");if(logoutButton)logoutButton.hidden=false;
  screen.setAttribute("aria-hidden","false");
 }
 async function submitAuth(){
@@ -231,6 +227,7 @@ async function logoutUser(){
  }
  await supabaseClient.auth.signOut();
  currentUser=null;currentProfile=null;activeUsername="";
+ const banScreen=$("accountBanScreen");if(banScreen){banScreen.hidden=true;banScreen.setAttribute("aria-hidden","true");}
  await refreshAccountIndicator();
  $("authPassword").value="";$("authGate").style.display="grid";toast("Oturum kapatıldı.");
 }
@@ -297,7 +294,7 @@ async function runAdminUserAction(action,userId,extra={}){
  const user=adminUsersCache.find(x=>x.id===userId);if(!user)return;
  if(action==="delete"&&!confirm(lang==="tr"?"'"+user.username+"' hesabını kalıcı olarak silmek istiyor musun?":"Permanently delete '"+user.username+"'?"))return;
  if(["delete","ban"].includes(action)&&typeof currentUser!=="undefined"&&currentUser?.id===userId){toast(lang==="tr"?"Kendi hesabına bu işlemi uygulayamazsın.":"You cannot apply this action to your own account.");return}
- try{await adminUsersRequest(action,{userId,...extra});toast(action==="delete"?(lang==="tr"?"Hesap silindi.":"Account deleted."):action==="ban"?(lang==="tr"?"Ban uygulandı.":"User banned."):(lang==="tr"?"Ban kaldırıldı.":"Ban removed."));await renderAdminUsers(true)}catch(err){toast(err.message)}
+ try{await adminUsersRequest(action,{userId,...extra});const message=action==="delete"?(lang==="tr"?"Hesap silindi.":"Account deleted."):action==="ban"?(lang==="tr"?"Ban uygulandı.":"User banned."):action==="extend-ban"?(lang==="tr"?"Ban süresi uzatıldı.":"Ban extended."):action==="reduce-ban"?(lang==="tr"?"Ban süresi azaltıldı.":"Ban reduced."):(lang==="tr"?"Ban kaldırıldı.":"Ban removed.");toast(message);await renderAdminUsers(true);return true}catch(err){toast(err.message);return false}
 }
 function isAdminUserBanned(user){return user?.ban_permanent===true||!!(user?.ban_expires_at&&new Date(user.ban_expires_at).getTime()>Date.now())||!!(user?.banned_until&&new Date(user.banned_until).getTime()>Date.now())}
 function openBanModal(userId){const user=adminUsersCache.find(x=>x.id===userId);if(!user)return;pendingBanUserId=userId;renderBanModal(user);const modal=$("adminBanModal");modal.classList.add("open");modal.setAttribute("aria-hidden","false")}
