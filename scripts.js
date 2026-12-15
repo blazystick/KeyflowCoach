@@ -155,17 +155,34 @@ async function checkAccountBan(username){
  return result;
 }
 function showBanScreen(ban){
- const screen=$("accountBanScreen");if(!screen)return;
- const permanent=!!ban.permanent,until=ban.expiresAt?new Date(ban.expiresAt):null,remaining=until?Math.max(0,until.getTime()-Date.now()):0;
- const days=Math.floor(remaining/86400000),hours=Math.floor((remaining%86400000)/3600000),minutes=Math.max(1,Math.ceil((remaining%3600000)/60000));
- const duration=permanent?(lang==="tr"?"Süresiz":"Permanent"):lang==="tr"?(days?days+" gün "+hours+" saat":hours?hours+" saat "+minutes+" dakika":minutes+" dakika"):(days?days+" days "+hours+" hours":hours?hours+" hours "+minutes+" minutes");
+ const screen=$("accountBanScreen");
+ if(!screen)return;
+ const permanent=ban.permanent===true;
+ const until=ban.expiresAt?new Date(ban.expiresAt):null;
+ const remaining=until?Math.max(0,until.getTime()-Date.now()):0;
+ const totalMinutes=Math.max(1,Math.ceil(remaining/60000));
+ const totalHours=Math.floor(totalMinutes/60);
+ const totalDays=Math.floor(totalHours/24);
+ let duration="";
+ if(permanent){
+  duration=lang==="tr"?"Süresiz":"Permanent";
+ }else if(lang==="tr"){
+  if(totalDays>0)duration=totalDays+" gün "+(totalHours%24)+" saat";
+  else if(totalHours>0)duration=totalHours+" saat "+(totalMinutes%60)+" dakika";
+  else duration=totalMinutes+" dakika";
+ }else{
+  if(totalDays>0)duration=totalDays+" days "+(totalHours%24)+" hours";
+  else if(totalHours>0)duration=totalHours+" hours "+(totalMinutes%60)+" minutes";
+  else duration=totalMinutes+" minutes";
+ }
  $("banScreenTitle").textContent=lang==="tr"?"Hesabın banlandı":"Your account is banned";
  $("banScreenReasonLabel").textContent=lang==="tr"?"Ban sebebi":"Ban reason";
  $("banScreenReason").textContent=ban.reason||(lang==="tr"?"Sebep belirtilmedi.":"No reason provided.");
  $("banScreenDurationLabel").textContent=lang==="tr"?"Ban süresi":"Ban duration";
  $("banScreenDuration").textContent=duration;
  $("banScreenNote").textContent=lang==="tr"?"Ban süresi dolmadan bu ekranı kapatamaz veya hesabına giriş yapamazsın.":"You cannot dismiss this screen or access your account until the ban expires.";
- screen.hidden=false;screen.setAttribute("aria-hidden","false");
+ screen.hidden=false;
+ screen.setAttribute("aria-hidden","false");
 }
 async function submitAuth(){
  const usernameInput=$("authUsername"),passwordInput=$("authPassword"),msg=$("authMessage");
