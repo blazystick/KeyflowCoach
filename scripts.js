@@ -56,7 +56,7 @@ function toast(s){$("toast").textContent=typeof translated==="function"?translat
 const SUPABASE_URL="https://nrjosyplpfpxvruyrszo.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_lUzjwpDZF5TYE8zUAybvaw_xXFIiiez";
 if(!window.supabase?.createClient)throw new Error("Supabase kütüphanesi yüklenemedi.");
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
 let authMode="login",activeUsername="",currentUser=null,currentProfile=null;
 function usernameToAuthEmail(username){
  return username.trim().toLowerCase()+"@keyflowcoach.invalid";
@@ -2024,7 +2024,7 @@ openGuestAuth("login");
 (async()=>{
  try{
   const {data:sessionData,error}=await supabaseClient.auth.getSession();if(error)throw error;
-  if(sessionData.session){currentUser=sessionData.session.user;const securityStatus=await securityQuestionsRequest("security-status");if(!securityStatus.configured)showSecuritySetup(currentUser.user_metadata?.username||currentUser.email?.split("@")[0]);else{await loadUserData(currentUser.user_metadata?.username||currentUser.email?.split("@")[0]);await refreshAccountIndicator();}}
+  if(sessionData.session){currentUser=sessionData.session.user;let securityStatus=null;try{securityStatus=await securityQuestionsRequest("security-status")}catch(securityError){console.warn("Security status check skipped; continuing with the saved session.",securityError)}if(securityStatus&&!securityStatus.configured)showSecuritySetup(currentUser.user_metadata?.username||currentUser.email?.split("@")[0]);else{await loadUserData(currentUser.user_metadata?.username||currentUser.email?.split("@")[0]);await refreshAccountIndicator();}}
   else {currentUser=null;currentProfile=null;syncGuestPageLocks();openGuestAuth("login");await refreshAccountIndicator();}
  }catch(err){currentUser=null;currentProfile=null;syncGuestPageLocks();openGuestAuth("login");$("authMessage").textContent=err.message||"Supabase bağlantısı kurulamadı."}
 })();
@@ -2059,6 +2059,10 @@ openGuestAuth("login");
   const button=event.target.closest("button[data-page]");
   if(button)requestAnimationFrame(()=>moveGlow(button));
  });
- const active=dock.querySelector("button.active");
- if(active)moveGlow(active);
+ const syncActiveGlow=()=>{const active=dock.querySelector("button.active");if(active)moveGlow(active)};
+ const observer=new MutationObserver(records=>{if(records.some(record=>record.attributeName==="class"))requestAnimationFrame(syncActiveGlow)});
+ dock.querySelectorAll("button[data-page]").forEach(button=>observer.observe(button,{attributes:true,attributeFilter:["class"]}));
+ window.addEventListener("resize",()=>requestAnimationFrame(syncActiveGlow));
+ dock.addEventListener("pointerleave",()=>requestAnimationFrame(syncActiveGlow));
+ requestAnimationFrame(syncActiveGlow);
 })();
