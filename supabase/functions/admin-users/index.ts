@@ -22,31 +22,12 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const action = body.action || "list";
-    if (action === "password-reset-with-security") {
-      const username = String(body.username || "").trim().toLowerCase();
-      const questionKey = String(body.questionKey || "");
-      const answer = String(body.answer || "").normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
-      const newPassword = String(body.newPassword || "");
-      if (!/^[a-z0-9_]{3,20}$/.test(username) || !["teacher", "film", "country"].includes(questionKey) || answer.length < 2 || answer.length > 120 || newPassword.length < 10 || newPassword.length > 100) return json({ error: "Invalid reset details." }, 400);
-      const { data: profile, error: profileError } = await adminClient.from("profiles").select("id").ilike("username", username).maybeSingle();
-      if (profileError) throw profileError;
-      if (!profile) return json({ error: "Could not verify the account and security answer." }, 400);
-      const { data: security, error: securityError } = await adminClient.from("account_security_questions").select("question_key,teacher_salt,teacher_hash,film_salt,film_hash,country_salt,country_hash").eq("user_id", profile.id).maybeSingle();
-      if (securityError) throw securityError;
-      if (!security || (security.question_key && security.question_key !== questionKey)) return json({ error: "Could not verify the account and security answer." }, 400);
-      const saltText = security[questionKey + "_salt"], hashText = security[questionKey + "_hash"];
-      if (!saltText || !hashText) return json({ error: "Could not verify the account and security answer." }, 400);
-      const fromBase64 = (value: string) => Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
-      const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(answer), "PBKDF2", false, ["deriveBits"]);
-      const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: fromBase64(saltText), iterations: 150000, hash: "SHA-256" }, key, 256));
-      const expected = fromBase64(hashText);
-      let mismatch = bits.length ^ expected.length;
-      for (let i = 0; i < Math.min(bits.length, expected.length); i++) mismatch |= bits[i] ^ expected[i];
-      if (mismatch !== 0) return json({ error: "Could not verify the account and security answer." }, 400);
-      const { error: updateError } = await adminClient.auth.admin.updateUserById(profile.id, { password: newPassword });
-      if (updateError) throw updateError;
-      return json({ success: true });
-    }
+    const resetSecret=serviceKey;
+    const b64url=(v:Uint8Array)=>btoa(String.fromCharCode(...v)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
+    const signPayload=async(v:string)=>{const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(resetSecret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);return b64url(new Uint8Array(await crypto.subtle.sign("HMAC",k,new TextEncoder().encode(v))));};
+    if(action==="password-reset-question"){const u=String(body.username||"").trim().toLowerCase();if(!/^[a-z0-9_]{3,20}$/.test(u))return json({error:"Could not verify this account."},400);const {data:p,error:pe}=await adminClient.from("profiles").select("id").ilike("username",u).maybeSingle();if(pe)throw pe;if(!p)return json({error:"Could not verify this account."},400);const {data:q,error:qe}=await adminClient.from("account_security_questions").select("question_key").eq("user_id",p.id).maybeSingle();if(qe)throw qe;if(!q?.question_key)return json({error:"Could not verify this account."},400);return json({questionKey:q.question_key});}
+    if(action==="password-reset-verify"){const u=String(body.username||"").trim().toLowerCase(),ans=String(body.answer||"").normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase();if(!/^[a-z0-9_]{3,20}$/.test(u)||ans.length<2||ans.length>120)return json({error:"Could not verify the security answer."},400);const {data:p,error:pe}=await adminClient.from("profiles").select("id").ilike("username",u).maybeSingle();if(pe)throw pe;if(!p)return json({error:"Could not verify the security answer."},400);const {data:q,error:qe}=await adminClient.from("account_security_questions").select("question_key,teacher_salt,teacher_hash,film_salt,film_hash,country_salt,country_hash").eq("user_id",p.id).maybeSingle();if(qe)throw qe;const k=q?.question_key;if(!k||!["teacher","film","country"].includes(k))return json({error:"Could not verify the security answer."},400);const fromB64=(v:string)=>Uint8Array.from(atob(v),c=>c.charCodeAt(0)),salt=q[k+"_salt"],hash=q[k+"_hash"];if(!salt||!hash)return json({error:"Could not verify the security answer."},400);const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(ans),"PBKDF2",false,["deriveBits"]),bits=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:fromB64(salt),iterations:150000,hash:"SHA-256"},key,256)),expected=fromB64(hash);let diff=bits.length^expected.length;for(let i=0;i<Math.min(bits.length,expected.length);i++)diff|=bits[i]^expected[i];if(diff!==0)return json({error:"Could not verify the security answer."},400);const payload=b64url(new TextEncoder().encode(JSON.stringify({uid:p.id,exp:Date.now()+300000,nonce:b64url(crypto.getRandomValues(new Uint8Array(16)))})));return json({resetToken:payload+"."+await signPayload(payload)});}
+    if(action==="password-reset-complete"){const token=String(body.resetToken||""),pass=String(body.newPassword||"");if(pass.length<10||pass.length>100)return json({error:"Password must be 10–100 characters."},400);const parts=token.split(".");if(parts.length!==2||parts[0].length>2000)return json({error:"Reset session expired. Start again."},400);if(await signPayload(parts[0])!==parts[1])return json({error:"Invalid reset session. Start again."},400);let data:any;try{const raw=parts[0].replace(/-/g,"+").replace(/_/g,"/");data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(raw+"=".repeat((4-raw.length%4)%4)),c=>c.charCodeAt(0))))}catch{return json({error:"Invalid reset session. Start again."},400)}if(!data?.uid||!Number.isFinite(data.exp)||data.exp<Date.now())return json({error:"Reset session expired. Start again."},400);const {error:ue}=await adminClient.auth.admin.updateUserById(data.uid,{password:pass});if(ue)throw ue;return json({success:true});}
     if (action === "check-ban") {
       const username = String(body.username || "").trim().toLowerCase();
       if (!/^[a-z0-9_]{3,20}$/.test(username)) return json({ banned: false });
