@@ -70,6 +70,46 @@ function toggleAuthMode(){
  $("authPassword").value="";$("authMessage").textContent="";
  $("forgotPasswordOpen").hidden=authMode!=="login";
 }
+
+const APP_RELEASE_VERSION="1.0.0";
+const RELEASE_FEATURE_CANDIDATES=[
+ {slug:"wasd-training",title:"WASD Training",description:"A dedicated keyboard movement trainer with live key feedback, session tracking and performance history.",category:"feature",checks:()=>!!$("training")},
+ {slug:"reflex-test",title:"Reflex Test",description:"A reaction-time challenge with timing results and personal performance tracking.",category:"feature",checks:()=>!!$("reflex")},
+ {slug:"3d-aim-trainer",title:"3D Aim Trainer",description:"A 3D aim practice range with moving targets, configurable sensitivity and hit statistics.",category:"feature",checks:()=>!!$("gameCanvas")&&!!$("aim")},
+ {slug:"lineup-library",title:"Lineup Library",description:"A searchable Valorant lineup library with map and agent-based browsing.",category:"feature",checks:()=>!!$("lineups")},
+ {slug:"match-analyzer",title:"Match Analyzer",description:"A match review workspace for analyzing gameplay recordings and extracting coaching insights.",category:"feature",checks:()=>!!$("matchAnalyzer")},
+ {slug:"smart-coach",title:"Smart Coach",description:"A coaching area that turns training performance into practical improvement suggestions.",category:"feature",checks:()=>!!$("coach")},
+ {slug:"xp-level-system",title:"XP & Level System",description:"An account progression system with earned XP, levels and administrator controls.",category:"system",checks:()=>!!$("level")&&!!$("xp")&&!!$("adminLevelUsername")},
+ {slug:"christmas-theme",title:"Christmas Theme",description:"A seasonal Christmas theme with falling snow, festive navigation details and interactive snow effects.",category:"theme",checks:()=>!!$("christmasEgg")&&!!document.querySelector('[data-default-theme="christmas"]')},
+ {slug:"theme-customization",title:"Theme Customization",description:"Multiple visual themes with a saved default theme preference for the next visit.",category:"theme",checks:()=>!!$("defaultThemePickerModal")&&!!document.querySelector('[data-default-theme]')}
+];
+function detectedReleaseCandidates(){return RELEASE_FEATURE_CANDIDATES.filter(item=>{try{return !!item.checks()}catch{return false}})}
+async function scanReleaseFeatures(){
+ const status=$("releaseScanStatus");if(status)status.textContent=lang==="tr"?"Taranıyor...":"Scanning...";
+ try{const result=await adminUsersRequest("releases-admin-list"),existing=new Set((result.releases||[]).map(x=>x.slug)),found=detectedReleaseCandidates();let added=0;
+  for(const item of found){if(existing.has(item.slug))continue;await adminUsersRequest("release-upsert",{slug:item.slug,version:APP_RELEASE_VERSION,title:item.title,description:item.description,category:item.category,detected:true,sort_order:found.indexOf(item)*10});added++}
+  if(status)status.textContent=lang==="tr"?(found.length+" özellik bulundu · "+added+" yeni eklendi"):(found.length+" features found · "+added+" new");await renderAdminReleases();
+ }catch(err){if(status)status.textContent=err.message}
+}
+async function renderAdminReleases(){
+ const root=$("adminReleaseList");if(!root)return;root.textContent=lang==="tr"?"Yükleniyor...":"Loading...";
+ try{const result=await adminUsersRequest("releases-admin-list"),items=result.releases||[];
+  if(!items.length){root.textContent=lang==="tr"?"Henüz yenilik yok. Tarama yap.":"No releases yet. Run a scan.";return}
+  root.innerHTML=items.map(item=>'<article class="admin-release-item"><div><div class="admin-release-item-meta"><span>'+escapeAdminText(item.version||APP_RELEASE_VERSION)+'</span><small>'+(item.detected?(lang==="tr"?"Otomatik algılandı":"Auto-detected"):(lang==="tr"?"Manuel":"Manual"))+'</small></div><strong>'+escapeAdminText(item.title)+'</strong><p>'+escapeAdminText(item.description)+'</p></div><button type="button" class="danger" data-release-delete="'+escapeAdminText(item.id)+'">×</button></article>').join("");
+ }catch(err){root.textContent=(lang==="tr"?"Yenilikler yüklenemedi: ":"Could not load releases: ")+err.message}
+}
+async function saveReleaseFeature(){
+ const title=$("releaseTitleInput").value.trim(),description=$("releaseDescriptionInput").value.trim();if(!title||!description){toast(lang==="tr"?"Başlık ve açıklama gerekli.":"Title and description are required.");return}
+ const slug=title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,80);
+ try{await adminUsersRequest("release-upsert",{slug,version:$("releaseVersionInput").value.trim()||APP_RELEASE_VERSION,title,description,category:$("releaseCategoryInput").value,detected:false,sort_order:1000});$("releaseTitleInput").value="";$("releaseDescriptionInput").value="";await renderAdminReleases();toast(lang==="tr"?"Yenilik kaydedildi.":"Release note saved.");}catch(err){toast(err.message)}
+}
+async function deleteReleaseFeature(id){if(!confirm(lang==="tr"?"Bu yeniliği kaldırmak istiyor musun?":"Remove this release note?"))return;try{await adminUsersRequest("release-delete",{releaseId:id});await renderAdminReleases()}catch(err){toast(err.message)}}
+async function openReleaseNotes(){
+ const modal=$("releaseNotesModal");if(!modal)return;$("releaseNotesVersion").textContent="v"+APP_RELEASE_VERSION;$("releaseNotesList").textContent=lang==="tr"?"Yükleniyor...":"Loading...";modal.hidden=false;modal.setAttribute("aria-hidden","false");modal.classList.add("open");
+ try{const result=await adminUsersRequest("releases-list"),items=result.releases||[];$("releaseNotesList").innerHTML=items.map(item=>'<article class="release-note-item"><div class="release-note-item-head"><strong>'+escapeAdminText(item.title)+'</strong><span>v'+escapeAdminText(item.version||APP_RELEASE_VERSION)+'</span></div><p>'+escapeAdminText(item.description)+'</p></article>').join("")||'<p class="small">'+(lang==="tr"?"Bu sürüm için henüz yenilik eklenmedi.":"No release notes yet.")+'</p>'}catch(err){$("releaseNotesList").textContent=err.message}
+}
+function closeReleaseNotes(){const modal=$("releaseNotesModal");if(modal){modal.classList.remove("open");modal.hidden=true;modal.setAttribute("aria-hidden","true")}}
+
 let announcementsLoaded=false;
 function renderAnnouncement(announcement){
  const host=$("siteAnnouncement");if(!host)return;if(!announcement){host.hidden=true;host.innerHTML="";return}
@@ -82,8 +122,9 @@ function renderAnnouncement(announcement){
  const kind=["info","success","warning","update"].includes(announcement.type)?announcement.type:"info";
  const visual=kinds[kind],title=escapeAdminText(announcement.title),message=escapeAdminText(announcement.message);
  host.className="site-announcement announcement-"+kind;
- host.innerHTML='<div class="announcement-mark">'+visual.icon+'</div><div class="announcement-copy"><span class="announcement-type-label">'+visual.label+'</span><strong>'+title+'</strong><p>'+message+'</p></div>';
+ host.innerHTML=(kind==="update"?'<button type="button" class="announcement-mark announcement-release-trigger" id="openReleaseNotes" aria-label="View release notes">'+visual.icon+'</button>':'<div class="announcement-mark">'+visual.icon+'</div>')+'<div class="announcement-copy"><span class="announcement-type-label">'+visual.label+'</span><strong>'+title+'</strong><p>'+message+'</p></div>';
  host.hidden=false;
+ const trigger=$("openReleaseNotes");if(trigger)trigger.addEventListener("click",openReleaseNotes);
 }
 async function loadSiteAnnouncements(){try{const result=await adminUsersRequest("announcements-list");announcementsLoaded=true;renderAnnouncement(result.announcements?.[0]||null)}catch(err){console.warn("Announcements unavailable:",err.message)}}
 async function renderAdminAnnouncements(){
@@ -472,7 +513,7 @@ async function unlockAdmin(){
  if(!currentUser){$("adminLoginMessage").textContent="Önce hesabına giriş yap.";return}
  const {data:profile,error}=await supabaseClient.from("profiles").select("role").eq("id",currentUser.id).single();
  if(error||profile?.role!=="admin"){$("adminLoginMessage").textContent="Bu hesapta yönetici yetkisi bulunmuyor.";return}
- adminUnlocked=true;$("adminLock").style.display="none";$("adminContent").style.display="block";renderAdminUsers();renderAdminAnnouncements();
+ adminUnlocked=true;$("adminLock").style.display="none";$("adminContent").style.display="block";renderAdminUsers();renderAdminAnnouncements();renderAdminReleases();scanReleaseFeatures();
 }
 async function lockAdmin(){adminUnlocked=false;$("adminLock").style.display="block";$("adminContent").style.display="none";}
 function banLocalUser(id,duration){const accounts=readAccounts(),a=accounts[id];if(!a)return;if(duration==="permanent"){a.banPermanent=true;a.banUntil=null}else{a.banPermanent=false;a.banUntil=Date.now()+Number(duration)*1000}writeAccounts(accounts);renderAdminUsers();toast("Ban işlemi uygulandı.")}
@@ -564,6 +605,8 @@ async function renderAdminUsers(force=false){
  if(!adminUsersEventsBound){
   adminUsersEventsBound=true;
   $("adminAnnouncementCreate")?.addEventListener("click",createAdminAnnouncement);
+  $("scanReleaseFeatures")?.addEventListener("click",scanReleaseFeatures);$("saveReleaseFeature")?.addEventListener("click",saveReleaseFeature);$("closeReleaseNotes")?.addEventListener("click",closeReleaseNotes);$("releaseNotesModal")?.addEventListener("click",e=>{if(e.target===$("releaseNotesModal"))closeReleaseNotes()});
+  $("adminContent").addEventListener("click",async e=>{const r=e.target.closest("[data-release-delete]");if(r){await deleteReleaseFeature(r.dataset.releaseDelete);return}});
   $("adminContent").addEventListener("click",async e=>{
    const announcementDelete=e.target.closest("[data-announcement-delete]");if(announcementDelete){await deleteAdminAnnouncement(announcementDelete.dataset.announcementDelete);return}
    const button=e.target.closest("[data-admin-action],[data-admin-global-action],[data-ban-action]");if(!button)return;
