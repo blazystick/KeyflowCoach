@@ -161,8 +161,11 @@ async function refreshAccountIndicator(){
 
 
 function refreshAccountModalLanguage(){
- const n=lang==="tr"?0:1,t={title:["Hesap bilgileri","Account information"],edit:["Düzenle","Edit"],save:["Kaydet","Save"],cancel:["Vazgeç","Cancel"],change:["Değiştir","Change"],old:["Eski şifre","Current password"],next:["Yeni şifre","New password"],repeat:["Yeni şifre tekrarı","Repeat new password"],cont:["Devam","Continue"],step1:["Mevcut şifreni doğrula","Verify your current password"],desc1:["Devam etmek için mevcut şifreni gir.","Enter your current password to continue."]};
- $("accountSettingsTitle").textContent=t.title[n];$("accountNameEdit").textContent=t.edit[n];$("accountPasswordEdit").textContent=t.edit[n];$("accountNameSave").textContent=t.save[n];$("accountNameCancel").textContent=t.cancel[n];$("accountPhotoInput").previousElementSibling.querySelector(".account-photo-hover").textContent=t.change[n];$("passwordOldLabel").textContent=t.old[n];$("passwordNewLabel").textContent=t.next[n];$("passwordRepeatLabel").textContent=t.repeat[n];$("passwordChangeCancel").textContent=t.cancel[n];$("passwordChangeNext").textContent=t.cont[n];$("passwordChangeTitle").textContent=t.step1[n];$("passwordChangeDescription").textContent=t.desc1[n];
+ const n=lang==="tr"?0:1,words={edit:["Düzenle","Edit"],save:["Kaydet","Save"],cancel:["Vazgeç","Cancel"],change:["Değiştir","Change"],info:["Kullanıcı bilgileri","User information"]};
+ $("accountNameEdit").textContent=words.edit[n];$("accountPasswordEdit").textContent=words.edit[n];
+ $("accountNameSave").textContent=words.save[n];$("accountNameCancel").textContent=words.cancel[n];
+ $("accountInfoEnter").querySelector(".account-info-entry-label").textContent=words.info[n];
+ const hover=$("accountPhotoInput")?.previousElementSibling?.querySelector(".account-photo-hover");if(hover)hover.textContent=words.change[n];
 }
 function updateAccountAvatar(name){const photo=data.settings?.avatarDataUrl;for(const id of ["accountModalAvatar"]){const el=$(id);if(!el)continue;el.innerHTML="";if(photo){const img=document.createElement("img");img.src=photo;img.alt="Profile photo";el.appendChild(img);}else el.textContent=(name||"?").charAt(0).toUpperCase();}}
 function openAccountSettings(){
@@ -181,13 +184,13 @@ function openAccountSettings(){
  $("accountDetailsView").hidden=true;
  $("accountInfoEnter").setAttribute("aria-expanded","false");
  dropdown.hidden=!dropdown.hidden;
- dropdown.classList.toggle("open",!dropdown.hidden);
+ dropdown.classList.toggle("open",!dropdown.hidden);$("accountIndicator").setAttribute("aria-expanded",String(!dropdown.hidden));
 }
 function closeAccountSettings(){
  const dropdown=$("accountDropdown");
  if(!dropdown)return;
  dropdown.classList.remove("open");
- setTimeout(()=>{dropdown.hidden=true;$("accountDetailsView").hidden=true;$("accountInfoEnter").setAttribute("aria-expanded","false");},180);
+ setTimeout(()=>{dropdown.hidden=true;$("accountDetailsView").hidden=true;$("accountInfoEnter").setAttribute("aria-expanded","false");$("accountIndicator").setAttribute("aria-expanded","false");},180);
 }
 $("accountIndicator")?.addEventListener("click",event=>{event.stopPropagation();openAccountSettings();});
 $("accountInfoEnter")?.addEventListener("click",()=>{
@@ -644,6 +647,13 @@ function setChristmasSnow(enabled){let layer=document.getElementById("christmasS
 let christmasSantaFrame=0,christmasSanta=null,christmasMouse={x:innerWidth*.72,y:innerHeight*.55,last:0},christmasSantaPos={x:80,y:innerHeight-150},christmasHug=null,christmasTrailAt=0,christmasResumeUntil=0;
 
 const CHRISTMAS_DEER_CURSOR="https://cdn.custom-cursor.com/db/21305/32/kawaii-christmas-deer-pointer.png";
+let christmasDeerCursorUrl="";
+function prepareChristmasDeerCursor(){
+ if(christmasDeerCursorUrl)return;
+ const img=new Image();img.crossOrigin="anonymous";
+ img.onload=()=>{try{const canvas=document.createElement("canvas");canvas.width=40;canvas.height=40;canvas.getContext("2d").drawImage(img,0,0,40,40);christmasDeerCursorUrl='url("'+canvas.toDataURL("image/png")+'") 4 3, auto';}catch(error){christmasDeerCursorUrl='url("'+CHRISTMAS_DEER_CURSOR+'") 3 2, auto';}document.documentElement.style.setProperty("--xmas-deer-cursor",christmasDeerCursorUrl);};
+ img.src=CHRISTMAS_DEER_CURSOR;
+}
 const CHRISTMAS_CAUGHT_CURSOR="https://raw.githubusercontent.com/blazystick/KeyflowCoach/main/Gemini_Generated_Image_9jddy19jddy19jdd.jpeg";
 let christmasCaughtCursorUrl="";
 function prepareChristmasCaughtCursor(){
@@ -653,7 +663,7 @@ function prepareChristmasCaughtCursor(){
  img.src=CHRISTMAS_CAUGHT_CURSOR;
 }
 function setChristmasCursor(enabled){
- if(enabled){document.documentElement.style.setProperty("--xmas-deer-cursor",'url("'+CHRISTMAS_DEER_CURSOR+'") 3 2, auto');prepareChristmasCaughtCursor();}
+ if(enabled){prepareChristmasDeerCursor();prepareChristmasCaughtCursor();}
  else{document.documentElement.style.removeProperty("--xmas-deer-cursor");document.documentElement.style.removeProperty("--xmas-caught-cursor");}
 }
 
