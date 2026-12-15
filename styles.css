@@ -2295,3 +2295,32 @@ header .pills .account-dropdown.open .account-info-entry{
 body.auth-required{overflow:hidden!important}
 body.auth-required> :not(#authGate):not(script):not(style){pointer-events:none!important;user-select:none!important}
 body.auth-required #authGate,body.auth-required #authGate *{pointer-events:auto!important;user-select:auto!important}
+
+/* Version 1.0.0 release notes and the extra left-side admin panel */
+.admin-workspace{grid-template-columns:minmax(250px,.8fr) minmax(250px,.8fr) minmax(360px,1.35fr) minmax(245px,.78fr)!important}
+.admin-release-panel{grid-column:1;grid-row:1;min-width:0}
+.admin-announcement-panel{grid-column:2;grid-row:1}
+.admin-users-panel{grid-column:3;grid-row:1}
+.admin-side-tools{grid-column:4;grid-row:1}
+.admin-release-manager textarea,.admin-release-manager select,.admin-release-manager input{width:100%;box-sizing:border-box}
+.admin-release-manager textarea{resize:vertical;min-height:76px;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:10px}
+.admin-release-manager label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin:12px 0 6px}
+.admin-release-manager>button{width:100%;margin-top:12px}
+.admin-release-scan-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0;padding:9px;border:1px solid var(--border);border-radius:10px;font-size:10px;color:var(--muted)}
+.admin-release-scan-row button{font-size:10px;padding:6px 8px;flex:0 0 auto}
+.admin-release-item{display:grid;grid-template-columns:minmax(0,1fr) 30px;gap:8px;padding:12px 0;border-top:1px solid var(--border)}
+.admin-release-item strong{font-size:12px}.admin-release-item p{font-size:11px;color:var(--muted);line-height:1.5;margin:5px 0 0;overflow-wrap:anywhere}
+.admin-release-item-meta{display:flex;align-items:center;gap:8px;margin-bottom:5px}.admin-release-item-meta span,.release-notes-version{font-size:10px;font-weight:900;color:var(--accent);padding:3px 7px;border:1px solid var(--border);border-radius:20px}.admin-release-item-meta small{font-size:9px;color:var(--muted)}
+.admin-release-item>button{width:28px;height:28px;padding:0;margin:0}
+.release-notes-modal{position:fixed;inset:0;z-index:100200;display:grid;place-items:center;padding:20px;background:#030812d9;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);opacity:0;transition:opacity .22s ease}
+.release-notes-modal[hidden]{display:none}.release-notes-modal.open{opacity:1}
+.release-notes-card{position:relative;width:min(620px,100%);max-height:min(82vh,760px);overflow:auto;padding:30px;border:1px solid var(--border);border-radius:20px;background:var(--panel);box-shadow:0 28px 100px #000b}
+.release-notes-close{position:absolute;right:15px;top:12px;border:0;background:transparent;font-size:27px;color:var(--muted)}
+.release-notes-eyebrow{font-size:10px;letter-spacing:2px;color:var(--accent);font-weight:900}
+.release-notes-card h2{font-size:28px;margin:8px 0}
+.release-notes-list{margin-top:20px}.release-note-item{padding:14px 0;border-top:1px solid var(--border)}
+.release-note-item-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.release-note-item-head strong{font-size:14px}.release-note-item-head span{font-size:10px;color:var(--accent);font-weight:900}
+.release-note-item p{font-size:12px;line-height:1.65;color:var(--muted);margin:7px 0 0}
+.announcement-release-trigger{border:0;cursor:pointer;transition:transform .18s,box-shadow .18s}.announcement-release-trigger:hover{transform:scale(1.08);box-shadow:0 0 20px color-mix(in srgb,var(--accent) 28%,transparent)}
+@media(max-width:1450px){.admin-workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.admin-release-panel{grid-column:1;grid-row:1}.admin-announcement-panel{grid-column:2;grid-row:1}.admin-users-panel{grid-column:1;grid-row:2}.admin-side-tools{grid-column:2;grid-row:2}}
+@media(max-width:760px){.admin-workspace{grid-template-columns:minmax(0,1fr)!important}.admin-release-panel,.admin-announcement-panel,.admin-users-panel,.admin-side-tools{grid-column:1;grid-row:auto}.release-notes-card{padding:23px 18px}}
