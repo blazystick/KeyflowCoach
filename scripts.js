@@ -73,11 +73,17 @@ function toggleAuthMode(){
 let announcementsLoaded=false;
 function renderAnnouncement(announcement){
  const host=$("siteAnnouncement");if(!host)return;if(!announcement){host.hidden=true;host.innerHTML="";return}
- let dismissed=[];try{dismissed=JSON.parse(localStorage.getItem("keyflow_dismissed_announcements")||"[]")}catch(_){}
- if(dismissed.includes(announcement.id)){host.hidden=true;return}
- const title=escapeAdminText(announcement.title),message=escapeAdminText(announcement.message),kind=["info","success","warning","update"].includes(announcement.type)?announcement.type:"info";
- host.className="site-announcement announcement-"+kind;host.innerHTML='<div class="announcement-mark">✦</div><div class="announcement-copy"><strong>'+title+'</strong><p>'+message+'</p></div><button class="announcement-dismiss" aria-label="Dismiss">×</button>';host.hidden=false;
- host.querySelector(".announcement-dismiss").addEventListener("click",()=>{let list=[];try{list=JSON.parse(localStorage.getItem("keyflow_dismissed_announcements")||"[]")}catch(_){}list.push(announcement.id);localStorage.setItem("keyflow_dismissed_announcements",JSON.stringify(list.slice(-100)));host.hidden=true});
+ const kinds={
+  info:{icon:"ⓘ",label:lang==="tr"?"BİLGİLENDİRME":"INFORMATION"},
+  update:{icon:"↗",label:lang==="tr"?"GÜNCELLEME":"UPDATE"},
+  success:{icon:"✦",label:lang==="tr"?"ETKİNLİK / BAŞARI":"EVENT / SUCCESS"},
+  warning:{icon:"!",label:lang==="tr"?"ÖNEMLİ UYARI":"IMPORTANT"}
+ };
+ const kind=["info","success","warning","update"].includes(announcement.type)?announcement.type:"info";
+ const visual=kinds[kind],title=escapeAdminText(announcement.title),message=escapeAdminText(announcement.message);
+ host.className="site-announcement announcement-"+kind;
+ host.innerHTML='<div class="announcement-mark">'+visual.icon+'</div><div class="announcement-copy"><span class="announcement-type-label">'+visual.label+'</span><strong>'+title+'</strong><p>'+message+'</p></div>';
+ host.hidden=false;
 }
 async function loadSiteAnnouncements(){try{const result=await adminUsersRequest("announcements-list");announcementsLoaded=true;renderAnnouncement(result.announcements?.[0]||null)}catch(err){console.warn("Announcements unavailable:",err.message)}}
 async function renderAdminAnnouncements(){
@@ -88,14 +94,16 @@ async function renderAdminAnnouncements(){
    const title=escapeAdminText(a.title),message=escapeAdminText(a.message),id=escapeAdminText(a.id);
    const date=new Date(a.created_at).toLocaleString(lang==="tr"?"tr-TR":"en-US");
    const expiry=a.expires_at?(lang==="tr"?"Bitiş: ":"Ends: ")+new Date(a.expires_at).toLocaleString(lang==="tr"?"tr-TR":"en-US"):(lang==="tr"?"Süresiz":"No expiry");
-   return '<article class="admin-announcement-row"><div><strong>'+(lang==="tr"?"Başlık: ":"Title: ")+title+'</strong><p><b>'+(lang==="tr"?"İçerik: ":"Content: ")+'</b>'+message+'</p><small>'+date+' · '+expiry+'</small></div><button class="danger" data-announcement-delete="'+id+'">'+(lang==="tr"?"Sil":"Delete")+'</button></article>';
+   const types={info:lang==="tr"?"Bilgilendirme":"Information",update:lang==="tr"?"Güncelleme":"Update",success:lang==="tr"?"Başarı / Etkinlik":"Success / Event",warning:lang==="tr"?"Önemli uyarı":"Important"};
+   const type=["info","update","success","warning"].includes(a.type)?a.type:"info";
+   return '<article class="admin-announcement-row admin-announcement-'+type+'"><div class="admin-announcement-card-head"><span class="admin-announcement-type type-'+type+'">'+types[type]+'</span><small>'+date+'</small></div><strong class="admin-announcement-title">'+title+'</strong><p>'+message+'</p><div class="admin-announcement-card-foot"><small>'+expiry+'</small><button class="danger" data-announcement-delete="'+id+'">'+(lang==="tr"?"Yayından kaldır":"Unpublish")+'</button></div></article>';
   }).join("");
  }catch(err){root.textContent=(lang==="tr"?"Duyurular yüklenemedi: ":"Could not load announcements: ")+err.message}
 }
 async function createAdminAnnouncement(){
  const title=$("adminAnnouncementTitle").value.trim(),message=$("adminAnnouncementMessage").value.trim(),type=$("adminAnnouncementType").value,days=Number($("adminAnnouncementDuration").value);
  if(!title||!message){toast(lang==="tr"?"Başlık ve mesaj gerekli.":"Title and message are required.");return}
- try{await adminUsersRequest("announcement-create",{title,message,type,durationDays:days});$("adminAnnouncementTitle").value="";$("adminAnnouncementMessage").value="";toast(lang==="tr"?"Duyuru yayınlandı.":"Announcement published.");await renderAdminAnnouncements();await loadSiteAnnouncements()}catch(err){toast(err.message)}
+ try{await adminUsersRequest("announcement-create",{title,message,type,durationDays:days});$("adminAnnouncementTitle").value="";$("adminAnnouncementMessage").value="";toast(lang==="tr"?"Duyuru yayınlandı.":"Announcement published.");await renderAdminAnnouncements();await loadSiteAnnouncements()}catch(err){toast(err.message);await renderAdminAnnouncements()}
 }
 async function deleteAdminAnnouncement(id){
  if(!confirm(lang==="tr"?"Bu duyuruyu silmek istediğine emin misin?":"Delete this announcement?"))return;
