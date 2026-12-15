@@ -182,6 +182,9 @@ function openAccountSettings(){
  $("accountNameValue").hidden=false;$("accountNameInput").hidden=true;
  $("accountNameEdit").hidden=false;$("accountNameSave").hidden=true;$("accountNameCancel").hidden=true;
  $("accountDetailsView").hidden=true;
+ $("accountInfoModal").hidden=true;
+ $("accountInfoModal").classList.remove("visible");
+ $("accountInfoModal").setAttribute("aria-hidden","true");
  $("accountInfoEnter").setAttribute("aria-expanded","false");
  dropdown.hidden=!dropdown.hidden;
  dropdown.classList.toggle("open",!dropdown.hidden);$("accountIndicator").setAttribute("aria-expanded",String(!dropdown.hidden));
@@ -194,12 +197,27 @@ function closeAccountSettings(){
  setTimeout(()=>{dropdown.hidden=true;$("accountDetailsView").hidden=true;$("accountInfoEnter").setAttribute("aria-expanded","false");$("accountIndicator").setAttribute("aria-expanded","false");},180);
 }
 $("accountIndicator")?.addEventListener("click",event=>{event.stopPropagation();openAccountSettings();});
+const closeAccountInfoModal=()=>{
+ const modal=$("accountInfoModal");
+ if(!modal||modal.hidden)return;
+ modal.classList.remove("visible");
+ modal.setAttribute("aria-hidden","true");
+ $("accountInfoEnter").setAttribute("aria-expanded","false");
+ setTimeout(()=>{modal.hidden=true;$("accountDetailsView").hidden=true;},220);
+};
 $("accountInfoEnter")?.addEventListener("click",()=>{
- const details=$("accountDetailsView"),button=$("accountInfoEnter");
- details.hidden=!details.hidden;
- button.setAttribute("aria-expanded",String(!details.hidden));
- button.classList.toggle("selected",!details.hidden);
- if(!details.hidden)requestAnimationFrame(()=>details.scrollIntoView({behavior:"smooth",block:"nearest"}));
+ const modal=$("accountInfoModal");
+ $("accountDetailsView").hidden=false;
+ modal.hidden=false;
+ modal.setAttribute("aria-hidden","false");
+ $("accountInfoEnter").setAttribute("aria-expanded","true");
+ requestAnimationFrame(()=>modal.classList.add("visible"));
+});
+$("accountInfoModal")?.addEventListener("click",event=>{
+ if(event.target.id==="accountInfoModal")closeAccountInfoModal();
+});
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape")closeAccountInfoModal();
 });
 document.addEventListener("click",event=>{if(!$("accountDropdown")?.hidden&&!event.target.closest("#accountDropdown")&&!event.target.closest("#accountIndicator"))closeAccountSettings();});
 $("accountNameEdit")?.addEventListener("click",()=>{
