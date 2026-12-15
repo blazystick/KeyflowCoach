@@ -678,7 +678,7 @@ function showPage(id){
   const flight=orb.animate([
    {transform:"translate3d(0,0,0) scale(1,1)",borderRadius:"50%",filter:"brightness(1)",offset:0},
    {transform:"translate3d(0,-19px,0) scale(1.12,.76) rotate(-7deg)",borderRadius:"42% 58% 48% 52%",filter:"brightness(1.18)",offset:.22},
-   {transform:"translate3d(calc(var(--flight-x)*.48),-48px,0) scale(.86,1.12) rotate(9deg)",borderRadius:"56% 44% 52% 48%",filter:"brightness(1.12)",offset:.58},
+   {transform:"translate3d("+(to.left-from.left)*.48+"px,-48px,0) scale(.86,1.12) rotate(9deg)",borderRadius:"56% 44% 52% 48%",filter:"brightness(1.12)",offset:.58},
    {transform:"translate3d(var(--flight-x),0,0) scale(var(--flight-scale))",borderRadius:"50%",filter:"brightness(1)",offset:1}
   ],{duration,easing:"cubic-bezier(.22,.78,.22,1)",fill:"forwards"});
   const drain=current.animate([
