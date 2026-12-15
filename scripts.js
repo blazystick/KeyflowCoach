@@ -230,7 +230,7 @@ $("accountPhotoInput")?.addEventListener("change",event=>{
    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
    data.settings.avatarDataUrl=canvas.toDataURL("image/jpeg",.78);save();
    const url=data.settings.avatarDataUrl;$("accountModalAvatar").innerHTML="";const preview=document.createElement("img");preview.alt="Profile photo";preview.src=url;$("accountModalAvatar").appendChild(preview);
-   message.textContent=lang==="tr"?"Profil fotoğrafı başarıyla güncellendi.":"Profile photo updated successfully.";
+   refreshAccountIndicator();message.textContent=lang==="tr"?"Profil fotoğrafı başarıyla güncellendi.":"Profile photo updated successfully.";
   };img.src=reader.result;
  };reader.readAsDataURL(file);event.target.value="";
 });
