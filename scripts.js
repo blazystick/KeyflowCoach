@@ -185,6 +185,37 @@ function showBanScreen(ban){
  screen.hidden=false;const logoutButton=$("banScreenLogout");if(logoutButton)logoutButton.hidden=false;
  screen.setAttribute("aria-hidden","false");
 }
+let pendingSecurityUsername="";
+async function securityQuestionsRequest(action,answers){
+ const {data:sessionData}=await supabaseClient.auth.getSession();
+ const token=sessionData.session?.access_token;
+ if(!token)throw new Error(lang==="tr"?"Oturum bulunamadı. Tekrar giriş yap.":"Session not found. Please sign in again.");
+ const response=await fetch(SUPABASE_URL+"/functions/v1/admin-users",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action,answers})});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.error||(lang==="tr"?"Güvenlik işlemi başarısız oldu.":"Security setup failed."));
+ return result;
+}
+function showSecuritySetup(username){
+ pendingSecurityUsername=username||currentUser?.user_metadata?.username||"";
+ const modal=$("securitySetupModal");if(!modal)return;
+ $("authGate").style.display="none";
+ $("securitySetupTitle").textContent=lang==="tr"?"Güvenlik sorularını kaydet":"Set up your security questions";
+ $("securitySetupDescription").textContent=lang==="tr"?"Hesabını kullanmadan önce üç soruyu da cevaplamalısın. Cevaplarını daha sonra değiştiremezsin.":"Answer all three questions before entering your account. Your answers cannot be changed later.";
+ $("securityTeacherLabel").textContent=lang==="tr"?"İlkokul öğretmeninin adı":"Your primary school teacher's name";
+ $("securityFilmLabel").textContent=lang==="tr"?"En sevdiğin film":"Your favorite movie";
+ $("securityCountryLabel").textContent=lang==="tr"?"En çok gitmek istediğin ülke":"The country you want to visit most";
+ $("securitySetupSubmit").textContent=lang==="tr"?"Kaydet ve devam et":"Save and continue";
+ $("securitySetupLogout").textContent=lang==="tr"?"Çıkış yap":"Log out";
+ $("securitySetupMessage").textContent="";modal.hidden=false;modal.setAttribute("aria-hidden","false");
+}
+async function saveSecuritySetup(){
+ const answers={teacher:$("securityTeacherAnswer").value.trim(),film:$("securityFilmAnswer").value.trim(),country:$("securityCountryAnswer").value.trim()};
+ const message=$("securitySetupMessage"),button=$("securitySetupSubmit");
+ if(Object.values(answers).some(x=>x.length<2||x.length>120)){message.textContent=lang==="tr"?"Lütfen üç sorunun tamamını en az 2 karakterle cevapla.":"Please answer all three questions using at least 2 characters.";return}
+ button.disabled=true;message.textContent=lang==="tr"?"Güvenlik cevapları kaydediliyor...":"Saving your security answers...";
+ try{await securityQuestionsRequest("security-save",answers);$("securitySetupModal").hidden=true;$("securitySetupModal").setAttribute("aria-hidden","true");await loadUserData(pendingSecurityUsername);await refreshAccountIndicator();$("authPassword").value="";pendingSecurityUsername="";}
+ catch(error){message.textContent=error.message|| (lang==="tr"?"Kaydetme başarısız.":"Could not save your answers.");}finally{button.disabled=false}
+}
 async function submitAuth(){
  const usernameInput=$("authUsername"),passwordInput=$("authPassword"),msg=$("authMessage");
  if(!usernameInput||!passwordInput||!msg){
@@ -213,6 +244,8 @@ async function submitAuth(){
    if(error)throw new Error("Kullanıcı adı veya şifre hatalı.");
    currentUser=result.user;
   }
+  const securityStatus=await securityQuestionsRequest("security-status");
+  if(!securityStatus.configured){showSecuritySetup(currentUser.user_metadata?.username||username);msg.textContent="";return}
   await loadUserData(currentUser.user_metadata?.username||username);
   await refreshAccountIndicator();
   $("authPassword").value="";msg.textContent="";
@@ -226,7 +259,8 @@ async function logoutUser(){
   if(error)toast("Son veriler kaydedilemedi: "+error.message);
  }
  await supabaseClient.auth.signOut();
- currentUser=null;currentProfile=null;activeUsername="";
+ currentUser=null;currentProfile=null;activeUsername="";pendingSecurityUsername="";
+ const securityModal=$("securitySetupModal");if(securityModal){securityModal.hidden=true;securityModal.setAttribute("aria-hidden","true");}
  const banScreen=$("accountBanScreen");if(banScreen){banScreen.hidden=true;banScreen.setAttribute("aria-hidden","true");}
  await refreshAccountIndicator();
  $("authPassword").value="";$("authGate").style.display="grid";toast("Oturum kapatıldı.");
@@ -1308,7 +1342,7 @@ $("authGate").style.display="grid";
 (async()=>{
  try{
   const {data:sessionData,error}=await supabaseClient.auth.getSession();if(error)throw error;
-  if(sessionData.session){currentUser=sessionData.session.user;await loadUserData(currentUser.user_metadata?.username||currentUser.email?.split("@")[0]);await refreshAccountIndicator();}
+  if(sessionData.session){currentUser=sessionData.session.user;const securityStatus=await securityQuestionsRequest("security-status");if(!securityStatus.configured)showSecuritySetup(currentUser.user_metadata?.username||currentUser.email?.split("@")[0]);else{await loadUserData(currentUser.user_metadata?.username||currentUser.email?.split("@")[0]);await refreshAccountIndicator();}}
   else $("authGate").style.display="grid";
  }catch(err){$("authGate").style.display="grid";$("authMessage").textContent=err.message||"Supabase bağlantısı kurulamadı."}
 })();
