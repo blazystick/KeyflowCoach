@@ -610,7 +610,7 @@ function showPage(id){
    const tree=document.createElement("span");
    tree.className="xmas-tree-center";
    tree.setAttribute("aria-hidden","true");
-   tree.textContent="🎄";
+   tree.innerHTML='<svg viewBox="0 0 32 38" role="presentation" focusable="false"><path d="M16 1.5 11.8 8h2.1L8.4 16h4L6.2 24h7.1v5.2h5.4V24h7.1l-6.2-8h4l-5.5-8h2.1L16 1.5Z" fill="#16834c" stroke="#b9e7c9" stroke-width=".8" stroke-linejoin="round"/><path d="M13.3 29h5.4v6h-5.4z" fill="#8b552e" stroke="#e3b77b" stroke-width=".7"/><path d="m16 1.5 1.1 2.2 2.4.3-1.8 1.7.4 2.4L16 7l-2.1 1.1.4-2.4-1.8-1.7 2.4-.3L16 1.5Z" fill="#ffd76a"/><circle cx="12.2" cy="17.5" r="1.25" fill="#f3d36a"/><circle cx="19.7" cy="21.8" r="1.25" fill="#e96b70"/><circle cx="16" cy="12.5" r="1.15" fill="#d9efff"/></svg>';
    button.appendChild(tree);
   });
  };
