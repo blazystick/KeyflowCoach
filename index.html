@@ -11,7 +11,7 @@
 <meta property="og:title" content="Keyflow Coach">
 <meta property="og:description" content="Improve your WASD, reflex and FPS training.">
 <title>Keyflow Coach</title>
-<link rel="stylesheet" href="styles.css?v=20261215-admin-columns-v3">
+<link rel="stylesheet" href="styles.css?v=20261215-ban-manager-v1">
 </head>
 <body>
 <header>
@@ -284,7 +284,7 @@
 <section class="card admin-tool-card"><div class="admin-tool-icon">✦</div><h3>XP Yönetimi</h3><p class="small">Kullanıcıya doğrudan XP ata.</p><label for="adminXpUsername">Kullanıcı adı</label><input id="adminXpUsername" type="text" placeholder="Örn. bl4z" autocomplete="off"><label for="adminXpValue">XP miktarı</label><input id="adminXpValue" type="number" min="0" max="10000000" step="1" placeholder="Örn. 2500"><button class="primary" data-admin-global-action="xp">XP Uygula</button></section>
 <section class="card admin-tool-card"><div class="admin-tool-icon">⬆</div><h3>Level Yönetimi</h3><p class="small">Seçilen kullanıcıya level ata.</p><label for="adminLevelUsername">Kullanıcı adı</label><input id="adminLevelUsername" type="text" placeholder="Örn. bl4z" autocomplete="off"><label for="adminLevelValue">Level</label><input id="adminLevelValue" type="number" min="1" max="40001" step="1" placeholder="Örn. 100"><button class="primary" data-admin-global-action="level">Level Uygula</button><small>Her level 250 XP olarak hesaplanır.</small></section>
 </aside>
-</div><div id="adminBanModal" class="admin-modal" aria-hidden="true"><div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="adminBanTitle"><button class="admin-modal-close" data-ban-close aria-label="Close">×</button><div class="admin-modal-icon">⛔</div><h3 id="adminBanTitle">Kullanıcıyı banla</h3><p><strong id="adminBanTarget"></strong> hesabına uygulanacak ban süresini seç.</p><label class="admin-ban-reason-label" for="adminBanReason">Ban sebebi (isteğe bağlı)</label><textarea id="adminBanReason" rows="3" maxlength="300" placeholder="Ban sebebini yaz... (isteğe bağlı)"></textarea><div class="admin-ban-options"><button data-ban-duration="1d">1 Gün</button><button data-ban-duration="7d">7 Gün</button><button class="danger" data-ban-duration="permanent">Süresiz Ban</button></div><button class="admin-modal-cancel" data-ban-close>Vazgeç</button></div></div></div>
+</div><div id="adminBanModal" class="admin-modal" aria-hidden="true"><div class="admin-modal-card ban-manager-card" role="dialog" aria-modal="true"><button class="admin-modal-close" data-ban-close aria-label="Close">×</button><div id="adminBanModalBody"></div></div></div></div>
 </section>
 <section class="page" id="stats">
  <div class="heading"><h1>Performans</h1></div>
@@ -331,9 +331,9 @@
 </main>
 </div>
 <div id="toast"></div>
-<div id="accountBanScreen" class="account-ban-screen" hidden aria-hidden="true"><div class="account-ban-card"><div class="account-ban-icon">⛔</div><h1 id="banScreenTitle">Your account is banned</h1><div class="account-ban-detail"><b id="banScreenReasonLabel">Ban reason</b><p id="banScreenReason"></p></div><div class="account-ban-detail"><b id="banScreenDurationLabel">Ban duration</b><p id="banScreenDuration"></p></div><p id="banScreenNote" class="account-ban-note"></p></div></div><div id="authGate"><div class="authCard"><div class="logo">KEYFLOW <span>COACH</span></div><h2 id="authTitle">Hesabına giriş yap</h2><p class="small">Hesabın güvenli şekilde çevrimiçi saklanır; farklı cihazlardan giriş yapabilirsin.</p><label class="small">Kullanıcı adı</label><input id="authUsername" type="text" maxlength="20" autocomplete="username" placeholder="Kullanıcı adın" required><label class="small">Şifre</label><input id="authPassword" type="password" maxlength="100" autocomplete="current-password" placeholder="En az 10 karakter"><button class="primary" id="authSubmit" onclick="submitAuth()">Giriş yap</button><button id="authToggle" onclick="toggleAuthMode()">Hesap oluştur</button><div id="authMessage" class="small"></div></div></div>
+<div id="accountBanScreen" class="account-ban-screen" hidden aria-hidden="true"><div class="account-ban-card"><div class="account-ban-icon">⛔</div><h1 id="banScreenTitle">YOUR ACCOUNT IS BANNED</h1><div class="account-ban-detail"><b id="banScreenReasonLabel">BAN REASON</b><p id="banScreenReason"></p></div><div class="account-ban-detail"><b id="banScreenDurationLabel">BAN DURATION</b><p id="banScreenDuration"></p></div><p id="banScreenNote" class="account-ban-note"></p><button id="banScreenLogout" class="danger ban-screen-logout" onclick="logoutUser()" hidden>LOG OUT</button></div></div><div id="authGate"><div class="authCard"><div class="logo">KEYFLOW <span>COACH</span></div><h2 id="authTitle">Hesabına giriş yap</h2><p class="small">Hesabın güvenli şekilde çevrimiçi saklanır; farklı cihazlardan giriş yapabilirsin.</p><label class="small">Kullanıcı adı</label><input id="authUsername" type="text" maxlength="20" autocomplete="username" placeholder="Kullanıcı adın" required><label class="small">Şifre</label><input id="authPassword" type="password" maxlength="100" autocomplete="current-password" placeholder="En az 10 karakter"><button class="primary" id="authSubmit" onclick="submitAuth()">Giriş yap</button><button id="authToggle" onclick="toggleAuthMode()">Hesap oluştur</button><div id="authMessage" class="small"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="scripts.js?v=20261215-admin-columns-v2"></script>
+<script src="scripts.js?v=20261215-ban-manager-v1"></script>
 <script src="lineups.js?v=20261214-haven-lineups-v24"></script>
 <script src="match-analyzer.js?v=20261214-audio-xp-sakura-v4"></script>
 <script src="match-coach.js?v=20261214-audio-xp-sakura-v4"></script>
