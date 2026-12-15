@@ -720,6 +720,40 @@ function awardChristmasEgg(){
 }
 $("christmasEgg")?.addEventListener("click",awardChristmasEgg);
 
+/* The hidden holiday egg relocates and changes its emblem every hour. */
+(()=>{
+ const egg=$("christmasEgg"),header=egg?.closest("header");
+ if(!egg||!header)return;
+ const emblems=["✦","❄","🎁","🔔","⭐","🎄","🦌","✨"];
+ const relocate=()=>{
+  const last=Number(localStorage.getItem("keyflow_egg_last_move")||0);
+  const now=Date.now();
+  if(now-last<3600000&&last>0){
+   const remaining=3600000-(now-last);
+   setTimeout(relocate,remaining);
+   return;
+  }
+  const previous=Number(localStorage.getItem("keyflow_egg_spot")||-1);
+  const spot=(previous+1+Math.floor(Math.random()*(emblems.length-1)))%emblems.length;
+  const positions=[
+   {left:"24%",top:"7px"},{left:"36%",top:"auto",bottom:"7px"},
+   {left:"48%",top:"7px"},{left:"60%",top:"auto",bottom:"7px"},
+   {left:"72%",top:"7px"},{left:"84%",top:"auto",bottom:"7px"},
+   {left:"15%",top:"auto",bottom:"7px"},{left:"89%",top:"7px"}
+  ];
+  const p=positions[spot];
+  egg.style.left=p.left;egg.style.right="auto";
+  egg.style.top=p.top||"auto";egg.style.bottom=p.bottom||"auto";
+  egg.textContent=emblems[spot];
+  egg.dataset.eggSpot=String(spot);
+  egg.title=lang==="tr"?"Gizli yılbaşı sürprizi":"Hidden holiday surprise";
+  localStorage.setItem("keyflow_egg_spot",String(spot));
+  localStorage.setItem("keyflow_egg_last_move",String(now));
+  setTimeout(relocate,3600000);
+ };
+ relocate();
+})();
+
 
 /* TEMA */
 function setSakuraPetals(enabled){
@@ -1225,11 +1259,26 @@ function setLanguage(language){
  localStorage.setItem(STORE,JSON.stringify(data));
 }
 $("languageSelect").addEventListener("change",e=>setLanguage(e.target.value));
-$("defaultThemeSelect").addEventListener("change",e=>{
- const selected=e.target.value;
- data.settings.defaultTheme=selected;
+function renderDefaultThemeDeck(){
+ const selected=data.settings.defaultTheme||"valorant";
+ document.querySelectorAll("[data-default-theme]").forEach(tile=>{
+  const active=tile.dataset.defaultTheme===selected;
+  tile.classList.toggle("is-default",active);
+  tile.setAttribute("aria-pressed",String(active));
+ });
+}
+function setDefaultTheme(name){
+ const themes=["valorant","phantom","matrix","ice","sunset","crimson","cyberpunk","sakura","christmas"];
+ if(!themes.includes(name))return;
+ data.settings.defaultTheme=name;
  localStorage.setItem(STORE,JSON.stringify(data));
- setThemeMode(selected);
+ renderDefaultThemeDeck();
+ setThemeMode(name);
+ toast(lang==="tr"?"Varsayılan tema kaydedildi.":"Default theme saved.");
+}
+$("defaultThemeDeck")?.addEventListener("click",event=>{
+ const tile=event.target.closest("[data-default-theme]");
+ if(tile)setDefaultTheme(tile.dataset.defaultTheme);
 });
 
 /* NİŞANGAH */
@@ -1809,7 +1858,7 @@ function clearAllData(){
 /* BAŞLANGIÇ */
 function loadSettings(){
  const defaultTheme=data.settings.defaultTheme||"valorant";
- $("defaultThemeSelect").value=defaultTheme;
+ renderDefaultThemeDeck();
  setThemeMode(defaultTheme);
  $("languageSelect").value=data.settings.language||"en";
  $("aimTargetColor").value=data.settings.aimTargetColor||"#ff405f";
