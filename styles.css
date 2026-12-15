@@ -1535,15 +1535,20 @@ body.theme-christmas nav#nav button.active .nav-label:before{content:none!import
 body.theme-christmas nav#nav button.active .nav-label{padding-left:0!important}
 
 
-/* CATEGORY NAV RESET: restore the original SVG category icons. */
+
+/* Final category icon fix: remove every pseudo-element emoji and keep only SVG. */
+body.theme-christmas nav#nav button.active:before,
+body.theme-christmas nav#nav button.active:after,
+body.theme-christmas nav#nav button.active .nav-label:before,
+body.theme-christmas nav button.active:before,
+body.theme-christmas nav button.active:after,
+body.theme-christmas nav button.active .nav-label:before{
+  content:none!important;
+  display:none!important;
+}
 body.theme-christmas nav#nav button .nav-icon,
 body.theme-christmas nav#nav button.active .nav-icon{
-  display:block!important;visibility:visible!important;opacity:1!important;
-  transform:none!important;filter:none!important;stroke:currentColor!important;
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
 }
-body.theme-christmas nav#nav button:before,
-body.theme-christmas nav#nav button:after,
-body.theme-christmas nav#nav button .nav-label:before{
-  content:none!important;display:none!important;
-}
-body.theme-christmas nav#nav button .nav-label{padding-left:0!important}
