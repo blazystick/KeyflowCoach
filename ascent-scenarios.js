@@ -1,4 +1,4 @@
-/* 40 hand-authored Ascent tactical scenarios. Each scenario owns four distinct choices. */
+                                                                                           
 window.ASCENT_SCENARIOS = [
 { id:"ascent-01",agent:"Sova",role:"Initiator",abilities:["Recon Bolt"],site:"A",round:"Attack · 5v5 · 1:18",title:["A Main girişini güvenli aç","Clear A Main before committing"],desc:["A Main'de ilk teması aldın. Bir rakip Generator tarafına geri çekildi; diğer savunmacıların yeri bilinmiyor. Recon Bolt hazır, takımın arkanda.","You made first contact in A Main. One defender fell back toward Generator; the others are unconfirmed. Recon Bolt is ready and your team is behind you."],correct:2,choices:[
 ["Sis/flash desteği olmadan tek başına site'a koş.","Sprint onto site alone without a flash or smoke.","Dar açıları kontrol etmeden girerek trade edilemeyecek bir düello verirsin.","You enter uncleared angles and offer an isolated duel."],
