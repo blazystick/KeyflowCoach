@@ -1319,9 +1319,29 @@ function setDefaultTheme(name){
  setThemeMode(name);
  toast(lang==="tr"?"Varsayılan tema kaydedildi.":"Default theme saved.");
 }
+const defaultThemeModal=$("defaultThemePickerModal");
+function closeDefaultThemePicker(){
+ if(!defaultThemeModal||defaultThemeModal.hidden)return;
+ defaultThemeModal.classList.remove("visible");
+ defaultThemeModal.setAttribute("aria-hidden","true");
+ setTimeout(()=>{defaultThemeModal.hidden=true;},230);
+}
+$("openDefaultThemePicker")?.addEventListener("click",()=>{
+ if(!defaultThemeModal)return;
+ defaultThemeModal.hidden=false;
+ defaultThemeModal.setAttribute("aria-hidden","false");
+ requestAnimationFrame(()=>defaultThemeModal.classList.add("visible"));
+});
+$("closeDefaultThemePicker")?.addEventListener("click",closeDefaultThemePicker);
+defaultThemeModal?.addEventListener("click",event=>{
+ if(event.target===defaultThemeModal)closeDefaultThemePicker();
+});
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape")closeDefaultThemePicker();
+});
 $("defaultThemeDeck")?.addEventListener("click",event=>{
  const tile=event.target.closest("[data-default-theme]");
- if(tile)setDefaultTheme(tile.dataset.defaultTheme);
+ if(tile){setDefaultTheme(tile.dataset.defaultTheme);closeDefaultThemePicker();}
 });
 
 /* NİŞANGAH */
