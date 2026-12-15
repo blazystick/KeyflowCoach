@@ -1082,3 +1082,22 @@ body.theme-sakura button:hover{box-shadow:0 0 22px #ff9fc855}
  .admin-side-tools{grid-template-columns:minmax(0,1fr)}
  .admin-announcement-row{padding:12px}
 }
+
+
+/* Admin dashboard: user management centered, tools grouped on the right */
+.admin-summary{display:block;max-width:260px;margin-bottom:4px}
+.admin-summary>.stat{width:100%;box-sizing:border-box}
+.admin-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,340px);gap:20px;align-items:start;margin-top:18px}
+.admin-users-panel{grid-column:1;grid-row:1;min-width:0}
+.admin-side-tools{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:15px;position:static;min-width:0}
+.admin-side-tools>.admin-tool-card{width:100%;box-sizing:border-box;min-width:0}
+.admin-announcement-manager{grid-column:auto;grid-row:auto}
+@media(max-width:950px){
+ .admin-workspace{grid-template-columns:minmax(0,1fr)}
+ .admin-users-panel,.admin-side-tools{grid-column:1;grid-row:auto}
+ .admin-side-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .admin-side-tools{grid-template-columns:minmax(0,1fr)}
+ .admin-summary{max-width:none}
+}
