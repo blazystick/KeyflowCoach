@@ -22,6 +22,31 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const action = body.action || "list";
+    if (action === "password-reset-with-security") {
+      const username = String(body.username || "").trim().toLowerCase();
+      const questionKey = String(body.questionKey || "");
+      const answer = String(body.answer || "").normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+      const newPassword = String(body.newPassword || "");
+      if (!/^[a-z0-9_]{3,20}$/.test(username) || !["teacher", "film", "country"].includes(questionKey) || answer.length < 2 || answer.length > 120 || newPassword.length < 10 || newPassword.length > 100) return json({ error: "Invalid reset details." }, 400);
+      const { data: profile, error: profileError } = await adminClient.from("profiles").select("id").ilike("username", username).maybeSingle();
+      if (profileError) throw profileError;
+      if (!profile) return json({ error: "Could not verify the account and security answer." }, 400);
+      const { data: security, error: securityError } = await adminClient.from("account_security_questions").select("question_key,teacher_salt,teacher_hash,film_salt,film_hash,country_salt,country_hash").eq("user_id", profile.id).maybeSingle();
+      if (securityError) throw securityError;
+      if (!security || (security.question_key && security.question_key !== questionKey)) return json({ error: "Could not verify the account and security answer." }, 400);
+      const saltText = security[questionKey + "_salt"], hashText = security[questionKey + "_hash"];
+      if (!saltText || !hashText) return json({ error: "Could not verify the account and security answer." }, 400);
+      const fromBase64 = (value: string) => Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
+      const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(answer), "PBKDF2", false, ["deriveBits"]);
+      const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: fromBase64(saltText), iterations: 150000, hash: "SHA-256" }, key, 256));
+      const expected = fromBase64(hashText);
+      let mismatch = bits.length ^ expected.length;
+      for (let i = 0; i < Math.min(bits.length, expected.length); i++) mismatch |= bits[i] ^ expected[i];
+      if (mismatch !== 0) return json({ error: "Could not verify the account and security answer." }, 400);
+      const { error: updateError } = await adminClient.auth.admin.updateUserById(profile.id, { password: newPassword });
+      if (updateError) throw updateError;
+      return json({ success: true });
+    }
     if (action === "check-ban") {
       const username = String(body.username || "").trim().toLowerCase();
       if (!/^[a-z0-9_]{3,20}$/.test(username)) return json({ banned: false });
@@ -131,6 +156,10 @@ Deno.serve(async (req) => {
       const { data: progressRows, error: progressError } = await adminClient
         .from("user_data").select("user_id, data");
       if (progressError) throw progressError;
+      const { data: securityRows, error: securityError } = await adminClient
+        .from("account_security_questions").select("user_id");
+      if (securityError) throw securityError;
+      const securityUserIds = new Set((securityRows || []).map((row: any) => row.user_id));
       const progressMap = new Map((progressRows || []).map((row: any) => [row.user_id, row.data || {}]));
       const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]));
       return json({
