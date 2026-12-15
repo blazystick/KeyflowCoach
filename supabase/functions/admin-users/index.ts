@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
     }
     if (action === "security-save") {
       const questionKey = String(body.answers?.questionKey || "");
-      const answer = String(body.answers?.answer || "").normalize("NFKC").trim().replace(/\\s+/g, " ").toLowerCase();
+      const answer = String(body.answers?.answer || "").normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
       if (!["teacher", "film", "country"].includes(questionKey)) return json({ error: "Choose one valid security question." }, 400);
       if (answer.length < 2 || answer.length > 120) return json({ error: "The answer must contain 2–120 characters." }, 400);
       const toBase64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
