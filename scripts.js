@@ -82,7 +82,12 @@ async function renderAdminAnnouncements(){
  const root=$("adminAnnouncementList");if(!root)return;root.textContent=lang==="tr"?"Duyurular yükleniyor...":"Loading announcements...";
  try{const result=await adminUsersRequest("announcements-admin-list");
   if(!result.announcements?.length){root.textContent=lang==="tr"?"Henüz duyuru yok.":"No announcements yet.";return}
-  root.innerHTML=result.announcements.map(a=>'<article class="admin-announcement-row"><div><strong>'+escapeAdminText(a.title)+'</strong><p>'+escapeAdminText(a.message)+'</p><small>'+new Date(a.created_at).toLocaleString(lang==="tr"?"tr-TR":"en-US")+(a.expires_at?" · "+(lang==="tr"?"Bitiş: ":"Expires: ")+new Date(a.expires_at).toLocaleString(lang==="tr"?"tr-TR":"en-US"):" · "+(lang==="tr"?"Süresiz":"No expiry"))+'</small></div><button class="danger" data-announcement-delete="'+escapeAdminText(a.id)+'">'+(lang==="tr"?"Sil":"Delete")+'</button></article>').join("");
+  root.innerHTML=result.announcements.map(a=>{
+   const title=escapeAdminText(a.title),message=escapeAdminText(a.message),id=escapeAdminText(a.id);
+   const date=new Date(a.created_at).toLocaleString(lang==="tr"?"tr-TR":"en-US");
+   const expiry=a.expires_at?(lang==="tr"?"Bitiş: ":"Ends: ")+new Date(a.expires_at).toLocaleString(lang==="tr"?"tr-TR":"en-US"):(lang==="tr"?"Süresiz":"No expiry");
+   return '<article class="admin-announcement-row"><div><strong>'+(lang==="tr"?"Başlık: ":"Title: ")+title+'</strong><p><b>'+(lang==="tr"?"İçerik: ":"Content: ")+'</b>'+message+'</p><small>'+date+' · '+expiry+'</small></div><button class="danger" data-announcement-delete="'+id+'">'+(lang==="tr"?"Sil":"Delete")+'</button></article>';
+  }).join("");
  }catch(err){root.textContent=(lang==="tr"?"Duyurular yüklenemedi: ":"Could not load announcements: ")+err.message}
 }
 async function createAdminAnnouncement(){
