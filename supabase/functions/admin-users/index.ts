@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
         if (data.users.length < 1000) break;
       }
       const { data: profiles, error: profilesError } = await adminClient
-        .from("profiles").select("id, username, role, created_at, ban_reason, ban_expires_at, ban_permanent");
+        .from("profiles").select("id, username, role, created_at, ban_reason, ban_expires_at, ban_permanent, ban_duration_seconds");
       if (profilesError) throw profilesError;
       const { data: progressRows, error: progressError } = await adminClient
         .from("user_data").select("user_id, data");
@@ -117,6 +117,7 @@ Deno.serve(async (req) => {
             ban_reason: p.ban_reason || null,
             ban_expires_at: p.ban_expires_at || null,
             ban_permanent: p.ban_permanent === true,
+            ban_duration_seconds: p.ban_duration_seconds || null,
           };
         }),
       });
@@ -130,19 +131,52 @@ Deno.serve(async (req) => {
 
     if (action === "ban") {
       const permanent = body.duration === "permanent";
-      const duration = permanent ? "876000h" : body.duration === "7d" ? "168h" : "24h";
-      const expiresAt = permanent ? null : new Date(Date.now() + (body.duration === "7d" ? 7 : 1) * 86400000).toISOString();
+      const seconds = body.duration === "7d" ? 604800 : 86400;
+      const expiresAt = permanent ? null : new Date(Date.now() + seconds * 1000).toISOString();
       const reason = String(body.reason || "").trim().slice(0, 300) || null;
-      const { error: authBanError } = await adminClient.auth.admin.updateUserById(userId, { ban_duration: duration });
+      const { error: authBanError } = await adminClient.auth.admin.updateUserById(userId, { ban_duration: permanent ? "876000h" : seconds + "s" });
       if (authBanError) throw authBanError;
-      const { error: profileBanError } = await adminClient.from("profiles").update({ ban_reason: reason, ban_expires_at: expiresAt, ban_permanent: permanent }).eq("id", userId);
+      const { error: profileBanError } = await adminClient.from("profiles").update({ ban_reason: reason, ban_expires_at: expiresAt, ban_permanent: permanent, ban_started_at: new Date().toISOString(), ban_duration_seconds: permanent ? null : seconds }).eq("id", userId);
       if (profileBanError) throw profileBanError;
       return json({ success: true, expiresAt, permanent });
+    }
+    if (action === "extend-ban") {
+      const addSeconds = Number(body.addSeconds);
+      if (!Number.isInteger(addSeconds) || addSeconds < 3600 || addSeconds > 2592000) return json({ error: "Extension must be between 1 hour and 30 days." }, 400);
+      const { data: profile, error: readError } = await adminClient.from("profiles").select("ban_expires_at,ban_permanent,ban_reason,ban_duration_seconds").eq("id", userId).single();
+      if (readError) throw readError;
+      if (profile.ban_permanent || !profile.ban_expires_at || new Date(profile.ban_expires_at).getTime() <= Date.now()) return json({ error: "Only an active temporary ban can be extended." }, 400);
+      const remaining = Math.ceil((new Date(profile.ban_expires_at).getTime() - Date.now()) / 1000);
+      const nextSeconds = remaining + addSeconds;
+      const expiresAt = new Date(Date.now() + nextSeconds * 1000).toISOString();
+      const { error: authError } = await adminClient.auth.admin.updateUserById(userId, { ban_duration: nextSeconds + "s" });
+      if (authError) throw authError;
+      const { error } = await adminClient.from("profiles").update({ ban_expires_at: expiresAt, ban_started_at: new Date().toISOString(), ban_duration_seconds: nextSeconds }).eq("id", userId);
+      if (error) throw error;
+      return json({ success: true, expiresAt });
+    }
+    if (action === "reduce-ban") {
+      const reduceSeconds = Number(body.reduceSeconds);
+      if (!Number.isInteger(reduceSeconds) || reduceSeconds < 3600 || reduceSeconds > 2592000) return json({ error: "Invalid reduction amount." }, 400);
+      const { data: profile, error: readError } = await adminClient.from("profiles").select("ban_expires_at,ban_permanent,ban_duration_seconds").eq("id", userId).single();
+      if (readError) throw readError;
+      if (profile.ban_permanent || !profile.ban_expires_at || new Date(profile.ban_expires_at).getTime() <= Date.now()) return json({ error: "Only an active temporary ban can be reduced." }, 400);
+      const remaining = Math.ceil((new Date(profile.ban_expires_at).getTime() - Date.now()) / 1000);
+      const original = Number(profile.ban_duration_seconds) || remaining;
+      const maxReduction = Math.max(0, Math.min(original - 3600, remaining - 3600));
+      if (reduceSeconds > maxReduction) return json({ error: "The ban must retain at least 1 hour." }, 400);
+      const nextSeconds = remaining - reduceSeconds;
+      const expiresAt = new Date(Date.now() + nextSeconds * 1000).toISOString();
+      const { error: authError } = await adminClient.auth.admin.updateUserById(userId, { ban_duration: nextSeconds + "s" });
+      if (authError) throw authError;
+      const { error } = await adminClient.from("profiles").update({ ban_expires_at: expiresAt, ban_started_at: new Date().toISOString(), ban_duration_seconds: nextSeconds }).eq("id", userId);
+      if (error) throw error;
+      return json({ success: true, expiresAt });
     }
     if (action === "unban") {
       const { error } = await adminClient.auth.admin.updateUserById(userId, { ban_duration: "none" });
       if (error) throw error;
-      const { error: profileError } = await adminClient.from("profiles").update({ ban_reason: null, ban_expires_at: null, ban_permanent: false }).eq("id", userId);
+      const { error: profileError } = await adminClient.from("profiles").update({ ban_reason: null, ban_expires_at: null, ban_permanent: false, ban_started_at: null, ban_duration_seconds: null }).eq("id", userId);
       if (profileError) throw profileError;
       return json({ success: true });
     }
