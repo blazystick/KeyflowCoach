@@ -2326,18 +2326,22 @@ body.auth-required #authGate,body.auth-required #authGate *{pointer-events:auto!
 @media(max-width:760px){.admin-workspace{grid-template-columns:minmax(0,1fr)!important}.admin-release-panel,.admin-announcement-panel,.admin-users-panel,.admin-side-tools{grid-column:1;grid-row:auto}.release-notes-card{padding:23px 18px}}
 
 
-/* Keep the hover-following blue glow aligned with the hovered category. */
-nav#nav::before{
-  left:0!important;
-  top:50%!important;
-  bottom:auto!important;
-  transform:translate(var(--dock-x,0px),-50%)!important;
+/* Hover-following category highlight: keep its horizontal position driven by the nav script. */
+body nav#nav::before{
+  left:0!important;top:50%!important;bottom:auto!important;
+  transform:translate3d(var(--dock-x,0px),-50%,0)!important;
   transition:transform .38s cubic-bezier(.2,.8,.2,1),border-radius .25s,box-shadow .25s!important;
 }
-nav#nav:has(button:hover)::before,
-nav#nav:has(button:focus-visible)::before{
-  left:0!important;
-  top:50%!important;
-  bottom:auto!important;
-  transform:translate(var(--dock-x,0px),-50%) scale(1.2)!important;
+body nav#nav:has(button:hover)::before,
+body nav#nav:has(button:focus-visible)::before{
+  transform:translate3d(var(--dock-x,0px),-50%,0) scale(1.2)!important;
+}
+body.theme-christmas nav#nav::before{
+  top:50%!important;bottom:auto!important;
+  transform:translate3d(var(--dock-x,0px),-50%,0)!important;
+}
+body.theme-christmas nav#nav:has(button:hover)::before,
+body.theme-christmas nav#nav:has(button:focus-visible)::before{
+  top:50%!important;bottom:auto!important;
+  transform:translate3d(var(--dock-x,0px),-50%,0) scale(1.2)!important;
 }
