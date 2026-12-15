@@ -153,11 +153,87 @@ async function refreshAccountIndicator(){
  const displayName=currentProfile?.username||username;
  if(nameEl)nameEl.textContent=displayName;
  if(roleEl)roleEl.textContent=role==="admin"?"ADMIN":"USER";
- if(avatar)avatar.textContent=displayName.trim().charAt(0).toUpperCase()||"?";
+ if(avatar){const photo=data.settings?.avatarDataUrl;if(photo){avatar.innerHTML="";const image=document.createElement("img");image.src=photo;image.alt="Profile photo";avatar.appendChild(image);}else avatar.textContent=displayName.trim().charAt(0).toUpperCase()||"?";}
  if(adminBtn)adminBtn.style.display=role==="admin"?"block":"none";
  rememberBrowserAccount(currentUser,{username:displayName,role});
  syncGuestPageLocks();
 }
+
+
+function refreshAccountModalLanguage(){
+ const trMode=lang==="tr",labels={
+  title:["Hesap bilgileri","Account information"],name:["İsim","Name"],password:["Şifre","Password"],edit:["Düzenle","Edit"],
+  newName:["Yeni kullanıcı adı","New username"],save:["Kaydet","Save"],cancel:["İptal","Cancel"],
+  old:["Eski şifre","Current password"],next:["Yeni şifre","New password"],repeat:["Yeni şifre tekrarı","Repeat new password"],savePassword:["Şifreyi kaydet","Save password"],change:["Değiştir","Change"]
+ };
+ $("accountSettingsTitle").textContent=labels.title[+!trMode];
+ $("accountNameLabel").textContent=labels.name[+!trMode];$("accountPasswordLabel").textContent=labels.password[+!trMode];
+ $("accountNameEdit").textContent=labels.edit[+!trMode];$("accountPasswordEdit").textContent=labels.edit[+!trMode];
+ $("accountNameForm").querySelector("label").textContent=labels.newName[+!trMode];
+ $("accountNameForm").querySelector('[type="submit"]').textContent=labels.save[+!trMode];$("accountNameCancel").textContent=labels.cancel[+!trMode];
+ const pl=$("accountPasswordForm").querySelectorAll("label");
+ pl[0].textContent=labels.old[+!trMode];pl[1].textContent=labels.next[+!trMode];pl[2].textContent=labels.repeat[+!trMode];
+ $("accountPasswordForm").querySelector('[type="submit"]').textContent=labels.savePassword[+!trMode];$("accountPasswordCancel").textContent=labels.cancel[+!trMode];
+ $("accountPhotoInput").previousElementSibling.querySelector(".account-photo-hover").textContent=labels.change[+!trMode];
+}
+function openAccountSettings(){
+ if(!currentUser){openGuestAuth("login");return;}
+ const modal=$("accountSettingsModal");if(!modal)return;
+ const name=currentProfile?.username||currentUser.user_metadata?.username||currentUser.email?.split("@")[0]||"User";
+ $("accountModalName").textContent=name;$("accountNameValue").textContent=name;$("accountNameInput").value=name;$("accountModalRole").textContent=(currentProfile?.role||"user").toUpperCase();
+ const photo=data.settings?.avatarDataUrl,avatar=$("accountModalAvatar");avatar.innerHTML="";
+ if(photo){const img=document.createElement("img");img.src=photo;img.alt="Profile photo";avatar.appendChild(img);}else avatar.textContent=name.charAt(0).toUpperCase()||"?";
+ $("accountSettingsMessage").textContent="";$("accountNameForm").hidden=true;$("accountPasswordForm").hidden=true;
+ refreshAccountModalLanguage();modal.hidden=false;modal.setAttribute("aria-hidden","false");
+}
+function closeAccountSettings(){const modal=$("accountSettingsModal");if(modal){modal.hidden=true;modal.setAttribute("aria-hidden","true");}}
+$("accountIndicator")?.addEventListener("click",openAccountSettings);
+$("accountModalClose")?.addEventListener("click",closeAccountSettings);
+$("accountSettingsModal")?.addEventListener("click",event=>{if(event.target.id==="accountSettingsModal")closeAccountSettings();});
+$("accountNameEdit")?.addEventListener("click",()=>{$("accountNameForm").hidden=false;$("accountNameInput").focus();});
+$("accountPasswordEdit")?.addEventListener("click",()=>{$("accountPasswordForm").hidden=false;$("accountOldPassword").focus();});
+$("accountNameCancel")?.addEventListener("click",()=>{$("accountNameForm").hidden=true;});
+$("accountPasswordCancel")?.addEventListener("click",()=>{$("accountPasswordForm").hidden=true;$("accountPasswordForm").reset();});
+$("accountNameForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();const name=$("accountNameInput").value.trim(),message=$("accountSettingsMessage");
+ if(!/^[a-zA-Z0-9_]{3,20}$/.test(name)){message.textContent=lang==="tr"?"Kullanıcı adı 3-20 karakter olmalı; harf, sayı ve _ kullan.":"Username must be 3–20 characters and use letters, numbers or _.";return;}
+ try{
+  const {error}=await supabaseClient.from("profiles").update({username:name}).eq("id",currentUser.id);if(error)throw error;
+  const meta=await supabaseClient.auth.updateUser({data:{username:name}});if(meta.error)throw meta.error;
+  currentProfile={...currentProfile,username:name};activeUsername=name;await refreshAccountIndicator();
+  $("accountModalName").textContent=name;$("accountNameValue").textContent=name;$("accountNameForm").hidden=true;
+  message.textContent=lang==="tr"?"Kullanıcı adı başarıyla güncellendi.":"Username updated successfully.";
+ }catch(error){message.textContent=(lang==="tr"?"Güncellenemedi: ":"Could not update: ")+(error.message||"Unknown error");}
+});
+$("accountPasswordForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();const oldPassword=$("accountOldPassword").value,newPassword=$("accountNewPassword").value,repeat=$("accountRepeatPassword").value,message=$("accountSettingsMessage");
+ if(newPassword.length<10){message.textContent=lang==="tr"?"Yeni şifre en az 10 karakter olmalı.":"New password must be at least 10 characters.";return;}
+ if(newPassword!==repeat){message.textContent=lang==="tr"?"Yeni şifreler eşleşmiyor.":"New passwords do not match.";return;}
+ try{
+  const check=await supabaseClient.auth.signInWithPassword({email:currentUser.email,password:oldPassword});
+  if(check.error)throw new Error(lang==="tr"?"Eski şifre hatalı.":"Current password is incorrect.");
+  const changed=await supabaseClient.auth.updateUser({password:newPassword});if(changed.error)throw changed.error;
+  $("accountPasswordForm").reset();$("accountPasswordForm").hidden=true;
+  message.textContent=lang==="tr"?"Şifre başarıyla güncellendi.":"Password updated successfully.";
+ }catch(error){message.textContent=error.message||(lang==="tr"?"Şifre güncellenemedi.":"Password could not be updated.");}
+});
+$("accountPhotoInput")?.addEventListener("change",event=>{
+ const file=event.target.files?.[0];if(!file)return;const message=$("accountSettingsMessage");
+ if(!file.type.startsWith("image/")){message.textContent=lang==="tr"?"Lütfen bir görsel seç.":"Please choose an image.";return;}
+ if(file.size>8*1024*1024){message.textContent=lang==="tr"?"Görsel en fazla 8 MB olabilir.":"Image must be 8 MB or smaller.";return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{
+   const canvas=document.createElement("canvas"),scale=Math.min(1,256/Math.max(img.width,img.height));
+   canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+   data.settings.avatarDataUrl=canvas.toDataURL("image/jpeg",.78);save();
+   const url=data.settings.avatarDataUrl;$("accountModalAvatar").innerHTML="";const preview=document.createElement("img");preview.alt="Profile photo";preview.src=url;$("accountModalAvatar").appendChild(preview);
+   message.textContent=lang==="tr"?"Profil fotoğrafı başarıyla güncellendi.":"Profile photo updated successfully.";
+  };img.src=reader.result;
+ };reader.readAsDataURL(file);event.target.value="";
+});
 
 async function checkAccountBan(username){
  const response=await fetch(SUPABASE_URL+"/functions/v1/admin-users",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action:"check-ban",username})});
@@ -480,6 +556,27 @@ function showPage(id){
 }
 $("nav").addEventListener("click",e=>{let b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)});
 function level(){return Math.floor(data.xp/250)+1}
+
+function renderAchievements(){
+ const host=$("achievementList"),count=$("achievementCount");if(!host)return;
+ const items=Array.isArray(data.achievements)?data.achievements:[];
+ if(count)count.textContent=String(items.length);
+ host.innerHTML=items.length?items.map(item=>{
+  const title=item.id==="holiday-hidden-gift"?(lang==="tr"?"Yılbaşı Sırrı":"Holiday Secret"):(item.title||"Achievement");
+  const description=item.id==="holiday-hidden-gift"?(lang==="tr"?"Gizli yılbaşı hediyesini buldun! +5 level":"You found the hidden holiday gift! +5 levels"):(item.description||"");
+  return '<article class="achievement-item"><span class="achievement-icon">'+(item.icon||"🏆")+'</span><div><b>'+escapeAdminText(title)+'</b><small>'+escapeAdminText(description)+'</small></div><time>+'+Number(item.xp||0)+' XP</time></article>';
+ }).join(""):'<p class="small">'+(lang==="tr"?"Henüz başarım kazanılmadı.":"No achievements earned yet.")+'</p>';
+}
+function awardChristmasEgg(){
+ if(!currentUser){openGuestAuth("login");return;}
+ data.achievements=Array.isArray(data.achievements)?data.achievements:[];
+ if(data.achievements.some(item=>item.id==="holiday-hidden-gift")){toast(lang==="tr"?"Bu yılbaşı sırrını zaten buldun!":"You already found this holiday secret!");return;}
+ data.xp=(Number(data.xp)||0)+1250;
+ data.achievements.push({id:"holiday-hidden-gift",icon:"🎁",xp:1250,earnedAt:new Date().toISOString()});
+ save();renderAchievements();toast(lang==="tr"?"Gizli başarım açıldı! +5 level kazandın.":"Secret achievement unlocked! You earned 5 levels.");
+}
+$("christmasEgg")?.addEventListener("click",awardChristmasEgg);
+
 
 /* TEMA */
 function setSakuraPetals(enabled){
@@ -924,6 +1021,7 @@ function setLanguage(language){
  if(typeof refreshMatchAnalyzerLanguage==="function")refreshMatchAnalyzerLanguage();
  if(typeof refreshMatchCoachLanguage==="function")refreshMatchCoachLanguage();
  $("languageSelect").value=lang;$("languageHeading").textContent=lang==="en"?"English":"Türkçe";
+ if(typeof refreshAccountModalLanguage==="function")refreshAccountModalLanguage();
  if(typeof syncGuestPageLocks==="function")syncGuestPageLocks();
  $("trainingCoach").textContent=tr("ready");$("reflexStatus").textContent=tr("reflexReady");updateReflexSettings();updateAimLabels();refreshCoach();
  localStorage.setItem(STORE,JSON.stringify(data));
@@ -1473,6 +1571,7 @@ function renderAll(){
  $("level").textContent=level();$("xp").textContent=data.xp;$("sessionCount").textContent=ss.length;
  $("homeSessions").textContent=ss.length;$("homeAccuracy").textContent="%"+avg;$("homeXP").textContent=data.xp;
  $("homeLast").textContent=ss.length?(lang==="tr"?`%${ss[ss.length-1].accuracy} doğruluk · ${ss[ss.length-1].time.toFixed(2)} saniye`:`${ss[ss.length-1].accuracy}% accuracy · ${ss[ss.length-1].time.toFixed(2)} seconds`):(lang==="tr"?"Henüz kayıt yok.":"No records yet.");
+ renderAchievements();
  $("homeCoach").textContent=ss.length?(avg>=90?(lang==="tr"?"Güzel gidiyorsun. Performansını koru.":"You’re doing great. Keep up your performance."):(lang==="tr"?"Bir sonraki antrenmanda doğruluğa odaklan.":"Focus on accuracy in your next training session.")):(lang==="tr"?"İlk antrenmanını tamamla.":"Complete your first training session.");
  $("soundEnabled").checked=data.settings.sound;renderStats();translateWholeSite();
 }
