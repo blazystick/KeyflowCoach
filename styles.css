@@ -2040,8 +2040,13 @@ body.theme-christmas nav#nav button.active .category-snowflake{
 }
 
 
-/* Nudge category logos slightly lower within their navigation buttons. */
-nav#nav button .nav-icon,
-nav#nav button.active .nav-icon{
+/* Keep the 15px logo adjustment on regular themes only.
+   Christmas navigation keeps its own original icon positioning. */
+body:not(.theme-christmas) nav#nav button .nav-icon,
+body:not(.theme-christmas) nav#nav button.active .nav-icon{
   transform:translateY(15px)!important;
+}
+body.theme-christmas nav#nav button .nav-icon,
+body.theme-christmas nav#nav button.active .nav-icon{
+  transform:none!important;
 }
