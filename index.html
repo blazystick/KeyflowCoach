@@ -315,11 +315,18 @@
   <hr>
   <h3>🎨 Tema Seçimi</h3>
   <p class="small">Temalar arayüzün renklerini, ışıklarını ve görünümünü değiştirir.</p>
-  <label for="defaultThemeSelect" data-tr="Varsayılan tema" data-en="Default theme">Default theme</label>
-  <select id="defaultThemeSelect">
-   <option value="valorant">VALORANT</option><option value="phantom">PHANTOM</option><option value="matrix">MATRIX</option><option value="ice">ICE</option><option value="sunset">SUNSET</option><option value="crimson">CRIMSON</option><option value="cyberpunk">CYBERPUNK</option><option value="sakura">SAKURA</option><option value="christmas">CHRISTMAS</option>
-  </select>
-  <p class="small" data-tr="Seçtiğin tema sonraki girişlerinde otomatik uygulanır." data-en="Your selected theme will be applied automatically on future visits.">Your selected theme will be applied automatically on future visits.</p>
+  <div class="default-theme-heading"><div><h3 data-tr="Başlangıç Teman" data-en="Your Default Theme">Your Default Theme</h3><p class="small" data-tr="Her girişte açılacak temayı buradan belirle." data-en="Choose the theme that opens whenever you enter.">Choose the theme that opens whenever you enter.</p></div><span class="default-theme-tag" data-tr="OTOMATİK" data-en="AUTO">AUTO</span></div>
+  <div class="default-theme-deck" id="defaultThemeDeck">
+   <button type="button" class="default-theme-tile theme-valorant" data-default-theme="valorant" aria-pressed="false"><span class="default-theme-orb"></span><span class="default-theme-name">VALORANT</span><small>Competitive</small><span class="default-theme-check">✓</span></button>
+   <button type="button" class="default-theme-tile theme-phantom" data-default-theme="phantom" aria-pressed="false"><span class="default-theme-orb"></span><span class="default-theme-name">PHANTOM</span><small>Neon violet</small><span class="default-theme-check">✓</span></button>
+   <button type="button" class="default-theme-tile theme-matrix" data-default-theme="matrix" aria-pressed="false"><span class="default-theme-orb"></span><span class="default-theme-name">MATRIX</span><small>Terminal green</small><span class="default-theme-check">✓</span></button>
+   <button type="button" class="default-theme-tile theme-ice" data-default-theme="ice" aria-pressed="false"><span class="default-theme-orb"></span><span class="default-theme-name">ICE</span><small>Frozen blue</small><span class="default-theme-check">✓</span></button>
+   <button type="button" class="default-theme-tile theme-sunset" data-default-theme="sunset" aria-pressed="false"><span class="default-theme-orb"></span><span class="default-theme-name">SUNSET</span><small>Amber dusk</small><span class="default-theme-check">✓</span></button>
+   <button type="button" class="default-theme-tile theme-crimson" data-default-theme="crimson" aria-pressed="false"><span class="default-theme-orb"></span><span class="default-theme-name">CRIMSON</span><small>Elite red</small><span class="default-theme-check">✓</span></button>
+   <button type="button" class="default-theme-tile theme-cyberpunk" data-default-theme="cyberpunk" aria-pressed="false"><span class="default-theme-orb"></span><span class="default-theme-name">CYBERPUNK</span><small>Electric neon</small><span class="default-theme-check">✓</span></button>
+   <button type="button" class="default-theme-tile theme-sakura" data-default-theme="sakura" aria-pressed="false"><span class="default-theme-orb"></span><span class="default-theme-name">SAKURA</span><small>Cherry blossom</small><span class="default-theme-check">✓</span></button>
+   <button type="button" class="default-theme-tile theme-christmas" data-default-theme="christmas" aria-pressed="false"><span class="default-theme-orb"></span><span class="default-theme-name">CHRISTMAS</span><small>Holiday lights</small><span class="default-theme-check">✓</span></button>
+  </div>
   <div class="theme-preview">
    <button class="theme-option christmas christmas-featured" data-theme-choice="christmas" onclick="setThemeMode('christmas')"><b>🎄 CHRISTMAS</b><span>Snow · Lights · Holiday</span></button>
    <button class="theme-option valorant" data-theme-choice="valorant" onclick="setThemeMode('valorant')"><b>VALORANT</b><span>Kırmızı · Competitive</span></button>
