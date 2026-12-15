@@ -1101,3 +1101,13 @@ body.theme-sakura button:hover{box-shadow:0 0 22px #ff9fc855}
  .admin-side-tools{grid-template-columns:minmax(0,1fr)}
  .admin-summary{max-width:none}
 }
+
+
+/* Admin: announcements left, user management center, XP/level right */
+.admin-workspace{display:grid;grid-template-columns:minmax(260px,.82fr) minmax(360px,1.45fr) minmax(260px,.82fr);gap:18px;align-items:start}
+.admin-announcement-panel{grid-column:1;grid-row:1;min-width:0;align-self:start}
+.admin-users-panel{grid-column:2;grid-row:1;min-width:0}
+.admin-side-tools{grid-column:3;grid-row:1;display:flex;flex-direction:column;gap:15px;position:static;min-width:0}
+.admin-side-tools>.admin-tool-card{width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:1150px){.admin-workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.admin-announcement-panel{grid-column:1;grid-row:1}.admin-users-panel{grid-column:2;grid-row:1}.admin-side-tools{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.admin-workspace{grid-template-columns:minmax(0,1fr)}.admin-announcement-panel,.admin-users-panel,.admin-side-tools{grid-column:1;grid-row:auto}.admin-side-tools{display:grid;grid-template-columns:minmax(0,1fr)}}
