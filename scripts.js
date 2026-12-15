@@ -693,7 +693,7 @@ function showPage(id){
  syncGuestPageLocks();
 }
 
-/* Add a small Christmas tree at the center of each category globe. */
+                                                                      
 (()=>{
  const nav=document.getElementById("nav");
  const addTrees=()=>{
@@ -708,7 +708,7 @@ function showPage(id){
  };
  addTrees();
 
- /* Continuous snow with temporary collision rests on the tree and snowbank. */
+                                                                               
  let snowSequenceTimers=[];
  let snowflakeCleanups=[];
  let successfulTreeSnowHits=0;
@@ -833,7 +833,7 @@ function awardChristmasEgg(){
 }
 $("christmasEgg")?.addEventListener("click",awardChristmasEgg);
 
-/* The hidden holiday egg relocates and changes its emblem every hour. */
+                                                                         
 (()=>{
  const egg=$("christmasEgg"),header=egg?.closest("header");
  if(!egg||!header)return;
@@ -872,7 +872,7 @@ $("christmasEgg")?.addEventListener("click",awardChristmasEgg);
 })();
 
 
-/* TEMA */
+          
 function setSakuraPetals(enabled){
  let layer=document.getElementById("sakuraPetals");
  if(!enabled){layer?.remove();return}
@@ -1023,7 +1023,7 @@ function setThemeMode(name){
 
 installChristmasSantaToggle();
 
-/* LANGUAGE */
+              
 const fullTranslations={
  "İlkokul öğretmeninin adı":"Your primary school teacher's name",
  "En sevdiğin film":"Your favorite movie",
@@ -1421,7 +1421,7 @@ $("defaultThemeDeck")?.addEventListener("click",event=>{
  if(tile){setDefaultTheme(tile.dataset.defaultTheme);closeDefaultThemePicker();}
 });
 
-/* NİŞANGAH */
+              
 function updateCrosshair(){
  const enabled=$("crosshairEnabled").checked;
  const color=$("crosshairColor").value;
@@ -1454,7 +1454,7 @@ function crosshairPreset(type){
 }
 ["crosshairEnabled","crosshairColor","crosshairSize","crosshairThickness","crosshairDot"].forEach(id=>$(id).addEventListener("input",updateCrosshair));
 
-/* WASD */
+          
 let trn={active:false,seq:"",pos:0,errors:0,presses:0,start:0,timer:null,errorList:[]};
 function clean(s){return s.toUpperCase().replace(/[^WASD]/g,"")}
 function randomSequence(){let s="",n=+$("trainingLength").value;for(let i=0;i<n;i++)s+="WASD"[Math.random()*4|0];$("sequenceInput").value=s}
@@ -1485,7 +1485,7 @@ function renderSequence(){
  ["W","A","S","D"].forEach(k=>$("key"+k).className="kkey "+k.toLowerCase()+(trn.seq[trn.pos]===k?" active":""));
 }
 
-/* VALORANT SENARYO KOÇU */
+                           
 function valorantScenario(pressed,expected){
  const scenarios={
   W:{
@@ -1576,7 +1576,7 @@ function finishTraining(){
  $("trainingResult").classList.add("show");
 }
 
-/* REFLEKS */
+             
 function challenge(v){let per=v<=5?2400:v<=10?1900:v<=15?1500:v<=20?1100:v<=25?800:v<=30?550:350;return{count:v,per,total:v*per}}
 function updateReflexSettings(){let v=+$("reflexSlider").value,s=challenge(v);$("reflexDifficultyLabel").textContent=v+" "+(lang==="tr"?"harf":"letters");$("reflexCount").textContent=v;$("reflexDuration").textContent=(s.per/1000).toFixed(2)+(lang==="tr"?" sn":" sec");$("reflexTotal").textContent=(lang==="tr"?"Tahmini test süresi: ":"Estimated test time: ")+(s.total/1000).toFixed(1)+" seconds."}
 $("reflexSlider").addEventListener("input",updateReflexSettings);
@@ -1622,7 +1622,7 @@ function finishReflex(){
  $("reflexResult").classList.add("show");data.xp+=Math.max(5,Math.round(rx.correct/2));save();
 }
 
-/* KLAVYE */
+            
 document.addEventListener("keydown",e=>{
  if(!currentUser||!$("accountBanScreen")?.hidden)return;
  const k=e.key.toUpperCase();
@@ -1635,7 +1635,7 @@ document.addEventListener("keydown",e=>{
  if(rx.active&&rx.ready&&$("reflex").classList.contains("active")){e.preventDefault();reflexKey(k)}
 });
 
-/* 3D AIM TRAINER */
+                    
 let THREE,renderer,scene,camera,raycaster;
 let gameReady=false,gameActive=false,gamePaused=false;
 let targets=[],keys={},lastFrame=0,gameTimer=null,raf=0;
@@ -1935,7 +1935,7 @@ $("gameCanvas").addEventListener("click",()=>{
  if(gameActive&&!gamePaused&&document.pointerLockElement!==$("gameCanvas"))$("gameCanvas").requestPointerLock();
 });
 
-/* İSTATİSTİK VE ANTRENÖR */
+                            
 function refreshCoach(){
  const ss=data.sessions;
  if(!ss.length){
@@ -1995,7 +1995,7 @@ function clearAllData(){
  const settings={...data.settings};data=defaults();data.settings=settings;save();toast("Veriler sıfırlandı");
 }
 
-/* BAŞLANGIÇ */
+               
 function loadSettings(){
  const defaultTheme=data.settings.defaultTheme||"valorant";
  renderDefaultThemeDeck();
@@ -2017,7 +2017,7 @@ updateReflexSettings();
 renderAll();
 refreshCoach();
 loadSettings();
-/* Keep the login gate visible until a valid account session is fully restored. */
+                                                                                  
 syncGuestPageLocks();
 document.body.classList.add("auth-required");
 openGuestAuth("login");
@@ -2030,7 +2030,7 @@ openGuestAuth("login");
 })();
 
 
-/* Floating navigation: move the glow with the hovered/focused/active icon */
+                                                                             
 (()=>{
  const dock=document.getElementById("nav");
  if(!dock)return;
@@ -2040,7 +2040,7 @@ openGuestAuth("login");
   const dockRect=dock.getBoundingClientRect();
   const glowStyle=getComputedStyle(dock,"::before");
   const glowWidth=parseFloat(glowStyle.width)||48;
-  /* Align from the dock's inner border edge, not its outer shadow. */
+                                                                      
   const x=buttonRect.left-dockRect.left-dock.clientLeft+(buttonRect.width-glowWidth)/2;
   dock.style.setProperty("--dock-x",x+"px");
  };
