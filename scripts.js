@@ -783,6 +783,36 @@ function makeChristmasSpark(event){
  const spark=document.createElement("span");spark.className="christmas-click-spark";spark.textContent="✦";spark.style.left=event.clientX+"px";spark.style.top=event.clientY+"px";document.body.appendChild(spark);setTimeout(()=>spark.remove(),650);
 }
 
+let christmasSantaTrackingEnabled=localStorage.getItem("keyflow_christmas_santa_tracking")!=="false";
+function updateChristmasSantaToggle(){
+ const toggle=document.getElementById("christmasSantaToggle");
+ if(!toggle)return;
+ toggle.setAttribute("aria-checked",String(christmasSantaTrackingEnabled));
+ toggle.classList.toggle("is-on",christmasSantaTrackingEnabled);
+ toggle.querySelector(".santa-toggle-state").textContent=christmasSantaTrackingEnabled?(lang==="tr"?"AÇIK":"ON"):(lang==="tr"?"KAPALI":"OFF");
+ toggle.setAttribute("aria-label",lang==="tr"?"Noel Baba takibini aç veya kapat":"Turn Santa tracking on or off");
+}
+function toggleChristmasSantaTracking(event){
+ event?.preventDefault();event?.stopPropagation();
+ christmasSantaTrackingEnabled=!christmasSantaTrackingEnabled;
+ localStorage.setItem("keyflow_christmas_santa_tracking",String(christmasSantaTrackingEnabled));
+ if(document.body.classList.contains("theme-christmas"))setChristmasSanta(christmasSantaTrackingEnabled);
+ updateChristmasSantaToggle();
+}
+function installChristmasSantaToggle(){
+ const tile=document.querySelector('.theme-option[data-theme-choice="christmas"]');
+ if(!tile||tile.querySelector("#christmasSantaToggle"))return;
+ const toggle=document.createElement("span");
+ toggle.id="christmasSantaToggle";
+ toggle.className="christmas-santa-toggle is-on";
+ toggle.setAttribute("role","switch");
+ toggle.setAttribute("tabindex","0");
+ toggle.innerHTML='<span class="santa-toggle-copy"><b data-tr="Noel Baba takibi" data-en="Santa tracking">Santa tracking</b><small class="santa-toggle-state">ON</small></span><span class="santa-toggle-track"><i></i></span>';
+ toggle.addEventListener("click",toggleChristmasSantaTracking);
+ toggle.addEventListener("keydown",event=>{if(event.key===" "||event.key==="Enter"){toggleChristmasSantaTracking(event);}});
+ tile.appendChild(toggle);
+ updateChristmasSantaToggle();
+}
 function setThemeMode(name){
  const themes=["valorant","phantom","matrix","ice","sunset","crimson","cyberpunk","sakura","christmas"];
  if(!themes.includes(name))return;
@@ -792,7 +822,7 @@ function setThemeMode(name){
  setSakuraPetals(name==="sakura");
  setChristmasSnow(name==="christmas");
  setChristmasCursor(name==="christmas");
- setChristmasSanta(name==="christmas");
+ setChristmasSanta(name==="christmas"&&christmasSantaTrackingEnabled);
  data.settings.theme=name;
  const colors={valorant:"#ff4655",phantom:"#bd8cff",matrix:"#39ff91",ice:"#70eaff",sunset:"#ffad5c",crimson:"#ff526f",cyberpunk:"#61f4ff",sakura:"#ff9fc8",christmas:"#e7c66b"};
  data.settings.color=colors[name];
@@ -801,6 +831,8 @@ function setThemeMode(name){
  localStorage.setItem(STORE,JSON.stringify(data));
  setTimeout(()=>document.body.classList.remove("theme-transition"),500);
 }
+
+installChristmasSantaToggle();
 
 /* LANGUAGE */
 const fullTranslations={
