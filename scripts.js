@@ -1733,3 +1733,30 @@ $("authGate").style.display="none";
  const active=dock.querySelector("button.active");
  if(active)moveGlow(active);
 })();
+
+
+/* Spawn separate flakes at staggered intervals for natural top-to-bottom snowfall. */
+(()=>{
+ const startCategorySnow=()=>{
+  if(window.__keyflowCategorySnowStarted)return;
+  window.__keyflowCategorySnowStarted=true;
+  const spawn=()=>{
+   if(!document.body.classList.contains("theme-christmas"))return;
+   const active=document.querySelector("#nav button.active");
+   if(!active)return;
+   const flake=document.createElement("i");
+   flake.className="category-snowflake";
+   flake.setAttribute("aria-hidden","true");
+   flake.style.setProperty("--snow-left",(5+Math.random()*88)+"%");
+   flake.style.setProperty("--snow-size",(2+Math.random()*2.2)+"px");
+   flake.style.setProperty("--snow-duration",(2.1+Math.random()*1.5)+"s");
+   flake.style.setProperty("--snow-drift",(-7+Math.random()*14)+"px");
+   active.appendChild(flake);
+   window.setTimeout(()=>flake.remove(),3900);
+  };
+  window.setInterval(spawn,420);
+  spawn();
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startCategorySnow,{once:true});
+ else startCategorySnow();
+})();
