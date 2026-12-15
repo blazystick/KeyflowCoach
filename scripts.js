@@ -601,10 +601,22 @@ function showPage(id){
  syncGuestPageLocks();
 }
 
-/* Original category navigation: no globe, no transfer animation. */
+/* Add a small Christmas tree at the center of each category globe. */
 (()=>{
+ const nav=document.getElementById("nav");
+ const addTrees=()=>{
+  nav?.querySelectorAll('button[data-page]').forEach(button=>{
+   if(button.querySelector(".xmas-tree-center"))return;
+   const tree=document.createElement("span");
+   tree.className="xmas-tree-center";
+   tree.setAttribute("aria-hidden","true");
+   tree.textContent="🎄";
+   button.appendChild(tree);
+  });
+ };
+ addTrees();
  const originalShowPage=showPage;
- showPage=function(id){originalShowPage(id)};
+ showPage=function(id){originalShowPage(id);addTrees()};
 })();
 
 $("nav").addEventListener("click",e=>{let b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)});
