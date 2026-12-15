@@ -1444,3 +1444,24 @@ body.xmas-cursor-captured,body.xmas-cursor-captured *{cursor:var(--xmas-caught-c
 #christmasSanta.hugging .santa-hug-photo,#christmasSanta.hugging .santa-smile{display:block}
 #christmasSanta.hugging .santa-caption{opacity:1!important}
 #christmasSanta.hugging .santa-shadow{opacity:.5}
+
+/* Christmas effects float above the interface without blocking interaction. */
+#christmasSnow{z-index:100000!important}
+#christmasDecor{z-index:100001!important}
+#christmasSanta{z-index:100003!important;width:68px!important;height:78px!important}
+#christmasSanta .santa-runner{width:68px!important;height:78px!important}
+#christmasSanta.hugging{width:36px!important;height:36px!important;filter:drop-shadow(0 2px 4px #0009)!important}
+#christmasSanta .santa-hug-photo{width:36px!important;height:36px!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;filter:drop-shadow(0 2px 4px #0009)!important}
+#christmasSanta .santa-smile{top:-17px!important;right:-15px!important;font-size:14px!important}
+#christmasSanta .santa-caption{bottom:-18px!important;font-size:7px!important;letter-spacing:1px!important;padding:2px 6px!important}
+body.xmas-cursor-captured,body.xmas-cursor-captured *{cursor:none!important}
+body.theme-christmas .logo{position:relative;padding-top:5px;background:radial-gradient(ellipse at 15% 0%,#fff 0 2px,transparent 3px),radial-gradient(ellipse at 38% 0%,#fff 0 2px,transparent 3px),radial-gradient(ellipse at 66% 0%,#fff 0 2px,transparent 3px);background-size:42px 8px;background-repeat:repeat-x}
+body.theme-christmas .logo:before{content:"🎄 KEYFLOW"!important}
+body.theme-christmas .logo:after{content:"COACH"!important}
+body.theme-christmas nav button.active{position:relative;overflow:visible}
+body.theme-christmas nav button.active .nav-icon{display:none}
+body.theme-christmas nav button.active .nav-label:before{display:inline-block;margin-right:8px;font-size:18px;vertical-align:-2px;filter:drop-shadow(0 0 5px #f4d782)}
+body.theme-christmas nav button.active:nth-of-type(odd) .nav-label:before{content:"🎄"}
+body.theme-christmas nav button.active:nth-of-type(even) .nav-label:before{content:"☃️"}
+body.theme-christmas nav button.active:after{content:"";position:absolute;left:7px;right:7px;top:-2px;height:5px;border-radius:8px 8px 3px 3px;background:linear-gradient(90deg,#fff,#dcecf4,#fff);box-shadow:0 2px 5px #fff8;pointer-events:none}
+body.theme-christmas nav button.active .nav-label{position:relative}
