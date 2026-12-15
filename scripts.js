@@ -435,6 +435,42 @@ function setThemeMode(name){
 
 /* LANGUAGE */
 const fullTranslations={
+ "İlkokul öğretmeninin adı":"Your primary school teacher's name",
+ "En sevdiğin film":"Your favorite movie",
+ "En çok gitmek istediğin ülke":"The country you want to visit most",
+ "XP Yönetimi":"XP Management",
+ "Kullanıcıya doğrudan XP ata.":"Assign XP directly to a user.",
+ "Level Yönetimi":"Level Management",
+ "Seçilen kullanıcıya level ata.":"Assign a level to the selected user.",
+ "Her level 250 XP olarak hesaplanır.":"Each level is calculated as 250 XP.",
+ "Kullanıcı hesaplarını buradan yönet.":"Manage user accounts here.",
+ "Kullanıcı ara":"Search users",
+ "Kullanıcı adı...":"Username...",
+ "🎯 Nişangah Ayarları":"🎯 Crosshair Settings",
+ "Duyuru Yönetimi":"Announcement Management",
+ "Tüm kullanıcılara site içi duyuru yayınla.":"Publish an in-app announcement to all users.",
+ "Duyuru başlığı":"Announcement title",
+ "Örn. Yeni güncelleme!":"e.g. New update!",
+ "Mesaj":"Message",
+ "Duyuru mesajını yaz...":"Write your announcement...",
+ "Duyuru türü":"Announcement type",
+ "Bilgilendirme":"Information",
+ "Güncelleme":"Update",
+ "Başarı / Etkinlik":"Achievement / Event",
+ "Önemli uyarı":"Important notice",
+ "Yayın süresi":"Publication duration",
+ "1 gün":"1 day",
+ "3 gün":"3 days",
+ "7 gün":"7 days",
+ "30 gün":"30 days",
+ "Süresiz":"No expiration",
+ "Duyuruyu Yayınla":"Publish announcement",
+ "Yayınlanan duyurular":"Published announcements",
+ "XP Uygula":"Apply XP",
+ "Level Uygula":"Apply level",
+ "Güzel gidiyorsun. Performansını koru.":"You're doing great. Keep up your performance.",
+ "Bir sonraki antrenmanda doğruluğa odaklan.":"Focus on accuracy in your next training session.",
+ "İlk antrenmanını tamamla.":"Complete your first training session.",
  "Kontrol Merkezi":"Control Center","Antrenmanlarını ve gelişimini takip et.":"Track your training and progress.",
  "Toplam antrenman":"Total sessions","Ortalama doğruluk":"Average accuracy","Toplam XP":"Total XP",
  "Antrenörün":"Your coach","İlk antrenmanını tamamla.":"Complete your first training session.",
@@ -1287,8 +1323,8 @@ function renderAll(){
  const ss=data.sessions,avg=ss.length?Math.round(ss.reduce((a,s)=>a+s.accuracy,0)/ss.length):0;
  $("level").textContent=level();$("xp").textContent=data.xp;$("sessionCount").textContent=ss.length;
  $("homeSessions").textContent=ss.length;$("homeAccuracy").textContent="%"+avg;$("homeXP").textContent=data.xp;
- $("homeLast").textContent=ss.length?`%${ss[ss.length-1].accuracy} doğruluk · ${ss[ss.length-1].time.toFixed(2)} saniye`:"Henüz kayıt yok.";
- $("homeCoach").textContent=ss.length?avg>=90?"Güzel gidiyorsun. Performansını koru.":"Bir sonraki antrenmanda doğruluğa odaklan.":"İlk antrenmanını tamamla.";
+ $("homeLast").textContent=ss.length?(lang==="tr"?`%${ss[ss.length-1].accuracy} doğruluk · ${ss[ss.length-1].time.toFixed(2)} saniye`:`${ss[ss.length-1].accuracy}% accuracy · ${ss[ss.length-1].time.toFixed(2)} seconds`):(lang==="tr"?"Henüz kayıt yok.":"No records yet.");
+ $("homeCoach").textContent=ss.length?(avg>=90?(lang==="tr"?"Güzel gidiyorsun. Performansını koru.":"You’re doing great. Keep up your performance."):(lang==="tr"?"Bir sonraki antrenmanda doğruluğa odaklan.":"Focus on accuracy in your next training session.")):(lang==="tr"?"İlk antrenmanını tamamla.":"Complete your first training session.");
  $("soundEnabled").checked=data.settings.sound;renderStats();translateWholeSite();
 }
 $("soundEnabled").addEventListener("change",()=>{data.settings.sound=$("soundEnabled").checked;save()});
