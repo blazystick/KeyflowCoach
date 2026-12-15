@@ -1177,7 +1177,7 @@ body.theme-sakura button:hover{box-shadow:0 0 22px #ff9fc855}
 @media(max-width:520px){.security-setup-card{padding:22px 18px}.security-setup-card h2{font-size:20px}}
 
 /* Theme-specific atmosphere: each palette has its own ambient identity. */
-body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.72;transition:background 1s ease,opacity 1s ease;background:radial-gradient(ellipse at 12% 8%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 42%),radial-gradient(ellipse at 88% 82%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 38%)}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.72;transition:background 1s ease,opacity 1s ease;background:radial-gradient(ellipse at 12% 8%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 42%),radial-gradient(ellipse at 88% 82%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 38%)}
 body.theme-valorant:before{background:linear-gradient(125deg,transparent 0 72%,#ff465512 72% 73%,transparent 73%),radial-gradient(ellipse at 90% 10%,#ff465522,transparent 42%)}
 body.theme-phantom:before{background:radial-gradient(ellipse at 18% 20%,#bd8cff25,transparent 42%),radial-gradient(ellipse at 85% 75%,#7544d622,transparent 45%)}
 body.theme-matrix:before{background:repeating-linear-gradient(90deg,transparent 0 54px,#39ff9108 55px 56px),radial-gradient(ellipse at 50% 0,#39ff911b,transparent 55%)}
@@ -1192,3 +1192,5 @@ body.theme-ice .card{box-shadow:inset 0 1px #c6f5ff0c,0 10px 28px #35bce40b}
 body.theme-phantom .card{box-shadow:0 10px 28px #9a69ff0c,inset 0 1px #d8c4ff0b}
 body.theme-cyberpunk button:hover{filter:saturate(1.35)}
 body.theme-matrix .card{box-shadow:inset 0 1px #7dffb00a,0 10px 30px #00ff6a0a}
+
+header,.layout,#siteAnnouncement{position:relative;z-index:1}
