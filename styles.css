@@ -2043,5 +2043,5 @@ body.theme-christmas nav#nav button.active .category-snowflake{
 /* Nudge category logos slightly lower within their navigation buttons. */
 nav#nav button .nav-icon,
 nav#nav button.active .nav-icon{
-  transform:translateY(13px)!important;
+  transform:translateY(15px)!important;
 }
