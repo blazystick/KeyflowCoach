@@ -619,6 +619,7 @@ function showPage(id){
  /* Continuous snow with temporary collision rests on the tree and snowbank. */
  let snowSequenceTimers=[];
  let snowflakeCleanups=[];
+ let successfulTreeSnowHits=0;
  const clearSnowSequence=()=>{
   snowSequenceTimers.forEach(clearTimeout);
   snowSequenceTimers=[];
@@ -629,7 +630,7 @@ function showPage(id){
  };
  const startSnowSequence=()=>{
   clearSnowSequence();
-  if(!document.body.classList.contains("theme-christmas"))return;
+  if(!document.body.classList.contains("theme-christmas")||document.hidden)return;
   const active=nav?.querySelector('button[data-page].active');
   if(!active)return;
   const flakeSvg='<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2v28M3.9 9.5l24.2 13M3.9 22.5l24.2-13"/><path d="m11.5 5 4.5 4.5L20.5 5M11.5 27 16 22.5 20.5 27M4.2 15l6.1-.8-.8-6.1M27.8 17l-6.1.8.8 6.1M10.3 24.1l-.8-6.1-6.1.8M21.7 7.9l.8 6.1 6.1-.8"/></g><circle cx="16" cy="16" r="1.5" fill="#fff"/></svg>';
@@ -658,17 +659,30 @@ function showPage(id){
    const tick=(now)=>{
     if(stopped||!flake.isConnected||!active.isConnected)return cleanup();
     const dt=Math.min((now-last)/1000,.05);last=now;
-    if(!pauseUsed){
+    if(!pauseUsed&&successfulTreeSnowHits<10){
      const tree=active.querySelector(".xmas-tree-center");
      const treeRect=tree?.getBoundingClientRect();
      const buttonRect=active.getBoundingClientRect();
      const x=startX+drift*((y+size)/58);
-     const flakeCenterX=x+size/2;
-     const flakeCenterY=buttonRect.top+y+size/2;
-     const hitTree=treeRect&&treeRect.width>0&&flakeCenterX>=(treeRect.left-buttonRect.left)-2&&flakeCenterX<=(treeRect.right-buttonRect.left)+2&&flakeCenterY>=treeRect.top&&flakeCenterY<=treeRect.bottom;
+     const centerX=x+size/2;
+     const centerY=y+size/2;
+     let hitTree=false;
+     if(treeRect&&treeRect.width>0){
+      const treeLeft=treeRect.left-buttonRect.left;
+      const treeTop=treeRect.top-buttonRect.top;
+      const treeWidth=treeRect.width;
+      const treeHeight=treeRect.height;
+      const relY=centerY-treeTop;
+      if(relY>=0&&relY<=treeHeight){
+       const tier=relY/treeHeight;
+       const halfWidth=tier<.22?treeWidth*(.10+tier*.8):tier<.56?treeWidth*(.22+(tier-.22)*.78):tier<.82?treeWidth*(.34+(tier-.56)*.9):treeWidth*.48;
+       hitTree=centerX>=treeLeft+treeWidth/2-halfWidth&&centerX<=treeLeft+treeWidth/2+halfWidth;
+      }
+     }
      const snowTop=buttonRect.height-12;
-     const hitSnow= y+size>=snowTop && x>=0 && x+size<=buttonRect.width;
+     const hitSnow=centerY>=snowTop&&x>=0&&x+size<=buttonRect.width;
      if(hitTree||hitSnow){
+      successfulTreeSnowHits++;
       pauseUsed=true;
       flake.style.transform="translate3d("+drift*((y+size)/58)+"px,"+y+"px,0)";
       pauseTimer=setTimeout(()=>{last=performance.now();raf=requestAnimationFrame(tick);},2600+Math.random()*2600);
@@ -695,6 +709,13 @@ function showPage(id){
   addTrees();
   startSnowSequence();
  };
+ document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){
+   clearSnowSequence();
+  }else{
+   startSnowSequence();
+  }
+ });
 })();
 
 $("nav").addEventListener("click",e=>{let b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)});
