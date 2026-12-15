@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
       const { data, error } = await adminClient.from("site_announcements")
         .select("id,title,message,type,created_at,expires_at")
         .or("expires_at.is.null,expires_at.gt." + new Date().toISOString())
-        .order("created_at", { ascending: false }).limit(5);
+        .order("created_at", { ascending: false }).limit(1);
       if (error) throw error;
       return json({ announcements: data || [] });
     }
@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
     if (action === "announcements-admin-list") {
       const { data, error } = await adminClient.from("site_announcements")
         .select("id,title,message,type,created_at,expires_at")
-        .order("created_at", { ascending: false }).limit(30);
+        .order("created_at", { ascending: false }).limit(1);
       if (error) throw error;
       return json({ announcements: data || [] });
     }
@@ -110,6 +110,11 @@ Deno.serve(async (req) => {
       const durationDays = Number(body.durationDays);
       if (!title || !message) return json({ error: "Announcement title and message are required." }, 400);
       if (!Number.isInteger(durationDays) || durationDays < 0 || durationDays > 365) return json({ error: "Invalid announcement duration." }, 400);
+      const now = new Date().toISOString();
+      const { data: activeAnnouncements, error: activeError } = await adminClient.from("site_announcements")
+        .select("id").or("expires_at.is.null,expires_at.gt." + now).limit(1);
+      if (activeError) throw activeError;
+      if (activeAnnouncements?.length) return json({ error: "Yayında zaten bir duyuru var. Önce mevcut duyuruyu yayından kaldır." }, 409);
       const expiresAt = durationDays === 0 ? null : new Date(Date.now() + durationDays * 86400000).toISOString();
       const { data, error } = await adminClient.from("site_announcements").insert({ title, message, type, expires_at: expiresAt, created_by: authData.user.id }).select("id").single();
       if (error) throw error;
